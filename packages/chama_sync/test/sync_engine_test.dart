@@ -1,0 +1,310 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:chama_sync/chama_sync.dart';
+import 'package:test/test.dart';
+
+import 'support/fakes.dart';
+
+void main() {
+  late FakeClock clock;
+  late InMemoryOutboxStore store;
+  late FakeTransport transport;
+  late RecordingSink sink;
+  late SyncEngine engine;
+
+  setUp(() {
+    clock = FakeClock(DateTime.utc(2026, 12, 1, 9));
+    store = InMemoryOutboxStore();
+    transport = FakeTransport();
+    sink = RecordingSink();
+    engine = SyncEngine(store: store, transport: transport, sink: sink, clock: clock, random: Random(42));
+  });
+
+  Future<OutboxMutation> cash(int amountMinor) {
+    clock.advance(const Duration(seconds: 1));
+    return engine.enqueue(
+      type: MutationTypes.contributionCashRecorded,
+      payload: {'member_id': 'M1', 'amount_minor': amountMinor},
+    );
+  }
+
+  Future<MutationStatus> statusOf(OutboxMutation m) async => (await store.find(m.id))!.status;
+
+  group('enqueue', () {
+    test('stores a pending mutation with a ULID used as its idempotency key', () async {
+      final m = await cash(50000);
+
+      expect(Ulid.isValid(m.id), isTrue);
+      expect(m.idempotencyKey, m.id);
+      expect(m.status, MutationStatus.pending);
+      expect(m.recordedAt, clock.now());
+      expect(await store.find(m.id), isNotNull);
+    });
+
+    test('refuses types the platform does not accept offline', () {
+      expect(() => engine.enqueue(type: 'loan.approved', payload: const {}), throwsA(isA<UnsupportedMutationType>()));
+    });
+
+    test('keeps the payload from being changed after it is queued', () async {
+      final m = await cash(100);
+
+      expect(() => m.payload['amount_minor'] = 1, throwsUnsupportedError);
+    });
+  });
+
+  group('push', () {
+    test('sends due mutations oldest first and marks them synced', () async {
+      final first = await cash(100);
+      final second = await cash(200);
+
+      final report = await engine.sync();
+
+      expect(report.applied, 2);
+      expect(report.ok, isTrue);
+      expect(transport.pushes.single.map((m) => m.id), [first.id, second.id]);
+      expect(await statusOf(first), MutationStatus.synced);
+      expect(await statusOf(second), MutationStatus.synced);
+    });
+
+    test('sends at most 50 per request', () async {
+      for (var i = 0; i < 120; i++) {
+        await cash(i + 1);
+      }
+
+      final report = await engine.sync();
+
+      expect(transport.pushes.map((b) => b.length), [50, 50, 20]);
+      expect(report.applied, 120);
+    });
+
+    test('treats a duplicate as synced, so a retry after a lost response is harmless', () async {
+      final m = await cash(100);
+      transport.onPush = (batch) => PushResponse([Duplicate(batch.single.id)]);
+
+      final report = await engine.sync();
+
+      expect(report.duplicate, 1);
+      expect(await statusOf(m), MutationStatus.synced);
+    });
+
+    test('keeps rejected mutations with the reason, and never resends them', () async {
+      final m = await cash(100);
+      transport.onPush = (batch) =>
+          PushResponse([Rejected(batch.single.id, code: 'member_inactive', message: 'Member 0042 is not active.')]);
+
+      final report = await engine.sync();
+      final stored = (await store.find(m.id))!;
+
+      expect(report.rejected, 1);
+      expect(stored.status, MutationStatus.rejected);
+      expect(stored.rejectionCode, 'member_inactive');
+      expect(stored.lastError, 'Member 0042 is not active.');
+
+      await engine.sync();
+      expect(transport.pushes, hasLength(1));
+    });
+
+    test('retries an item the server left out of its answer, after a backoff', () async {
+      final answered = await cash(100);
+      final skipped = await cash(200);
+      transport.onPush = (batch) => PushResponse([Applied(answered.id)]);
+
+      final report = await engine.sync();
+      final stored = (await store.find(skipped.id))!;
+
+      expect(report.deferred, 1);
+      expect(stored.status, MutationStatus.pending);
+      expect(stored.attempts, 1);
+      expect(stored.nextAttemptAt!.isBefore(clock.now()), isFalse);
+    });
+  });
+
+  group('failures', () {
+    test('puts the batch back with a backoff when the network fails, and skips the pull', () async {
+      final m = await cash(100);
+      transport.pushError = const SyncTransportException('No connection');
+
+      final report = await engine.sync();
+      final stored = (await store.find(m.id))!;
+
+      expect(report.ok, isFalse);
+      expect(report.deferred, 1);
+      expect(stored.status, MutationStatus.pending);
+      expect(stored.attempts, 1);
+      expect(stored.lastError, 'No connection');
+      expect(stored.nextAttemptAt!.difference(clock.now()), lessThanOrEqualTo(const Duration(seconds: 5)));
+      expect(transport.pulls, isEmpty);
+    });
+
+    test('waits for the backoff before trying again, then succeeds', () async {
+      final m = await cash(100);
+      transport.pushError = const SyncTransportException('No connection');
+      await engine.sync();
+      transport.pushError = null;
+
+      // Still inside the backoff window: nothing is due unless the delay happened to be zero.
+      final waiting = (await store.find(m.id))!.nextAttemptAt!;
+      if (waiting.isAfter(clock.now())) {
+        await engine.sync();
+        expect(transport.pushes, hasLength(1));
+      }
+
+      clock.advance(const Duration(minutes: 31));
+      final report = await engine.sync();
+
+      expect(report.applied, 1);
+      expect(await statusOf(m), MutationStatus.synced);
+    });
+
+    test('never waits longer than 30 minutes, however many attempts failed', () async {
+      final m = await cash(100);
+      transport.pushError = const SyncTransportException('Server error', statusCode: 503);
+
+      for (var i = 0; i < 20; i++) {
+        clock.advance(const Duration(hours: 1));
+        await engine.sync();
+      }
+      final stored = (await store.find(m.id))!;
+
+      expect(stored.attempts, 20);
+      expect(stored.nextAttemptAt!.difference(clock.now()), lessThanOrEqualTo(const Duration(minutes: 30)));
+    });
+
+    test('reports when the user must sign in again', () async {
+      await cash(100);
+      transport.pushError = const SyncTransportException('Unauthenticated', statusCode: 401);
+
+      expect((await engine.sync()).needsSignIn, isTrue);
+    });
+
+    test('resends mutations a killed app left in "sending"', () async {
+      final m = await cash(100);
+      await store.update(m.copyWith(status: MutationStatus.sending));
+
+      final report = await engine.sync();
+
+      expect(report.applied, 1);
+      expect(transport.pushes.single.single.idempotencyKey, m.idempotencyKey);
+    });
+
+    test('defers the batch when the response cannot be read', () async {
+      final m = await cash(100);
+      transport.onPush = (_) => throw const FormatException('Bad JSON');
+
+      final report = await engine.sync();
+
+      expect(report.ok, isFalse);
+      expect(await statusOf(m), MutationStatus.pending);
+    });
+  });
+
+  group('pull', () {
+    test('applies every page and saves the cursor after each one', () async {
+      transport.pullPages = [
+        const PullResponse(
+          changes: [
+            ReadModelChange(model: 'contribution', id: 'C1', data: {'amount_minor': 100}),
+          ],
+          nextCursor: 'p1',
+          hasMore: true,
+        ),
+        PullResponse(
+          tombstones: [Tombstone(model: 'contribution', id: 'C0', deletedAt: DateTime.utc(2026, 11, 30))],
+          nextCursor: 'p2',
+        ),
+      ];
+
+      final report = await engine.sync();
+
+      expect(sink.pages, hasLength(2));
+      expect(transport.pulls, [null, 'p1']);
+      expect(await store.readCursor(), 'p2');
+      expect(report.pulled, 2);
+
+      await engine.sync();
+      expect(transport.pulls.last, 'p2');
+    });
+
+    test('stops if the server repeats the same cursor', () async {
+      transport.pullPages = [const PullResponse(nextCursor: 'same', hasMore: true)];
+
+      await engine.sync();
+      await engine.sync();
+
+      expect(transport.pulls, [null, 'same', 'same']);
+    });
+
+    test('reports a failed pull without losing pushed results', () async {
+      final m = await cash(100);
+      transport.pullError = const SyncTransportException('Timeout');
+
+      final report = await engine.sync();
+
+      expect(report.applied, 1);
+      expect(report.ok, isFalse);
+      expect(await statusOf(m), MutationStatus.synced);
+    });
+  });
+
+  group('queue', () {
+    test('runs one sync at a time; overlapping calls share it', () async {
+      await cash(100);
+      final gate = Completer<void>();
+      final original = transport.onPush;
+      transport.onPush = (batch) => original(batch);
+      final slow = _SlowTransport(transport, gate.future);
+      engine = SyncEngine(store: store, transport: slow, sink: sink, clock: clock, random: Random(1));
+
+      final a = engine.sync();
+      final b = engine.sync();
+      gate.complete();
+
+      expect(identical(await a, await b), isTrue);
+      expect(transport.pushes, hasLength(1));
+    });
+
+    test('discards a rejected mutation only', () async {
+      final kept = await cash(100);
+      final refused = await cash(200);
+      transport.onPush = (batch) => PushResponse([Applied(kept.id), Rejected(refused.id, code: 'x', message: 'No')]);
+      await engine.sync();
+
+      await engine.discard(refused.id);
+
+      expect(await store.find(refused.id), isNull);
+      expect(() => engine.discard(kept.id), throwsStateError);
+    });
+
+    test('streams the queue as it changes', () async {
+      final seen = <List<MutationStatus>>[];
+      final sub = engine.watchQueue().listen((q) => seen.add([for (final m in q) m.status]));
+      await Future<void>.delayed(Duration.zero);
+
+      await cash(100);
+      await engine.sync();
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(seen.first, isEmpty);
+      expect(seen.last, [MutationStatus.synced]);
+      expect(seen, anyElement(equals([MutationStatus.sending])));
+    });
+  });
+}
+
+final class _SlowTransport implements SyncTransport {
+  _SlowTransport(this.inner, this.gate);
+
+  final SyncTransport inner;
+  final Future<void> gate;
+
+  @override
+  Future<PushResponse> push(List<OutboxMutation> batch) async {
+    await gate;
+    return inner.push(batch);
+  }
+
+  @override
+  Future<PullResponse> pull(String? cursor) => inner.pull(cursor);
+}

@@ -1,0 +1,14 @@
+name: chama_sync
+description: >-
+  An offline-first outbox and sync engine in pure Dart: queue writes locally, push them idempotently in batches, and
+  pull changes with a cursor. Storage, transport and clock are ports you implement.
+version: 0.1.0
+publish_to: none # Published to pub.dev once the API is stable (ADR 0003).
+repository: https://github.com/brian-chebon/chama-app-flutter/tree/main/packages/chama_sync
+
+environment:
+  sdk: ^3.8.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0
