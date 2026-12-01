@@ -44,6 +44,8 @@ matching API pieces first.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
   which needs the platform's sync endpoints.
+  - 2026-12-01: the package is done (34 tests, analyzer clean). The drift store, the dio transport and the treasurer
+    screen come with the app shell.
 - [ ] Bloc and widget tests for all of the above. First golden baselines.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
