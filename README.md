@@ -34,3 +34,7 @@ when that repo is public.
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Architecture decisions](docs/adr/)
+
+## Licence
+
+[MIT](LICENSE)

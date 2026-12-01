@@ -21,8 +21,8 @@ matching API pieces first.
   - builds of the demo APK and web;
   - a macOS job running `flutter build ios --no-codesign`;
   - badges in the README.
-- [ ] Repo files: LICENSE (MIT unless Brian says otherwise), PR template, and Dependabot for pub and actions.
-- [ ] ADRs:
+- [x] Repo files: LICENSE (MIT unless Brian says otherwise), PR template, and Dependabot for pub and actions.
+- [x] ADRs:
   - 0001: record decisions.
   - 0002: BLoC.
   - 0003: offline outbox.
