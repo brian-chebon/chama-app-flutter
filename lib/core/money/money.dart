@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// An amount of Kenyan shillings, held as integer cents (CLAUDE.md rule 1).
 ///
 /// It never uses a `double`. Rates and multipliers round to cents HALF_UP, exactly as the platform does (platform
@@ -38,8 +40,8 @@ final class Money implements Comparable<Money> {
     _ => throw FormatException('Not a money value', json),
   };
 
-  /// The platform's JSON shape.
-  Map<String, Object> toJson() => {'minor': minor, 'currency': currency, 'formatted': format()};
+  /// The platform's JSON shape. The formatted string is always English, whatever the device locale.
+  Map<String, Object> toJson() => {'minor': minor, 'currency': currency, 'formatted': format(locale: 'en')};
 
   /// Adds [other].
   Money operator +(Money other) => Money.ofMinor(minor + other.minor);
@@ -105,14 +107,18 @@ final class Money implements Comparable<Money> {
     return '$sign${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
   }
 
-  /// "KES 1,234.50", or "-KES 1,234.50". The same in English and Kiswahili, and the same as the platform.
-  String format() {
-    final sign = minor < 0 ? '-' : '';
+  /// "KES 1,234.50", or "-KES 1,234.50", with the digit grouping, decimal mark and minus sign of [locale] (default: the
+  /// current locale) from intl (CLAUDE.md rule 1). English and Kiswahili both give "KES 1,234.50", as the platform does.
+  ///
+  /// It stays exact: intl formats the whole shillings as an integer and the cents are appended, so no `double` is
+  /// involved at any size.
+  String format({String? locale}) {
+    final number = NumberFormat.decimalPattern(locale);
+    final symbols = number.symbols;
     final cents = minor.abs();
-    final shillings = (cents ~/ 100).toString();
-    final grouped = shillings.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+    final fraction = (cents % 100).toString().padLeft(2, '0');
 
-    return '$sign$currency $grouped.${(cents % 100).toString().padLeft(2, '0')}';
+    return '${minor < 0 ? symbols.MINUS_SIGN : ''}$currency ${number.format(cents ~/ 100)}${symbols.DECIMAL_SEP}$fraction';
   }
 
   @override

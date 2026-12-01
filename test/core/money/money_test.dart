@@ -37,6 +37,24 @@ void main() {
       test('$minor cents is "$text", as on the platform', () => expect(Money.ofMinor(minor).format(), text));
     }
 
+    test('is the same in Kiswahili', () {
+      expect(const Money.ofMinor(123450).format(locale: 'sw'), 'KES 1,234.50');
+      expect(const Money.ofMinor(-123456).format(locale: 'sw'), '-KES 1,234.56');
+    });
+
+    test("uses the locale's separators from intl", () {
+      expect(const Money.ofMinor(123450).format(locale: 'de'), 'KES 1.234,50');
+    });
+
+    test('stays exact beyond the range a double can hold', () {
+      // 2^53 + 1 cents: a double would round this to ...992.
+      expect(const Money.ofMinor(9007199254740993).format(), 'KES 90,071,992,547,409.93');
+    });
+
+    test('keeps the JSON string in English whatever the locale', () {
+      expect(const Money.ofMinor(123450).toJson()['formatted'], 'KES 1,234.50');
+    });
+
     test('gives a plain decimal for form fields', () {
       expect(Money.ofMinor(123450).toDecimalString(), '1234.50');
       expect(Money.ofMinor(-5).toDecimalString(), '-0.05');
