@@ -16,10 +16,8 @@ abstract interface class OutboxStore {
   /// A mutation by ID, or null.
   Future<OutboxMutation?> find(String id);
 
-  /// Up to [limit] pending mutations that are due at [now], oldest [OutboxMutation.recordedAt] first.
-  Future<List<OutboxMutation>> due({required DateTime now, required int limit});
-
-  /// Every mutation in the given statuses, oldest first.
+  /// Every mutation in the given statuses, oldest first. The engine picks what to send from these itself, so the send
+  /// order and backoff rules live in one place rather than in each store.
   Future<List<OutboxMutation>> withStatus(Set<MutationStatus> statuses);
 
   /// Emits the whole queue whenever it changes, for the queue screen.

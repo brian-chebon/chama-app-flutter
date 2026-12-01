@@ -114,11 +114,14 @@ final class SyncEngine {
 
   /// Returns false when a request failed, so the pull is skipped.
   Future<bool> _push(SyncReportBuilder report) async {
+    final sentThisRun = <String>{};
+
     while (true) {
-      final due = await _store.due(now: _clock.now(), limit: batchSize);
+      final due = await _nextBatch(sentThisRun);
       if (due.isEmpty) {
         return true;
       }
+      sentThisRun.addAll([for (final m in due) m.id]);
 
       final batch = [for (final m in due) m.copyWith(status: MutationStatus.sending)];
       for (final m in batch) {
@@ -130,10 +133,8 @@ final class SyncEngine {
         response = await _transport.push(batch);
       } on Object catch (error) {
         report.error = error;
-        for (final m in batch) {
-          await _defer(m, error is SyncTransportException ? error.message : error.toString());
-          report.deferred++;
-        }
+        report.deferred += batch.length;
+        await _defer(batch, error is SyncTransportException ? error.message : error.toString());
         return false;
       }
 
@@ -159,10 +160,37 @@ final class SyncEngine {
           case null:
             // The server answered the batch but not this item; try it again later.
             report.deferred++;
-            await _defer(m, 'The server did not return a result for this change.');
+            await _defer([m], 'The server did not return a result for this change.');
         }
       }
     }
+  }
+
+  /// The next batch: pending mutations in `recorded_at` order, up to [batchSize], stopping at the first one that can't
+  /// go yet.
+  ///
+  /// The platform resolves attendance and drafts last-writer-wins on its own clock (platform SPEC §14), so a newer write
+  /// must never overtake an older one. An older mutation waiting out a backoff therefore holds back everything after it.
+  /// A mutation already sent in this run also ends the batch, so one run never sends the same write twice.
+  Future<List<OutboxMutation>> _nextBatch(Set<String> sentThisRun) async {
+    final now = _clock.now();
+    final pending = (await _store.withStatus({MutationStatus.pending})).toList()..sort(_oldestFirst);
+
+    final batch = <OutboxMutation>[];
+    for (final m in pending) {
+      final waiting = m.nextAttemptAt?.isAfter(now) ?? false;
+      if (waiting || sentThisRun.contains(m.id) || batch.length == batchSize) {
+        break;
+      }
+      batch.add(m);
+    }
+
+    return batch;
+  }
+
+  static int _oldestFirst(OutboxMutation a, OutboxMutation b) {
+    final byTime = a.recordedAt.compareTo(b.recordedAt);
+    return byTime != 0 ? byTime : a.id.compareTo(b.id);
   }
 
   Future<void> _pull(SyncReportBuilder report) async {
@@ -190,17 +218,16 @@ final class SyncEngine {
   OutboxMutation _synced(OutboxMutation m) =>
       m.copyWith(status: MutationStatus.synced, clearNextAttemptAt: true, clearLastError: true);
 
-  Future<void> _defer(OutboxMutation m, String reason) {
-    final attempts = m.attempts + 1;
+  /// Puts [batch] back in the queue with one shared retry time, so it goes again together and in the same order.
+  Future<void> _defer(List<OutboxMutation> batch, String reason) async {
+    final attempts = batch.map((m) => m.attempts + 1).reduce(max);
+    final retryAt = _clock.now().add(_backoff.delayFor(attempts));
 
-    return _store.update(
-      m.copyWith(
-        status: MutationStatus.pending,
-        attempts: attempts,
-        nextAttemptAt: _clock.now().add(_backoff.delayFor(attempts)),
-        lastError: reason,
-      ),
-    );
+    for (final m in batch) {
+      await _store.update(
+        m.copyWith(status: MutationStatus.pending, attempts: m.attempts + 1, nextAttemptAt: retryAt, lastError: reason),
+      );
+    }
   }
 }
 

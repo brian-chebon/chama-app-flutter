@@ -199,6 +199,74 @@ void main() {
     });
   });
 
+  // The platform resolves attendance and drafts last-writer-wins on its own clock (platform SPEC §14), so the order
+  // writes reach it in is the order it keeps them in.
+  group('order', () {
+    SyncEngine engineWith(Random jitter) => SyncEngine(
+      store: store,
+      transport: transport,
+      sink: sink,
+      clock: clock,
+      random: Random(42),
+      backoff: Backoff(random: jitter),
+    );
+
+    Future<OutboxMutation> draft(SyncEngine on, int version) {
+      clock.advance(const Duration(seconds: 1));
+      return on.enqueue(type: MutationTypes.minutesDraftSaved, payload: {'meeting_id': 'MT1', 'version': version});
+    }
+
+    List<String> sentAfter(int request) => [
+      for (final batch in transport.pushes.skip(request)) ...[for (final m in batch) m.id],
+    ];
+
+    test('a failed batch goes again together, in recorded_at order', () async {
+      final engine = engineWith(_SpreadRandom());
+      final v1 = await draft(engine, 1);
+      final v2 = await draft(engine, 2);
+      transport.pushError = const SyncTransportException('No connection');
+      await engine.sync();
+      transport.pushError = null;
+
+      final retryAt = (await store.find(v1.id))!.nextAttemptAt!;
+      expect((await store.find(v2.id))!.nextAttemptAt, retryAt);
+
+      clock.current = retryAt;
+      await engine.sync();
+
+      expect(sentAfter(1), [v1.id, v2.id]);
+    });
+
+    test('an older write waiting out a backoff holds back newer ones', () async {
+      final engine = engineWith(_MaxRandom());
+      final v1 = await draft(engine, 1);
+      transport.onPush = (batch) => const PushResponse([]); // no answer for v1, so it is deferred
+      await engine.sync();
+      transport.onPush = (batch) => PushResponse([for (final m in batch) Applied(m.id)]);
+      final v2 = await draft(engine, 2);
+
+      await engine.sync(); // v1 is still inside its backoff (5 s), so v2 must not overtake it
+      expect(sentAfter(1), isEmpty);
+
+      clock.current = (await store.find(v1.id))!.nextAttemptAt!;
+      await engine.sync();
+
+      expect(sentAfter(1), [v1.id, v2.id]);
+      expect(await statusOf(v2), MutationStatus.synced);
+    });
+
+    test('never sends the same write twice in one run, even with zero jitter', () async {
+      final engine = engineWith(_ZeroRandom());
+      await draft(engine, 1);
+      transport.onPush = (batch) => const PushResponse([]); // the server never answers it
+
+      final report = await engine.sync();
+
+      expect(transport.pushes, hasLength(1));
+      expect(report.deferred, 1);
+    });
+  });
+
   group('pull', () {
     test('applies every page and saves the cursor after each one', () async {
       transport.pullPages = [
@@ -307,4 +375,42 @@ final class _SlowTransport implements SyncTransport {
 
   @override
   Future<PullResponse> pull(String? cursor) => inner.pull(cursor);
+}
+
+/// Jitter that is always the longest allowed delay.
+final class _MaxRandom implements Random {
+  @override
+  int nextInt(int max) => max - 1;
+
+  @override
+  double nextDouble() => 0.999;
+
+  @override
+  bool nextBool() => true;
+}
+
+/// Jitter that is always zero.
+final class _ZeroRandom implements Random {
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  double nextDouble() => 0;
+
+  @override
+  bool nextBool() => false;
+}
+
+/// Jitter that alternates between the longest and the shortest delay, as independent draws would.
+final class _SpreadRandom implements Random {
+  var _long = true;
+
+  @override
+  int nextInt(int max) => (_long = !_long) ? 0 : max - 1;
+
+  @override
+  double nextDouble() => 0.5;
+
+  @override
+  bool nextBool() => false;
 }

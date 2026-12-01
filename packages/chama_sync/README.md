@@ -11,9 +11,13 @@ contributions at meetings with no signal and send them later, without ever count
    - `applied` and `duplicate` mark it `synced`. A duplicate means the server had already seen the key, so a retry after
      a dropped connection is harmless.
    - `rejected` marks it `rejected` with the server's code and message, for the user to see.
-3. **Retry.** If the network fails, the batch goes back to `pending` with exponential backoff and full jitter, capped at
-   30 minutes. Mutations left in `sending` by a killed app are reset to `pending` on the next run.
-4. **Pull.** After a clean push, the engine pulls changes and tombstones with a cursor until there are no more, and hands
+3. **Retry.** If the network fails, the batch goes back to `pending` with one shared retry time (exponential backoff with
+   full jitter, capped at 30 minutes), so it goes again together. Mutations left in `sending` by a killed app are reset
+   to `pending` on the next run.
+4. **Order.** Mutations reach the server in `recorded_at` order, because it resolves attendance and drafts
+   last-writer-wins. An older mutation that is waiting out a backoff holds back every newer one, and one `sync()` run
+   never sends the same mutation twice.
+5. **Pull.** After a clean push, the engine pulls changes and tombstones with a cursor until there are no more, and hands
    each page to your `ReadModelSink`.
 
 Nothing is dropped silently: a mutation leaves the queue only when it is synced, or when the user discards it after a

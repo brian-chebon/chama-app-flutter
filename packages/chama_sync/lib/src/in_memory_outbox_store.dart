@@ -47,13 +47,6 @@ final class InMemoryOutboxStore implements OutboxStore {
   Future<OutboxMutation?> find(String id) async => _items[id];
 
   @override
-  Future<List<OutboxMutation>> due({required DateTime now, required int limit}) async => _sorted
-      .where((m) => m.status == MutationStatus.pending)
-      .where((m) => m.nextAttemptAt == null || !m.nextAttemptAt!.isAfter(now))
-      .take(limit)
-      .toList();
-
-  @override
   Future<List<OutboxMutation>> withStatus(Set<MutationStatus> statuses) async =>
       _sorted.where((m) => statuses.contains(m.status)).toList();
 
