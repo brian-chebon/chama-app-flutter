@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "dart-code.dart-code",
+    "dart-code.flutter",
+    "editorconfig.editorconfig"
+  ]
+}

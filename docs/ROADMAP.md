@@ -1,0 +1,81 @@
+# Roadmap
+
+Work top to bottom. Each phase ends with something installable and green CI. Tick tasks as they're merged. Section
+references (§) point to `docs/SPEC.md`. "Platform" means the sibling repo `chama-platform-laravel`, which must ship the
+matching API pieces first.
+
+## Phase 0: setup
+
+- [ ] Tools from `docs/SETUP.md` §1. `flutter doctor -v` is clean for Android and web, and an Android emulator (API 35+)
+  exists.
+- [ ] With Brian, confirm the product name and the **application ID** (permanent after the first Play upload).
+- [ ] Scaffold with `flutter create . --project-name <snake_case_name> --org <reverse-domain> --platforms android,ios,web`.
+  - The folder isn't empty: keep `CLAUDE.md`, `README.md`, `.gitignore` and `docs/`.
+  - The project name must be a valid Dart package name; the folder name is not.
+- [ ] Lints: `analysis_options.yaml` with very_good_analysis (or flutter_lints plus strict rules). Codegen with
+  build_runner. gen-l10n with `en` and `sw`.
+- [ ] Flavors `demo`/`dev`/`prod` (Android `productFlavors` and the three entry points). Demo mode runs without Firebase
+  (§2).
+- [ ] `.github/workflows/ci.yml`:
+  - format, analyze, and tests with coverage;
+  - builds of the demo APK and web;
+  - a macOS job running `flutter build ios --no-codesign`;
+  - badges in the README.
+- [ ] Repo files: LICENSE (MIT unless Brian says otherwise), PR template, and Dependabot for pub and actions.
+- [ ] ADRs:
+  - 0001: record decisions.
+  - 0002: BLoC.
+  - 0003: offline outbox.
+  - 0004: flavors and demo mode.
+- [ ] **Google Play Console** (Brian's account, $25):
+  - create the app and upload the first AAB **by hand** to internal testing;
+  - start recruiting **12 testers for closed testing now**, so the 14-day clock runs while we build.
+
+## Phase 1: foundations
+
+**Done when:** the demo flavor works end to end, the web demo is live, and the dev flavor signs in against the platform.
+
+- [ ] App shell:
+  - theme (light/dark), router, DI, l10n;
+  - shared loading, empty and error widgets.
+- [ ] Fake repositories and a seeded fictional dataset for every feature (§2).
+- [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
+- [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
+- [ ] Drift read-model cache, offline banner and pull-to-refresh.
+- [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
+  which needs the platform's sync endpoints.
+- [ ] Bloc and widget tests for all of the above. First golden baselines.
+- [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
+- [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
+
+## Phase 2: money and real-time
+
+- [ ] M-Pesa pay flow (§3.3): STK with the Idempotency-Key, Reverb confirmation, polling fallback and timeouts.
+- [ ] Loans (§3.5):
+  - products, eligibility, apply and guarantors;
+  - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
+  - repayments, and the approvals inbox.
+- [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
+- [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
+- [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).
+- [ ] Patrol integration tests running on an emulator in CI (§11).
+
+## Phase 3: native, polish, accessibility
+
+- [ ] SMS User Consent MethodChannel in Kotlin, with tests, plus OTP autofill (§6). Written up in `docs/native.md`.
+- [ ] Home-screen widget in Kotlin and Swift via home_widget (§3.13, §6).
+- [ ] App Links join flow (the platform serves `assetlinks.json`) (§3.11).
+- [ ] Voice-note minutes: record and upload. AI summary display and the Ask screen with sources (§3.7, §3.9).
+- [ ] Accessibility pass: a TalkBack walk-through, text scale 200% and contrast. Brian reviews the Kiswahili copy.
+- [ ] Performance pass on a budget phone: cold start, APK size and jank, recorded in `docs/perf.md` (§9).
+
+## Phase 4: release
+
+- [ ] Fastlane `supply` to internal/closed tracks from CI (Play service account). Version numbers come from git tags.
+- [ ] Store listing in EN/SW, screenshots (demo flavor), privacy policy URL, Data safety form, content rating, financial
+  features declaration, and a demo login for review (§12).
+- [ ] Closed test done (12 testers × 14 days), then apply for production, then **production release on Google Play**.
+- [ ] Publish `chama_sync` to pub.dev: name check, README, example and changelog; aim for full pub points.
+- [ ] Logs via otel_logging_dart through the platform's telemetry endpoint.
+- [ ] Final README: Google Play link, web demo, GIFs, architecture, ADRs and performance numbers.
+- [ ] Tag `v1.0.0` and write the CHANGELOG.
