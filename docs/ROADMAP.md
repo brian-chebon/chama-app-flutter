@@ -56,6 +56,7 @@ matching API pieces first.
 - [ ] Loans (§3.5):
   - products, eligibility, apply and guarantors;
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
+    - 2026-12-01: `lib/core/loans/loan_schedule.dart` reproduces all 13 vectors; `lib/core/money` is in place.
   - repayments, and the approvals inbox.
 - [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
