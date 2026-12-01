@@ -6,10 +6,10 @@ matching API pieces first.
 
 ## Phase 0: setup
 
-- [ ] Tools from `docs/SETUP.md` §1. `flutter doctor -v` is clean for Android and web, and an Android emulator (API 35+)
-  exists.
-- [ ] With Brian, confirm the product name and the **application ID** (permanent after the first Play upload).
-- [ ] Scaffold with `flutter create . --project-name <snake_case_name> --org <reverse-domain> --platforms android,ios,web`.
+- [x] Tools from `docs/SETUP.md` §1. `flutter doctor -v` is clean for Android and web, and an Android emulator (API 35+)
+  exists. (Ruby/Fastlane waits for Phase 4.)
+- [x] With Brian, confirm the product name and the **application ID** (permanent after the first Play upload).
+- [x] Scaffold with `flutter create . --project-name <snake_case_name> --org <reverse-domain> --platforms android,ios,web`.
   - The folder isn't empty: keep `CLAUDE.md`, `README.md`, `.gitignore` and `docs/`.
   - The project name must be a valid Dart package name; the folder name is not.
 - [ ] Lints: `analysis_options.yaml` with very_good_analysis (or flutter_lints plus strict rules). Codegen with

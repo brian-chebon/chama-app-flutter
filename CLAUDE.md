@@ -23,8 +23,9 @@ the web build) without an account, a backend or Firebase.
 
 ## Stack
 
-Use the latest stable versions. As of 2026-12 the owner's machine has Flutter 3.47 and Dart 3.13. Check a package's
-pub.dev score, maintenance and platform support before adding it.
+Use the latest stable versions. As of 2026-12 the owner's machine has Flutter 3.50.1 and Dart 3.14 (a git checkout in
+`~/development/flutter`, not the snap). Check a package's pub.dev score, maintenance and platform support before adding
+it.
 
 - **State:**
   - **flutter_bloc** (BLoC for flows, Cubit for simple screens) and bloc_test.
