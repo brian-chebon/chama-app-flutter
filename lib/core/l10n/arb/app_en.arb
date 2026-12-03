@@ -59,5 +59,77 @@
   "goHome": "Go to home",
   "@goHome": {
     "description": "Button that opens the home screen."
+  },
+  "signInTitle": "Sign in",
+  "@signInTitle": {
+    "description": "Heading of the sign-in screen, and its submit button on the code step."
+  },
+  "signInPhoneIntro": "Enter the phone number your group has for you. We'll send you a code by SMS.",
+  "@signInPhoneIntro": {
+    "description": "Explains the phone step of sign-in."
+  },
+  "signInPhoneLabel": "Phone number",
+  "@signInPhoneLabel": {
+    "description": "Label of the phone number field."
+  },
+  "signInPhoneInvalid": "Enter a Kenyan mobile number, such as 07XX XXX XXX, or a number starting with +.",
+  "@signInPhoneInvalid": {
+    "description": "Shown under the phone field when the text isn't a phone number. Keep 07XX XXX XXX as it is."
+  },
+  "signInSendCode": "Send code",
+  "@signInSendCode": {
+    "description": "Button that asks for a one-time code by SMS."
+  },
+  "signInDemoHint": "Demo: any phone number works, and the code is {code}.",
+  "@signInDemoHint": {
+    "description": "Shown only in the demo app, which has no real accounts.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "123456"
+      }
+    }
+  },
+  "signInCodeTitle": "Enter the code",
+  "@signInCodeTitle": {
+    "description": "Heading of the code step of sign-in."
+  },
+  "signInCodeIntro": "We sent a 6-digit code to {phone}.",
+  "@signInCodeIntro": {
+    "description": "Explains the code step. The phone number is masked, such as +2547•••••678.",
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+2547•••••678"
+      }
+    }
+  },
+  "signInCodeLabel": "6-digit code",
+  "@signInCodeLabel": {
+    "description": "Label of the one-time code field."
+  },
+  "signInCodeIncomplete": "Enter all 6 digits.",
+  "@signInCodeIncomplete": {
+    "description": "Shown under the code field when fewer than 6 digits were typed."
+  },
+  "signInCodeWrong": "That code is wrong or has expired. Ask for a new one.",
+  "@signInCodeWrong": {
+    "description": "Shown under the code field when the server refuses the code."
+  },
+  "signInResendCode": "Send a new code",
+  "@signInResendCode": {
+    "description": "Button that sends another one-time code."
+  },
+  "signInCodeResent": "A new code is on its way.",
+  "@signInCodeResent": {
+    "description": "Confirms that another code was sent."
+  },
+  "signInChangeNumber": "Use another number",
+  "@signInChangeNumber": {
+    "description": "Button that goes back to the phone step."
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Button that signs the person out of the app."
   }
 }

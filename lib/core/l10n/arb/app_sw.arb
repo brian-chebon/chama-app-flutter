@@ -14,5 +14,20 @@
   "failureUnexpected": "Jambo lisilotarajiwa limetokea. Tafadhali jaribu tena.",
   "notFoundTitle": "Ukurasa haupatikani",
   "notFoundMessage": "Kiungo hiki hakielekei popote kwenye programu.",
-  "goHome": "Nenda mwanzo"
+  "goHome": "Nenda mwanzo",
+  "signInTitle": "Ingia",
+  "signInPhoneIntro": "Weka namba ya simu ambayo kikundi chako kinayo. Tutakutumia msimbo kwa SMS.",
+  "signInPhoneLabel": "Namba ya simu",
+  "signInPhoneInvalid": "Weka namba ya simu ya Kenya, kama 07XX XXX XXX, au namba inayoanza na +.",
+  "signInSendCode": "Tuma msimbo",
+  "signInDemoHint": "Majaribio: namba yoyote ya simu inafaa, na msimbo ni {code}.",
+  "signInCodeTitle": "Weka msimbo",
+  "signInCodeIntro": "Tumetuma msimbo wa tarakimu 6 kwa {phone}.",
+  "signInCodeLabel": "Msimbo wa tarakimu 6",
+  "signInCodeIncomplete": "Weka tarakimu zote 6.",
+  "signInCodeWrong": "Msimbo huo si sahihi au muda wake umekwisha. Omba mpya.",
+  "signInResendCode": "Tuma msimbo mpya",
+  "signInCodeResent": "Msimbo mpya unakuja.",
+  "signInChangeNumber": "Tumia namba nyingine",
+  "signOut": "Toka"
 }

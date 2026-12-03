@@ -56,6 +56,9 @@ matching API pieces first.
     (`test/fixtures/api/`), and fakes over one seeded dataset (`lib/core/demo/`). Later features add their own fakes
     in their slices.
 - [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
+  - 2026-12-03: phone + OTP with the platform's phone rules (`lib/core/phone/`), the session in secure storage, sign
+    out, and the router guard that keeps a followed link through sign-in (`lib/features/auth/`, `lib/app/router.dart`).
+    Still to do: the group switcher, biometric unlock, and the language choice on first launch.
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),

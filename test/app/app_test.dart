@@ -1,17 +1,23 @@
 import 'package:chama_ledger/app/app.dart';
+import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/demo_app.dart';
 import '../helpers/pump_app.dart';
 
 const _englishTagline = 'Balances, payments, loans and meetings for your chama.';
 const _kiswahiliTagline = 'Salio, malipo, mikopo na mikutano ya chama chako.';
 
 void main() {
+  setUp(setUpDemo);
+  tearDown(getIt.reset);
+
   group('ChamaApp', () {
     testWidgets('speaks English', (tester) async {
       await tester.pumpWidget(const ChamaApp(locale: Locale('en')));
+      await tester.pumpAndSettle();
 
       expect(find.text('Chama Ledger'), findsOneWidget);
       expect(find.text(_englishTagline), findsOneWidget);
@@ -19,6 +25,7 @@ void main() {
 
     testWidgets("speaks Kiswahili, Material's own strings included", (tester) async {
       await tester.pumpWidget(const ChamaApp(locale: Locale('sw')));
+      await tester.pumpAndSettle();
 
       expect(find.text(_kiswahiliTagline), findsOneWidget);
       // Fails with "No MaterialLocalizations found" if the app uses AppLocalizations.localizationsDelegates.
@@ -31,6 +38,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
       await tester.pumpWidget(const ChamaApp());
+      await tester.pumpAndSettle();
 
       expect(find.text(_kiswahiliTagline), findsOneWidget);
     });
@@ -40,6 +48,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
       await tester.pumpWidget(const ChamaApp());
+      await tester.pumpAndSettle();
 
       expect(find.text(_englishTagline), findsOneWidget);
     });
@@ -47,6 +56,7 @@ void main() {
     for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {
       testWidgets('meets the accessibility guidelines in ${themeMode.name}', (tester) async {
         await tester.pumpWidget(ChamaApp(locale: const Locale('en'), themeMode: themeMode));
+        await tester.pumpAndSettle();
 
         await tester.expectAccessible();
       });
@@ -54,6 +64,7 @@ void main() {
 
     testWidgets('uses the brand colour in Material 3, light and dark', (tester) async {
       await tester.pumpWidget(const ChamaApp(locale: Locale('en'), themeMode: ThemeMode.dark));
+      await tester.pumpAndSettle();
       final theme = Theme.of(tester.element(find.byType(Scaffold)));
 
       expect(theme.useMaterial3, isTrue);
@@ -73,6 +84,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
         await tester.pumpWidget(ChamaApp(locale: Locale(language)));
+        await tester.pumpAndSettle();
 
         // An overflow is reported as an exception.
         expect(tester.takeException(), isNull);

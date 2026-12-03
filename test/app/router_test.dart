@@ -1,12 +1,19 @@
 import 'package:chama_ledger/app/app.dart';
+import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/not_found_page.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/demo_app.dart';
+
 void main() {
+  setUp(setUpDemo);
+  tearDown(getIt.reset);
+
   testWidgets('opens on home', (tester) async {
     await tester.pumpWidget(const ChamaApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
 
     expect(find.byType(HomePage), findsOneWidget);
   });

@@ -1,18 +1,88 @@
+import 'dart:async';
+
+import 'package:chama_ledger/app/di.dart';
+import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/app/not_found_page.dart';
+import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/features/auth/domain/auth.dart';
+import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
+import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
+import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every path in the app, written once for links, notifications and deep links (SPEC §3.10, §3.11).
 abstract final class Routes {
   static const home = '/';
+
+  /// Shown for the moment it takes to read the saved session at launch.
+  static const starting = '/starting';
+
+  static const signIn = '/sign-in';
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
 ///
-/// An unknown path, such as a notification for a screen this version doesn't have, shows [NotFoundPage] instead of
-/// crashing.
-GoRouter createRouter({String initialLocation = Routes.home}) => GoRouter(
-  initialLocation: initialLocation,
-  routes: [GoRoute(path: Routes.home, builder: (context, state) => const HomePage())],
-  errorBuilder: (context, state) => const NotFoundPage(),
-);
+/// - [auth] decides who sees what: nobody gets past sign-in without a session, and a signed-in person never sees it.
+///   A link opened while signed out is kept in `?from=` and opened after sign-in.
+/// - An unknown path, such as a notification for a screen this version doesn't have, shows [NotFoundPage] instead of
+///   crashing.
+GoRouter createRouter({required AuthBloc auth, required Listenable refresh, String initialLocation = Routes.home}) =>
+    GoRouter(
+      initialLocation: initialLocation,
+      refreshListenable: refresh,
+      redirect: (context, state) => authRedirect(auth.state, state.uri),
+      routes: [
+        GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+        GoRoute(path: Routes.starting, builder: (context, state) => const Scaffold()),
+        GoRoute(
+          path: Routes.signIn,
+          builder: (context, state) => BlocProvider(
+            create: (context) => SignInBloc(getIt<AuthRepository>()),
+            child: SignInPage(demoCode: getIt<FlavorConfig>().usesFakeData ? DemoData.otp : null),
+          ),
+        ),
+      ],
+      errorBuilder: (context, state) => const NotFoundPage(),
+    );
+
+/// Where [uri] should go instead for [auth], or null to stay.
+@visibleForTesting
+String? authRedirect(AuthState auth, Uri uri) {
+  final path = uri.path;
+  final from = _from(uri);
+
+  return switch (auth) {
+    AuthUnknown() => path == Routes.starting ? null : _withFrom(Routes.starting, uri.toString()),
+    AuthSignedOut() => path == Routes.signIn ? null : _withFrom(Routes.signIn, from ?? uri.toString()),
+    AuthSignedIn() => path == Routes.signIn || path == Routes.starting ? from ?? Routes.home : null,
+  };
+}
+
+String _withFrom(String path, String from) =>
+    from == Routes.home || from.startsWith(Routes.starting) || from.startsWith(Routes.signIn)
+    ? path
+    : Uri(path: path, queryParameters: {'from': from}).toString();
+
+/// The `from` link, only if it is a path inside the app.
+String? _from(Uri uri) => switch (uri.queryParameters['from']) {
+  final from? when from.startsWith('/') && !from.startsWith('//') => from,
+  _ => null,
+};
+
+/// Tells the router to run its redirect again whenever a stream emits, such as an [AuthBloc]'s states.
+class StreamListenable extends ChangeNotifier {
+  new(Stream<Object?> stream) {
+    _subscription = stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<Object?> _subscription;
+
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    super.dispose();
+  }
+}

@@ -128,6 +128,10 @@ Adjust these after scaffolding and keep the list current.
   - `flutter test --coverage` (plus the `packages/chama_sync` tests).
   - Widget tests use `tester.pumpApp(...)` (real theme and translations), `tester.useSmallPhone(textScale: 2)` and
     `tester.expectAccessible()` from `test/helpers/pump_app.dart`.
+  - Tests that pump `ChamaApp` call `setUpDemo()` from `test/helpers/demo_app.dart` (demo DI, signed in unless
+    `signedIn: false`) with `tearDown(getIt.reset)`.
+  - Make blocs inside `testWidgets`, not in `setUp`: outside the test's fake-async zone their events never run on
+    `pump()`. Repository and bloc tests use the fakes with `latency: Duration.zero`.
   - Golden updates: `flutter test --update-goldens` (Linux only).
   - Integration: `patrol test`.
 - **Release builds:**
