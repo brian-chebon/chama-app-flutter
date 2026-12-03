@@ -1,5 +1,12 @@
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
+import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
+import 'package:chama_ledger/features/auth/domain/auth.dart';
+import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
+import 'package:chama_ledger/features/groups/domain/groups.dart';
+import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
+import 'package:chama_ledger/features/statement/domain/statement.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,5 +18,21 @@ void main() {
     configureDependencies(config);
 
     expect(getIt<FlavorConfig>(), same(config));
+  });
+
+  test('the demo gets the fake repositories over data that ends today', () {
+    configureDependencies(FlavorConfig.parse(Flavor.demo, const {}), today: DateTime(2026, 12, 3, 9, 30));
+
+    expect(getIt<DemoData>().today, DateTime(2026, 12, 3));
+    expect(getIt<AuthRepository>(), isA<FakeAuthRepository>());
+    expect(getIt<GroupsRepository>(), isA<FakeGroupsRepository>());
+    expect(getIt<StatementRepository>(), isA<FakeStatementRepository>());
+  });
+
+  test('dev and prod get no fakes', () {
+    configureDependencies(FlavorConfig.parse(Flavor.dev, const {'API_BASE_URL': 'http://10.0.2.2'}));
+
+    expect(getIt.isRegistered<DemoData>(), isFalse);
+    expect(getIt.isRegistered<GroupsRepository>(), isFalse);
   });
 }

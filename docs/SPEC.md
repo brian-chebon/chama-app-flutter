@@ -26,6 +26,15 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
   - Only `dev` may use plain HTTP, and only to `10.0.2.2` and `localhost`.
 - **iOS:** schemes can come later; CI builds iOS without code signing.
 - **Firebase must stay optional.** The app starts and works with no Firebase config in the demo flavor.
+- **The demo dataset** (`lib/core/demo/demo_data.dart`) tells the same story as the platform's demo seeder, with
+  fictional people only:
+  - Neema Mfano (no phone number, an example.com email) signs in with any number and the code `123456`;
+  - she is treasurer of Umoja Women Group (savings and merry-go-round, so the official's home shows) and a member of
+    Bidii Welfare (two missed months, so arrears show);
+  - a year of contributions ends on the day the app starts, so the demo always looks current, and balances, arrears,
+    group totals and statements are all computed from the same payments, so the screens agree;
+  - each fake repository waits 400 ms, so loading states show, and can be set to fail with any `Failure`.
+  - Each later feature (loans, payments, meetings) adds its own fake over the same data in its own slice.
 
 ## 3. Features and screens
 

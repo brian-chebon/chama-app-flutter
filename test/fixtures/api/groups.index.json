@@ -1,0 +1,24 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000016",
+            "member_no": "0001",
+            "role": "chairperson",
+            "status": "active",
+            "joined_at": "2026-01-01",
+            "abilities": [
+                "read",
+                "pay",
+                "chair"
+            ],
+            "group": {
+                "id": "01je6q4m2z0000000000000001",
+                "name": "Umoja Women Group",
+                "slug": "umoja-women-group",
+                "type": "chama",
+                "locale": "en",
+                "timezone": "Africa/Nairobi"
+            }
+        }
+    ]
+}

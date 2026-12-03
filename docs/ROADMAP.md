@@ -50,7 +50,11 @@ matching API pieces first.
   - 2026-12-03: `lib/app/` (theme from one seed colour, go_router with a not-found page, get_it), `lib/core/widgets/`
     (skeleton `LoadingView`, `EmptyView`, `ErrorView`) and the sealed `Failure` in `lib/core/errors/`. The brand
     colour is a placeholder teal until Brian picks one.
-- [ ] Fake repositories and a seeded fictional dataset for every feature (§2).
+- [x] Fake repositories and a seeded fictional dataset for every feature (§2).
+  - 2026-12-03: the sealed `Result` (`lib/core/result.dart`), domain entities and repository interfaces for sign-in,
+    groups and statements, json_serializable DTOs checked against copies of the platform's documented responses
+    (`test/fixtures/api/`), and fakes over one seeded dataset (`lib/core/demo/`). Later features add their own fakes
+    in their slices.
 - [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
