@@ -1,0 +1,14 @@
+# gen-l10n. English is the source text; app_sw.arb is the Kiswahili, checked by a native speaker before release.
+# `flutter pub get` regenerates lib/core/l10n/gen/ (gitignored). Import lib/core/l10n/l10n.dart, not the generated file.
+arb-dir: lib/core/l10n/arb
+template-arb-file: app_en.arb
+output-dir: lib/core/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# AppLocalizations.of(context) is non-null.
+nullable-getter: false
+# Every English string carries a description, for whoever translates or reviews it.
+required-resource-attributes: true
+# English first: the fallback for a phone set to a language the app doesn't have.
+preferred-supported-locales: [en]
+untranslated-messages-file: build/l10n-untranslated.json

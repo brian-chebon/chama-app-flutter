@@ -60,3 +60,8 @@ app.*.map.json
 
 # Claude Code local settings
 /.claude/settings.local.json
+
+# Generated code. `flutter pub get` regenerates the l10n classes; `dart run build_runner build` the rest.
+/lib/core/l10n/gen/
+*.g.dart
+*.freezed.dart

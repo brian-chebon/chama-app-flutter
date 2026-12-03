@@ -1,27 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
 /// An amount of Kenyan shillings, held as integer cents (CLAUDE.md rule 1).
 ///
 /// It never uses a `double`. Rates and multipliers round to cents HALF_UP, exactly as the platform does (platform
 /// SPEC §5), so the app and the server always agree to the cent.
+@immutable
 final class Money implements Comparable<Money> {
   /// An amount of [minor] cents.
-  const Money.ofMinor(this.minor);
-
-  /// Zero shillings.
-  static const zero = Money.ofMinor(0);
-
-  /// The currency code shown with every amount.
-  static const currency = 'KES';
-
-  static final _amount = RegExp(r'^-?\d+(\.\d{1,2})?$');
-
-  /// The amount in cents.
-  final int minor;
+  const new ofMinor(this.minor);
 
   /// Parses "1234.5", "1,234.50" or "KES 1,234.50", with the currency in any case ("kes 500"), as the platform's forms
   /// accept. More than two decimal places is an error, not a rounding.
-  factory Money.parse(String input) {
+  factory parse(String input) {
     final clean = input.trim().toUpperCase().replaceAll(currency, '').replaceAll(',', '').replaceAll(' ', '');
     if (!_amount.hasMatch(clean)) {
       throw FormatException('Not a shilling amount', input);
@@ -35,11 +26,22 @@ final class Money implements Comparable<Money> {
   }
 
   /// Reads either integer cents or the platform's `{"minor": …, "currency": "KES", …}` object.
-  factory Money.fromJson(Object? json) => switch (json) {
+  factory fromJson(Object? json) => switch (json) {
     final int cents => Money.ofMinor(cents),
     {'minor': final int cents} => Money.ofMinor(cents),
     _ => throw FormatException('Not a money value', json),
   };
+
+  /// Zero shillings.
+  static const zero = Money.ofMinor(0);
+
+  /// The currency code shown with every amount.
+  static const currency = 'KES';
+
+  static final _amount = RegExp(r'^-?\d+(\.\d{1,2})?$');
+
+  /// The amount in cents.
+  final int minor;
 
   /// The platform's JSON shape. The formatted string is always English, whatever the device locale.
   Map<String, Object> toJson() => {'minor': minor, 'currency': currency, 'formatted': format(locale: 'en')};

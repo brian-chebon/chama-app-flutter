@@ -12,8 +12,10 @@ matching API pieces first.
 - [x] Scaffold with `flutter create . --project-name <snake_case_name> --org <reverse-domain> --platforms android,ios,web`.
   - The folder isn't empty: keep `CLAUDE.md`, `README.md`, `.gitignore` and `docs/`.
   - The project name must be a valid Dart package name; the folder name is not.
-- [ ] Lints: `analysis_options.yaml` with very_good_analysis (or flutter_lints plus strict rules). Codegen with
+- [x] Lints: `analysis_options.yaml` with very_good_analysis (or flutter_lints plus strict rules). Codegen with
   build_runner. gen-l10n with `en` and `sw`.
+  - 2026-12-03: very_good_analysis 11.1 at page width 120; freezed + json_serializable (snake_case, checked);
+    gen-l10n into `lib/core/l10n/`. The two Kiswahili strings await Brian's review.
 - [ ] Flavors `demo`/`dev`/`prod` (Android `productFlavors` and the three entry points). Demo mode runs without Firebase
   (§2).
 - [ ] `.github/workflows/ci.yml`:

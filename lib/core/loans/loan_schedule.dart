@@ -1,4 +1,5 @@
-import '../money/money.dart';
+import 'package:chama_ledger/core/money/money.dart';
+import 'package:flutter/foundation.dart';
 
 /// How a loan charges interest.
 enum InterestMethod {
@@ -10,14 +11,10 @@ enum InterestMethod {
 }
 
 /// One installment of a schedule.
+@immutable
 final class ScheduleRow {
   /// Creates a row.
-  const ScheduleRow({
-    required this.number,
-    required this.principal,
-    required this.interest,
-    required this.balanceAfter,
-  });
+  const new({required this.number, required this.principal, required this.interest, required this.balanceAfter});
 
   /// 1 for the first installment.
   final int number;
@@ -52,7 +49,7 @@ final class ScheduleRow {
 /// A loan's repayment schedule.
 final class LoanSchedule {
   /// Creates a schedule.
-  const LoanSchedule({
+  const new({
     required this.method,
     required this.principal,
     required this.rateBp,

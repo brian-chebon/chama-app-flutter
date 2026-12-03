@@ -1,0 +1,18 @@
+# build_runner: `dart run build_runner build --delete-conflicting-outputs`. Outputs (*.g.dart, *.freezed.dart) are
+# gitignored.
+targets:
+  $default:
+    builders:
+      freezed:
+        generate_for:
+          - lib/**
+      json_serializable:
+        generate_for:
+          - lib/**
+        options:
+          # The platform's JSON is snake_case (amount_minor, recorded_at); Dart fields stay camelCase.
+          field_rename: snake
+          # Nested DTOs are written as maps, so jsonEncode never meets an object it can't encode.
+          explicit_to_json: true
+          # A malformed response throws CheckedFromJsonException naming the key, not a bare cast error.
+          checked: true

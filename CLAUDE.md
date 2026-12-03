@@ -110,10 +110,18 @@ docs/                  SPEC, ROADMAP, SETUP, adr/, native.md, perf.md   (docs/pr
 Adjust these after scaffolding and keep the list current.
 
 - **Dependencies and codegen:** `flutter pub get`, then `dart run build_runner build --delete-conflicting-outputs`.
+  - `flutter pub get` also regenerates the l10n classes in `lib/core/l10n/gen/`. Generated code (that folder,
+    `*.g.dart`, `*.freezed.dart`) is gitignored.
+  - json_serializable defaults in `build.yaml`: snake_case keys, as the platform sends them, and checked mode.
+- **Strings:** English in `lib/core/l10n/arb/app_en.arb` (with a description), Kiswahili in `app_sw.arb`.
+  - `test/core/l10n/arb_test.dart` fails on a missing translation or placeholder.
+  - Import `lib/core/l10n/l10n.dart` and use `context.l10n`. Give `MaterialApp` `appLocalizationsDelegates`, never the
+    generated `AppLocalizations.localizationsDelegates` (it breaks `material_ui` in Kiswahili).
 - **Run:**
   - Demo: `flutter run --flavor demo -t lib/main_demo.dart`.
   - Dev: `--flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json`.
 - **Format and analyse:** `dart format --set-exit-if-changed . && flutter analyze`.
+  - very_good_analysis, page width 120 (`packages/chama_sync` too). `dart fix --apply` clears most new lints.
 - **Tests:**
   - `flutter test --coverage` (plus the `packages/chama_sync` tests).
   - Golden updates: `flutter test --update-goldens` (Linux only).

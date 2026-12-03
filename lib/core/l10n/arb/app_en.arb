@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Chama Ledger",
+  "@appTitle": {
+    "description": "The product name, shown in the app bar and the task switcher. Not translated."
+  },
+  "appTagline": "Balances, payments, loans and meetings for your chama.",
+  "@appTagline": {
+    "description": "One line saying what the app does, shown under the product name."
+  }
+}
