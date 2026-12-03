@@ -38,5 +38,12 @@
   "roleChairperson": "Mwenyekiti",
   "groupsEmptyTitle": "Bado hujajiunga na kikundi",
   "groupsEmptyMessage": "Mwombe kiongozi wa kikundi chako akualike, kisha ufungue kiungo atakachokutumia.",
-  "homeYourRole": "{role} katika {group}"
+  "homeYourRole": "{role} katika {group}",
+  "appLockTitle": "Chama Ledger imefungwa",
+  "appLockMessage": "Fungua kwa alama ya kidole, uso au PIN ya simu yako.",
+  "appLockUnlock": "Fungua",
+  "appLockFailed": "Haikufaulu. Jaribu tena, au utoke kisha uingie kwa msimbo.",
+  "appLockReason": "Fungua Chama Ledger",
+  "appLockSetting": "Funga kwa alama ya kidole au PIN",
+  "appLockEnableReason": "Thibitisha ni wewe ili kuwasha kufuli"
 }

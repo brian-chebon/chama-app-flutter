@@ -177,5 +177,33 @@
         "example": "Umoja Women Group"
       }
     }
+  },
+  "appLockTitle": "Chama Ledger is locked",
+  "@appLockTitle": {
+    "description": "Heading of the lock screen shown to a returning person."
+  },
+  "appLockMessage": "Unlock with your fingerprint, face or phone PIN.",
+  "@appLockMessage": {
+    "description": "Explains how to open the locked app."
+  },
+  "appLockUnlock": "Unlock",
+  "@appLockUnlock": {
+    "description": "Button that shows the phone's fingerprint, face or PIN prompt."
+  },
+  "appLockFailed": "That didn't work. Try again, or sign out and sign in with a code.",
+  "@appLockFailed": {
+    "description": "Shown on the lock screen after the phone's check didn't pass."
+  },
+  "appLockReason": "Unlock Chama Ledger",
+  "@appLockReason": {
+    "description": "Reason shown in the phone's own fingerprint or PIN prompt."
+  },
+  "appLockSetting": "Lock with fingerprint or PIN",
+  "@appLockSetting": {
+    "description": "Menu item that turns the app lock on or off."
+  },
+  "appLockEnableReason": "Confirm it's you to turn on the lock",
+  "@appLockEnableReason": {
+    "description": "Reason shown in the phone's prompt when turning the app lock on."
   }
 }
