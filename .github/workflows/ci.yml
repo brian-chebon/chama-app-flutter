@@ -1,0 +1,188 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The version in CLAUDE.md, on the owner's machine. Bump both together.
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  checks:
+    name: Format, analyze and test
+    # Branches in this repo are covered by the push run; pull_request runs are only for forks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # packages/chama_sync is its own package (it goes to pub.dev later), so it resolves separately.
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          (cd packages/chama_sync && dart pub get)
+
+      # Generated code is gitignored (CLAUDE.md), so CI generates it as a fresh clone would.
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Format
+        run: dart format --set-exit-if-changed .
+
+      # Covers packages/chama_sync too, each folder with its own analysis_options.yaml. Infos fail the build.
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test chama_sync
+        working-directory: packages/chama_sync
+        run: dart test
+
+      - name: Test the app
+        run: flutter test --coverage
+
+      - name: Coverage summary
+        run: |
+          awk -F: '/^LF:/ { found += $2 } /^LH:/ { hit += $2 }
+            END { if (found > 0) printf "App line coverage: **%.1f%%** (%d of %d lines)\n", 100 * hit / found, hit, found }' \
+            coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          retention-days: 14
+
+  android:
+    name: Demo APK
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # AGP 9 and Gradle 9 need JDK 17 or later; 21 is what Android Studio bundles.
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate code
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      # The demo flavor needs no config or backend. Until Play signing exists (Phase 4), release builds are signed with
+      # the debug key, so this APK is for trying the demo, not for the store.
+      - name: Build the demo APK
+        run: flutter build apk --release --flavor demo -t lib/main_demo.dart
+
+      - name: APK size
+        run: |
+          apk=build/app/outputs/flutter-apk/app-demo-release.apk
+          echo "Demo release APK: **$(du -k "$apk" | cut -f1) KB**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chama-demo-apk
+          path: build/app/outputs/flutter-apk/app-demo-release.apk
+          retention-days: 14
+
+  web:
+    name: Web demo build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate code
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      # The web build is always the demo: it has no backend (docs/adr/0004-flavors-and-demo-mode.md).
+      - name: Build the web demo
+        run: flutter build web --release -t lib/main_demo.dart
+
+      - name: Upload the web build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chama-demo-web
+          path: build/web
+          retention-days: 14
+
+  ios:
+    name: iOS build (no code signing)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate code
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      # iOS has no schemes per flavor yet (SPEC §2), so there is no --flavor here. Checks that the app compiles for iOS;
+      # nothing is signed or shipped.
+      - name: Build for iOS
+        run: flutter build ios --release --no-codesign -t lib/main_demo.dart

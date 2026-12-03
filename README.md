@@ -1,5 +1,7 @@
 # Chama App
 
+[![CI](https://github.com/brian-chebon/chama-app-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/brian-chebon/chama-app-flutter/actions/workflows/ci.yml)
+
 The Android, iOS and web app for members and officials of chamas (savings groups), welfare groups and small SACCOs in
 Kenya. It covers balances and statements, M-Pesa payments with live confirmation, loans and the merry-go-round, and
 meetings, including an offline treasurer mode that records cash at meetings with no signal and syncs it later.
@@ -25,8 +27,8 @@ Analytics, Remote Config, Hosting) · Kotlin and Swift (widget, platform channel
 
 ## Backend
 
-`chama-platform-laravel` provides the Laravel REST API, offline-sync endpoints and WebSockets. The link will be added
-when that repo is public.
+[chama-platform-laravel](https://github.com/brian-chebon/chama-platform-laravel) provides the Laravel REST API,
+offline-sync endpoints and WebSockets.
 
 ## Docs
 

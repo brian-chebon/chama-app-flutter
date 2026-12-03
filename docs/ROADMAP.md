@@ -20,11 +20,13 @@ matching API pieces first.
   (§2).
   - 2026-12-03: `lib/app/flavor.dart` reads and checks the config at launch; per-flavor manifests (INTERNET, dev-only
     cleartext). Firebase itself arrives in Phase 2, behind `FlavorConfig.usesFirebase`.
-- [ ] `.github/workflows/ci.yml`:
+- [x] `.github/workflows/ci.yml`:
   - format, analyze, and tests with coverage;
   - builds of the demo APK and web;
   - a macOS job running `flutter build ios --no-codesign`;
   - badges in the README.
+  - 2026-12-03: four jobs (checks, demo APK, web, iOS). Coverage and the APK size go to the run summary; the APK, web
+    build and lcov file are kept 14 days as artifacts.
 - [x] Repo files: LICENSE (MIT unless Brian says otherwise), PR template, and Dependabot for pub and actions.
 - [x] ADRs:
   - 0001: record decisions.
