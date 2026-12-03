@@ -117,9 +117,11 @@ Adjust these after scaffolding and keep the list current.
   - `test/core/l10n/arb_test.dart` fails on a missing translation or placeholder.
   - Import `lib/core/l10n/l10n.dart` and use `context.l10n`. Give `MaterialApp` `appLocalizationsDelegates`, never the
     generated `AppLocalizations.localizationsDelegates` (it breaks `material_ui` in Kiswahili).
-- **Run:**
-  - Demo: `flutter run --flavor demo -t lib/main_demo.dart`.
-  - Dev: `--flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json`.
+- **Run** (`--flavor X` always with `-t lib/main_X.dart`; a mismatch stops at launch):
+  - Demo: `flutter run --flavor demo -t lib/main_demo.dart`. Web: `flutter run -d chrome -t lib/main_demo.dart`.
+  - Dev: copy `env/dev.example.json` to `env/dev.json`, then
+    `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json`.
+  - VS Code has the same three in `.vscode/launch.json`.
 - **Format and analyse:** `dart format --set-exit-if-changed . && flutter analyze`.
   - very_good_analysis, page width 120 (`packages/chama_sync` too). `dart fix --apply` clears most new lints.
 - **Tests:**
@@ -127,7 +129,8 @@ Adjust these after scaffolding and keep the list current.
   - Golden updates: `flutter test --update-goldens` (Linux only).
   - Integration: `patrol test`.
 - **Release builds:**
-  - `flutter build appbundle --flavor prod -t lib/main_prod.dart --obfuscate --split-debug-info=build/symbols`.
+  - `flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json --obfuscate
+    --split-debug-info=build/symbols`.
   - `flutter build web --release -t lib/main_demo.dart`.
 
 ## Working rules

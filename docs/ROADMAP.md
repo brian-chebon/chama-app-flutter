@@ -16,8 +16,10 @@ matching API pieces first.
   build_runner. gen-l10n with `en` and `sw`.
   - 2026-12-03: very_good_analysis 11.1 at page width 120; freezed + json_serializable (snake_case, checked);
     gen-l10n into `lib/core/l10n/`. The two Kiswahili strings await Brian's review.
-- [ ] Flavors `demo`/`dev`/`prod` (Android `productFlavors` and the three entry points). Demo mode runs without Firebase
+- [x] Flavors `demo`/`dev`/`prod` (Android `productFlavors` and the three entry points). Demo mode runs without Firebase
   (§2).
+  - 2026-12-03: `lib/app/flavor.dart` reads and checks the config at launch; per-flavor manifests (INTERNET, dev-only
+    cleartext). Firebase itself arrives in Phase 2, behind `FlavorConfig.usesFirebase`.
 - [ ] `.github/workflows/ci.yml`:
   - format, analyze, and tests with coverage;
   - builds of the demo APK and web;

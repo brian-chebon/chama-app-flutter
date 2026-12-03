@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Merged into the main manifest for the prod flavor only. The demo flavor talks to no server, so its release
+         build has no network permission at all. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

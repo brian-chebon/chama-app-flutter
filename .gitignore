@@ -47,6 +47,8 @@ app.*.map.json
 # Environment files: only the demo file is public
 /env/*.json
 !/env/demo.json
+# Templates with no secrets: copy env/dev.example.json to env/dev.json.
+!/env/*.example.json
 
 # Firebase config and signing material: CI writes these from secrets
 /lib/**/firebase_options*.dart

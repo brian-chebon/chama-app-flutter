@@ -30,9 +30,12 @@ JDK 17 or 21 with `flutter config --jdk-dir <path>`.
 ## 3. Environment files
 
 - **Files:**
-  - `env/demo.json` is committed. It needs no backend.
-  - `env/dev.json` and `env/prod.json` are gitignored.
+  - `env/demo.json` is committed. It needs no backend, and the demo ignores any keys it is given.
+  - `env/dev.json` and `env/prod.json` are gitignored. Start with `cp env/dev.example.json env/dev.json`.
 - **Keys:** `API_BASE_URL`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, `REVERB_APP_KEY`, `PLAY_STORE_URL`.
+  - Read today: `API_BASE_URL`, the platform's origin with no path (`http://10.0.2.2`; the app adds `/api/v1`). `dev`
+    and `prod` stop at launch without it, and `prod` requires https (`lib/app/flavor.dart`). The other keys are read
+    when their features land.
 - **Firebase:** `flutterfire configure` runs per flavor. The generated options and service files stay out of git (see
   `.gitignore`), and CI writes them from secrets.
 

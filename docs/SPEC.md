@@ -20,7 +20,10 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
 | `prod` | Production platform API | prod project | Store releases |
 
 - **Entry points:** `lib/main_demo.dart`, `lib/main_dev.dart`, `lib/main_prod.dart`.
-- **Android:** `productFlavors` with application ID suffixes `.demo` and `.dev`.
+- **Android:** `productFlavors` with application ID suffixes `.demo` and `.dev`, and launcher names "Chama Demo",
+  "Chama Dev" and "Chama Ledger".
+  - Only `dev` and `prod` get the INTERNET permission in release builds; the demo has none.
+  - Only `dev` may use plain HTTP, and only to `10.0.2.2` and `localhost`.
 - **iOS:** schemes can come later; CI builds iOS without code signing.
 - **Firebase must stay optional.** The app starts and works with no Firebase config in the demo flavor.
 

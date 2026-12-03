@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_demo.dart",
+      "args": ["--flavor", "demo"]
+    },
+    {
+      "name": "Demo (web)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_demo.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "Dev",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_dev.dart",
+      "args": ["--flavor", "dev", "--dart-define-from-file=env/dev.json"]
+    }
+  ]
+}

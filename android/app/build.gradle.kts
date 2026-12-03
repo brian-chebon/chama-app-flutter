@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Permanent after the first Play upload. The demo and dev flavors add a suffix (below).
         applicationId = "io.github.brianchebon.chama_ledger"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -27,6 +27,33 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Generates the per-flavor app_name string below. AGP 9 turns this off by default.
+    buildFeatures {
+        resValues = true
+    }
+
+    // docs/adr/0004-flavors-and-demo-mode.md. Each flavor pairs with lib/main_<flavor>.dart:
+    // flutter run --flavor demo -t lib/main_demo.dart. The suffixes let all three sit side by side on one phone.
+    flavorDimensions += "env"
+    productFlavors {
+        create("demo") {
+            dimension = "env"
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+            resValue("string", "app_name", "Chama Demo")
+        }
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Chama Dev")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Chama Ledger")
+        }
     }
 
     buildTypes {

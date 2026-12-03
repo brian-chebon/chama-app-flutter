@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Merged into the main manifest for the dev flavor only. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Plain HTTP to a platform on this machine (docs/SETUP.md §4). Nothing else may use cleartext. -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
+</manifest>
