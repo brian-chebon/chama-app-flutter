@@ -8,6 +8,8 @@ import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
+import 'package:chama_ledger/features/groups/domain/groups.dart';
+import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +37,13 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
       refreshListenable: refresh,
       redirect: (context, state) => authRedirect(auth.state, state.uri),
       routes: [
-        GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+        // The signed-in screens share the person's groups. Signing out leaves the shell and drops them, so the next
+        // person to sign in never sees the last one's.
+        ShellRoute(
+          builder: (context, state, child) =>
+              BlocProvider(create: (context) => _loaded(GroupsCubit(getIt<GroupsRepository>())), child: child),
+          routes: [GoRoute(path: Routes.home, builder: (context, state) => const HomePage())],
+        ),
         GoRoute(path: Routes.starting, builder: (context, state) => const Scaffold()),
         GoRoute(
           path: Routes.signIn,
@@ -47,6 +55,11 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
       ],
       errorBuilder: (context, state) => const NotFoundPage(),
     );
+
+GroupsCubit _loaded(GroupsCubit cubit) {
+  unawaited(cubit.load());
+  return cubit;
+}
 
 /// Where [uri] should go instead for [auth], or null to stay.
 @visibleForTesting

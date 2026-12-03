@@ -58,7 +58,9 @@ matching API pieces first.
 - [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
   - 2026-12-03: phone + OTP with the platform's phone rules (`lib/core/phone/`), the session in secure storage, sign
     out, and the router guard that keeps a followed link through sign-in (`lib/features/auth/`, `lib/app/router.dart`).
-    Still to do: the group switcher, biometric unlock, and the language choice on first launch.
+    Then the group switcher in the app bar (`lib/features/groups/presentation/`). Still to do: biometric unlock,
+    the language choice on first launch, and remembering the selected group between launches (with the drift
+    settings).
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),

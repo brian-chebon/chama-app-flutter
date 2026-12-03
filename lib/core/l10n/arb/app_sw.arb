@@ -29,5 +29,14 @@
   "signInResendCode": "Tuma msimbo mpya",
   "signInCodeResent": "Msimbo mpya unakuja.",
   "signInChangeNumber": "Tumia namba nyingine",
-  "signOut": "Toka"
+  "signOut": "Toka",
+  "groupSwitcherTooltip": "Badilisha kikundi",
+  "groupSwitcherTitle": "Vikundi vyako",
+  "roleMember": "Mwanachama",
+  "roleTreasurer": "Mweka hazina",
+  "roleSecretary": "Katibu",
+  "roleChairperson": "Mwenyekiti",
+  "groupsEmptyTitle": "Bado hujajiunga na kikundi",
+  "groupsEmptyMessage": "Mwombe kiongozi wa kikundi chako akualike, kisha ufungue kiungo atakachokutumia.",
+  "homeYourRole": "{role} katika {group}"
 }

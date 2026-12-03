@@ -19,7 +19,7 @@ void main() {
       await tester.pumpWidget(const ChamaApp(locale: Locale('en')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Chama Ledger'), findsOneWidget);
+      expect(find.text('Umoja Women Group'), findsOneWidget);
       expect(find.text(_englishTagline), findsOneWidget);
     });
 

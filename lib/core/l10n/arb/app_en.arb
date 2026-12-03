@@ -131,5 +131,51 @@
   "signOut": "Sign out",
   "@signOut": {
     "description": "Button that signs the person out of the app."
+  },
+  "groupSwitcherTooltip": "Switch group",
+  "@groupSwitcherTooltip": {
+    "description": "Tooltip and screen-reader hint of the group name in the app bar, which opens the list of groups."
+  },
+  "groupSwitcherTitle": "Your groups",
+  "@groupSwitcherTitle": {
+    "description": "Heading of the list of groups the person belongs to."
+  },
+  "roleMember": "Member",
+  "@roleMember": {
+    "description": "A person's role in a group: an ordinary member."
+  },
+  "roleTreasurer": "Treasurer",
+  "@roleTreasurer": {
+    "description": "A person's role in a group: the official who keeps the money."
+  },
+  "roleSecretary": "Secretary",
+  "@roleSecretary": {
+    "description": "A person's role in a group: the official who keeps the records."
+  },
+  "roleChairperson": "Chairperson",
+  "@roleChairperson": {
+    "description": "A person's role in a group: the official who leads it."
+  },
+  "groupsEmptyTitle": "You're not in a group yet",
+  "@groupsEmptyTitle": {
+    "description": "Heading when the signed-in person belongs to no group."
+  },
+  "groupsEmptyMessage": "Ask an official of your group to invite you, then open the link they send.",
+  "@groupsEmptyMessage": {
+    "description": "Explains how to join a group."
+  },
+  "homeYourRole": "{role} in {group}",
+  "@homeYourRole": {
+    "description": "The person's role in the selected group, such as 'Treasurer in Umoja Women Group'.",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "Treasurer"
+      },
+      "group": {
+        "type": "String",
+        "example": "Umoja Women Group"
+      }
+    }
   }
 }
