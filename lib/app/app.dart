@@ -1,45 +1,47 @@
+import 'package:chama_ledger/app/router.dart';
+import 'package:chama_ledger/app/theme.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The root widget.
-///
-/// For now it shows the product name and what it does, in the phone's language. The app shell task brings the router,
-/// the light and dark themes and dependency injection.
-class ChamaApp extends StatelessWidget {
-  const new({super.key, this.locale});
+/// The root widget: theme, languages and the router.
+class ChamaApp extends StatefulWidget {
+  const new({super.key, this.locale, this.themeMode = ThemeMode.system, this.initialLocation = Routes.home});
 
   /// Forces a language (in tests, and later from the language setting). Null follows the phone.
   final Locale? locale;
 
+  /// Light, dark or the phone's choice. The settings screen (SPEC §3.12) will let people pick.
+  final ThemeMode themeMode;
+
+  /// Where the app opens. Tests and deep links start elsewhere.
+  final String initialLocation;
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const _WelcomePage(),
-    );
-  }
+  State<ChamaApp> createState() => _ChamaAppState();
 }
 
-class _WelcomePage extends StatelessWidget {
-  const new();
+class _ChamaAppState extends State<ChamaApp> {
+  // Made once: building a router on every rebuild would throw away the navigation stack.
+  late final GoRouter _router = createRouter(initialLocation: widget.initialLocation);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Text(l10n.appTagline, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ),
-      ),
+    return MaterialApp.router(
+      routerConfig: _router,
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      locale: widget.locale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      themeMode: widget.themeMode,
     );
   }
 }

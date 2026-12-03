@@ -1,4 +1,5 @@
 import 'package:chama_ledger/app/app.dart';
+import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +11,9 @@ import 'package:material_ui/material_ui.dart';
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  FlavorConfig.fromEnvironment(flavor).checkBuildFlavor(appFlavor);
-  // Next (app shell): register the config with get_it, which picks the fake or the real repositories from it, and
-  // start Firebase only when `usesFirebase` is true.
+  final config = FlavorConfig.fromEnvironment(flavor)..checkBuildFlavor(appFlavor);
+  configureDependencies(config);
+  // Phase 2 starts Firebase here, only when config.usesFirebase is true.
 
   runApp(const ChamaApp());
 }

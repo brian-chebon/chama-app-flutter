@@ -1,6 +1,9 @@
 import 'package:chama_ledger/app/app.dart';
+import 'package:chama_ledger/app/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../helpers/pump_app.dart';
 
 const _englishTagline = 'Balances, payments, loans and meetings for your chama.';
 const _kiswahiliTagline = 'Salio, malipo, mikopo na mikutano ya chama chako.';
@@ -41,16 +44,22 @@ void main() {
       expect(find.text(_englishTagline), findsOneWidget);
     });
 
-    testWidgets('meets the accessibility guidelines', (tester) async {
-      final semantics = tester.ensureSemantics();
+    for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('meets the accessibility guidelines in ${themeMode.name}', (tester) async {
+        await tester.pumpWidget(ChamaApp(locale: const Locale('en'), themeMode: themeMode));
 
-      await tester.pumpWidget(const ChamaApp(locale: Locale('en')));
+        await tester.expectAccessible();
+      });
+    }
 
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
+    testWidgets('uses the brand colour in Material 3, light and dark', (tester) async {
+      await tester.pumpWidget(const ChamaApp(locale: Locale('en'), themeMode: ThemeMode.dark));
+      final theme = Theme.of(tester.element(find.byType(Scaffold)));
+
+      expect(theme.useMaterial3, isTrue);
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.colorScheme, ColorScheme.fromSeed(seedColor: brandSeed, brightness: Brightness.dark));
+      expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded, reason: '48 dp targets on the web demo too');
     });
 
     for (final language in ['en', 'sw']) {

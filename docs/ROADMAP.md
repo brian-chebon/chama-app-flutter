@@ -41,9 +41,12 @@ matching API pieces first.
 
 **Done when:** the demo flavor works end to end, the web demo is live, and the dev flavor signs in against the platform.
 
-- [ ] App shell:
+- [x] App shell:
   - theme (light/dark), router, DI, l10n;
   - shared loading, empty and error widgets.
+  - 2026-12-03: `lib/app/` (theme from one seed colour, go_router with a not-found page, get_it), `lib/core/widgets/`
+    (skeleton `LoadingView`, `EmptyView`, `ErrorView`) and the sealed `Failure` in `lib/core/errors/`. The brand
+    colour is a placeholder teal until Brian picks one.
 - [ ] Fake repositories and a seeded fictional dataset for every feature (§2).
 - [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.

@@ -126,6 +126,8 @@ Adjust these after scaffolding and keep the list current.
   - very_good_analysis, page width 120 (`packages/chama_sync` too). `dart fix --apply` clears most new lints.
 - **Tests:**
   - `flutter test --coverage` (plus the `packages/chama_sync` tests).
+  - Widget tests use `tester.pumpApp(...)` (real theme and translations), `tester.useSmallPhone(textScale: 2)` and
+    `tester.expectAccessible()` from `test/helpers/pump_app.dart`.
   - Golden updates: `flutter test --update-goldens` (Linux only).
   - Integration: `patrol test`.
 - **Release builds:**

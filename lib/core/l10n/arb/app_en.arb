@@ -7,5 +7,57 @@
   "appTagline": "Balances, payments, loans and meetings for your chama.",
   "@appTagline": {
     "description": "One line saying what the app does, shown under the product name."
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Read by screen readers while a list is loading (the screen shows grey placeholder rows)."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button under an error message that repeats what failed."
+  },
+  "errorTitle": "Something went wrong",
+  "@errorTitle": {
+    "description": "Heading above the reason something failed to load."
+  },
+  "failureNetwork": "Can't reach the server. Check your connection, then try again.",
+  "@failureNetwork": {
+    "description": "Error: no internet connection, or the request timed out."
+  },
+  "failureUnauthenticated": "Your session has ended. Please sign in again.",
+  "@failureUnauthenticated": {
+    "description": "Error: the sign-in has expired or was revoked."
+  },
+  "failureForbidden": "Your role in this group can't do this.",
+  "@failureForbidden": {
+    "description": "Error: for example, an ordinary member tried something only officials may do."
+  },
+  "failureNotFound": "We couldn't find that. It may have been removed.",
+  "@failureNotFound": {
+    "description": "Error: the record no longer exists, or belongs to another group."
+  },
+  "failureRateLimited": "Too many tries. Wait a moment, then try again.",
+  "@failureRateLimited": {
+    "description": "Error: the server is limiting requests, for example OTP requests."
+  },
+  "failureServer": "Something went wrong on our side. Please try again shortly.",
+  "@failureServer": {
+    "description": "Error: the server failed (HTTP 5xx). Not the user's fault."
+  },
+  "failureUnexpected": "Something unexpected happened. Please try again.",
+  "@failureUnexpected": {
+    "description": "Error: anything else, usually a bug in the app."
+  },
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {
+    "description": "Heading when a link or notification opens a screen that doesn't exist."
+  },
+  "notFoundMessage": "This link doesn't lead anywhere in the app.",
+  "@notFoundMessage": {
+    "description": "Explains the page-not-found heading."
+  },
+  "goHome": "Go to home",
+  "@goHome": {
+    "description": "Button that opens the home screen."
   }
 }

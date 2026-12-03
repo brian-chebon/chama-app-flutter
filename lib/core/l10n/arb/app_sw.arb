@@ -1,5 +1,18 @@
 {
   "@@locale": "sw",
   "appTitle": "Chama Ledger",
-  "appTagline": "Salio, malipo, mikopo na mikutano ya chama chako."
+  "appTagline": "Salio, malipo, mikopo na mikutano ya chama chako.",
+  "loading": "Inapakia",
+  "retry": "Jaribu tena",
+  "errorTitle": "Hitilafu imetokea",
+  "failureNetwork": "Imeshindwa kufikia seva. Angalia muunganisho wako, kisha ujaribu tena.",
+  "failureUnauthenticated": "Muda wako wa kuingia umekwisha. Tafadhali ingia tena.",
+  "failureForbidden": "Wadhifa wako katika kikundi hiki hauruhusu hili.",
+  "failureNotFound": "Hatukuweza kupata hicho. Huenda kimeondolewa.",
+  "failureRateLimited": "Umejaribu mara nyingi mno. Subiri kidogo, kisha ujaribu tena.",
+  "failureServer": "Kuna hitilafu upande wetu. Tafadhali jaribu tena baada ya muda mfupi.",
+  "failureUnexpected": "Jambo lisilotarajiwa limetokea. Tafadhali jaribu tena.",
+  "notFoundTitle": "Ukurasa haupatikani",
+  "notFoundMessage": "Kiungo hiki hakielekei popote kwenye programu.",
+  "goHome": "Nenda mwanzo"
 }
