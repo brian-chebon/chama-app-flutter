@@ -19,9 +19,10 @@ final class Money implements Comparable<Money> {
   /// The amount in cents.
   final int minor;
 
-  /// Parses "1234.5", "1,234.50" or "KES 1,234.50". More than two decimal places is an error, not a rounding.
+  /// Parses "1234.5", "1,234.50" or "KES 1,234.50", with the currency in any case ("kes 500"), as the platform's forms
+  /// accept. More than two decimal places is an error, not a rounding.
   factory Money.parse(String input) {
-    final clean = input.trim().replaceAll(currency, '').replaceAll(',', '').replaceAll(' ', '');
+    final clean = input.trim().toUpperCase().replaceAll(currency, '').replaceAll(',', '').replaceAll(' ', '');
     if (!_amount.hasMatch(clean)) {
       throw FormatException('Not a shilling amount', input);
     }
