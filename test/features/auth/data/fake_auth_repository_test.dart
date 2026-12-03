@@ -40,4 +40,8 @@ void main() {
 
     expect(result, isA<Err<Session>>().having((e) => e.failure, 'failure', isA<NetworkFailure>()));
   });
+
+  test('signs out', () async {
+    expect(await repository.signOut(), isA<Ok<void>>());
+  });
 }

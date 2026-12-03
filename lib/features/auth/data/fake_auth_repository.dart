@@ -37,5 +37,8 @@ final class FakeAuthRepository extends FakeRepository implements AuthRepository 
           ),
   );
 
+  @override
+  Future<Result<void>> signOut() => respond(() => const Ok<void>(null));
+
   static const _wrongCode = 'That code is wrong or has expired. Ask for a new one.';
 }

@@ -33,6 +33,12 @@ void main() {
     expect(user.email, isNull);
   });
 
+  test('writes a session in the shape it reads', () {
+    final session = SessionDto.fromJson(apiObject('auth.otp.verify')).toDomain();
+
+    expect(SessionDto.fromJson(SessionDto.fromDomain(session).toJson()).toDomain(), session);
+  });
+
   test('names the field when the response has the wrong shape', () {
     final json = apiObject('auth.otp.request')..remove('expires_in');
 

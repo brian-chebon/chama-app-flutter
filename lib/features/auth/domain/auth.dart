@@ -30,4 +30,20 @@ abstract interface class AuthRepository {
 
   /// Exchanges the code for a session. A wrong, expired or used code is a `RejectedFailure` on the `code` field.
   Future<Result<Session>> verifyOtp({required String phone, required String code});
+
+  /// Revokes the session's token on the platform (`POST auth/logout`). The app forgets the session whatever this
+  /// answers, so a phone with no signal can still sign out.
+  Future<Result<void>> signOut();
+}
+
+/// Where the signed-in session is kept between launches (CLAUDE.md rule 3: tokens live in secure storage).
+///
+/// The sign-in flow writes it; the network layer reads the token from it.
+abstract interface class SessionStore {
+  /// The saved session, or null when there is none or it can't be read.
+  Future<Session?> read();
+
+  Future<void> write(Session session);
+
+  Future<void> clear();
 }

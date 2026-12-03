@@ -1,6 +1,8 @@
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
+import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
+import 'package:chama_ledger/features/auth/data/secure_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
@@ -24,6 +26,9 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerSingleton<DemoData>(demo)
       ..registerLazySingleton<AuthRepository>(() => FakeAuthRepository(demo))
       ..registerLazySingleton<GroupsRepository>(() => FakeGroupsRepository(demo))
-      ..registerLazySingleton<StatementRepository>(() => FakeStatementRepository(demo));
+      ..registerLazySingleton<StatementRepository>(() => FakeStatementRepository(demo))
+      ..registerLazySingleton<SessionStore>(InMemorySessionStore.new);
+  } else {
+    getIt.registerLazySingleton<SessionStore>(SecureSessionStore.new);
   }
 }
