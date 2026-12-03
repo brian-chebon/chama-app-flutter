@@ -36,6 +36,9 @@ matching API pieces first.
 - [ ] **Google Play Console** (Brian's account, $25):
   - create the app and upload the first AAB **by hand** to internal testing;
   - start recruiting **12 testers for closed testing now**, so the 14-day clock runs while we build.
+  - 2026-12-03: release builds sign with the upload key from `android/key.properties` (steps in `docs/SETUP.md` §8).
+    Waiting on Brian: the Play account, the upload key, and the production API URL, since a prod build refuses to
+    start without an https one.
 
 ## Phase 1: foundations
 
