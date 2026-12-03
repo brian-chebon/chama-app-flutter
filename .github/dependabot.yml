@@ -1,10 +1,10 @@
 version: 2
 updates:
   # Minor and patch updates arrive as one grouped PR per ecosystem each week; majors get their own PRs.
-  # Add "/packages/chama_sync" to the pub directories once that package exists.
   - package-ecosystem: "pub"
     directories:
       - "/"
+      - "/packages/chama_sync"
     schedule:
       interval: "weekly"
     cooldown:

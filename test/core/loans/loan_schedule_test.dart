@@ -6,7 +6,9 @@ import 'package:chama_ledger/core/loans/loan_schedule.dart';
 import 'package:chama_ledger/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The shared vectors from the platform repo (docs/loan-test-vectors.json). Every row must match to the cent.
+/// The shared vectors from the platform repo's `docs/loan-test-vectors.json`, copied byte for byte from
+/// chama-platform-laravel commit 64af15a on main. Every row must match to the cent; when the platform changes the file,
+/// copy it again and note the new commit here.
 List<Map<String, Object?>> _vectors() {
   final json = jsonDecode(File('test/fixtures/loan-test-vectors.json').readAsStringSync()) as Map<String, Object?>;
   return (json['cases']! as List<Object?>).cast<Map<String, Object?>>();
