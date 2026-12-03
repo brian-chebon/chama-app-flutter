@@ -26,9 +26,10 @@ Use a **local outbox** in drift, synced by a pure-Dart engine in `packages/chama
 
 - **Outbox rows.** Each offline write is a row with a ULID, an idempotency key, a type, a JSON payload, `recorded_at`,
   an attempt count, a status (pending, sending, synced or rejected) and the last error.
-- **Push.** Rows go in batches of up to 50 to `POST /api/v1/sync/push`. `applied` and `duplicate` both mean synced;
-  `rejected` is shown to the user with the server's reason.
-- **Pull.** `GET /api/v1/sync/pull?cursor=` updates the drift read models and applies tombstones.
+- **Push.** Rows go in batches of up to 50 to `POST /api/v1/groups/{group}/sync/push`. `applied` and `duplicate` both
+  mean synced; `rejected` is shown to the user with the server's reason.
+- **Pull.** `GET /api/v1/groups/{group}/sync/pull?cursor=` updates the drift read models and applies tombstones.
+- **Per group.** Both endpoints are per group, so there is one engine per group, each with its own queue and cursor.
 - **Allowed offline.** Only the mutation types the platform allows: cash contributions, attendance and minutes drafts.
   Anything that needs two officials stays online-only.
 - **Conflicts.** Resolved by the server, as the platform SPEC defines. The app never invents its own rules.

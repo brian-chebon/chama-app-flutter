@@ -81,9 +81,14 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
 **Outbox:**
 - **Columns:** `id` (ULID), `idempotency_key`, `type`, `payload` (JSON), `recorded_at`, `attempts`,
   `status` (pending|sending|synced|rejected), `last_error`.
-- **Push:** in batches of up to 50 to `POST /api/v1/sync/push`. Each item's result is handled:
+- **Per group:** both endpoints are nested under the group, so the app runs one engine per group, each with its own
+  queue and cursor.
+- **Push:** in batches of up to 50 to `POST /api/v1/groups/{group}/sync/push`. Each item's result is handled:
   - `applied` and `duplicate` mean synced;
-  - `rejected` is shown to the user with the reason.
+  - `rejected` is shown to the user with the reason. The server repeats the first result for a key, so "fix and
+    resend" queues a new mutation with a new key and removes the rejected one.
+- **422:** a malformed batch is an app bug. The batch stays queued and the error is logged (with no personal data).
+  So is the per-item `idempotency_conflict` (a key reused for a different change): it is shown as rejected and logged.
 
 **When it syncs:**
 - at app start and when the connection comes back;
@@ -92,7 +97,9 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
 
 Retries use exponential backoff with jitter, capped at 30 minutes.
 
-**Pull:** `GET /api/v1/sync/pull?cursor=` updates the drift read models and applies tombstones.
+**Pull:** `GET /api/v1/groups/{group}/sync/pull?cursor=` updates the drift read models and applies tombstones. A 410
+`sync_reset_required` (the server has pruned its log past our cursor) clears the read models and the cursor, then pulls
+from the start. Balances aren't in the pull: the home screen caches `GET /api/v1/groups/{group}`.
 
 **Conflict rules:** exactly as the platform SPEC §14 defines them; never invent client-side rules.
 

@@ -23,6 +23,9 @@ final class FakeTransport implements SyncTransport {
   Object? pushError;
   Object? pullError;
 
+  /// Thrown once each, in order, by the next pulls.
+  final pullFailures = <Object>[];
+
   @override
   Future<PushResponse> push(List<OutboxMutation> batch) async {
     pushes.add(batch);
@@ -35,6 +38,9 @@ final class FakeTransport implements SyncTransport {
   @override
   Future<PullResponse> pull(String? cursor) async {
     pulls.add(cursor);
+    if (pullFailures.isNotEmpty) {
+      throw pullFailures.removeAt(0);
+    }
     if (pullError != null) {
       throw pullError!;
     }
@@ -44,7 +50,18 @@ final class FakeTransport implements SyncTransport {
 
 final class RecordingSink implements ReadModelSink {
   final pages = <PullResponse>[];
+  var resets = 0;
+  Object? resetError;
 
   @override
   Future<void> apply(PullResponse page) async => pages.add(page);
+
+  @override
+  Future<void> reset() async {
+    if (resetError != null) {
+      throw resetError!;
+    }
+    resets++;
+    pages.clear();
+  }
 }

@@ -51,6 +51,32 @@ void main() {
 
       expect(() => m.payload['amount_minor'] = 1, throwsUnsupportedError);
     });
+
+    test('freezes nested values too, so a retry sends the same change (else: idempotency_conflict)', () async {
+      final present = ['M1', 'M2'];
+      final m = await engine.enqueue(
+        type: MutationTypes.attendanceMarked,
+        payload: {
+          'present': present,
+          'note': {'late': 'M3'},
+        },
+      );
+
+      present.add('M9');
+
+      final stored = (await store.find(m.id))!.payload;
+      expect(stored['present'], ['M1', 'M2']);
+      expect(() => (stored['present']! as List<Object?>).add('M9'), throwsUnsupportedError);
+      expect(() => (stored['note']! as Map<String, Object?>)['late'] = 'M4', throwsUnsupportedError);
+    });
+
+    test('refuses a payload that is not JSON, instead of failing every push behind it', () async {
+      await expectLater(
+        engine.enqueue(type: MutationTypes.contributionCashRecorded, payload: {'received_on': DateTime(2026, 4, 10)}),
+        throwsArgumentError,
+      );
+      expect(await store.withStatus(MutationStatus.values.toSet()), isEmpty);
+    });
   });
 
   group('push', () {
@@ -169,6 +195,17 @@ void main() {
 
       expect(stored.attempts, 20);
       expect(stored.nextAttemptAt!.difference(clock.now()), lessThanOrEqualTo(const Duration(minutes: 30)));
+    });
+
+    test('keeps a batch the server calls malformed (422) queued, since that is an app bug', () async {
+      final m = await cash(100);
+      transport.pushError = const SyncTransportException('Invalid', statusCode: 422, code: 'validation_failed');
+
+      final report = await engine.sync();
+
+      expect(await statusOf(m), MutationStatus.pending);
+      expect(report.rejected, 0);
+      expect(report.error, isA<SyncTransportException>().having((e) => e.code, 'code', 'validation_failed'));
     });
 
     test('reports when the user must sign in again', () async {
@@ -313,6 +350,54 @@ void main() {
       expect(report.ok, isFalse);
       expect(await statusOf(m), MutationStatus.synced);
     });
+
+    group('when the server has pruned past the cursor (410)', () {
+      const gone = SyncTransportException('Pull again from the start.', statusCode: 410, code: 'sync_reset_required');
+
+      setUp(() => store.writeCursor('old'));
+
+      test('clears the read models and the cursor, then pulls from the start', () async {
+        transport.pullFailures.add(gone);
+
+        final report = await engine.sync();
+
+        expect(sink.resets, 1);
+        expect(transport.pulls, ['old', null]);
+        expect(await store.readCursor(), 'c1');
+        expect(report.resynced, isTrue);
+        expect(report.ok, isTrue);
+      });
+
+      test('resets at most once per run, and reports a second 410', () async {
+        transport.pullError = gone;
+
+        final report = await engine.sync();
+
+        expect(sink.resets, 1);
+        expect(transport.pulls, ['old', null]);
+        expect(report.error, gone);
+      });
+
+      test('keeps the old cursor if clearing the read models fails, so the next run starts over', () async {
+        transport.pullFailures.add(gone);
+        sink.resetError = StateError('disk full');
+
+        final report = await engine.sync();
+
+        expect(await store.readCursor(), 'old');
+        expect(report.ok, isFalse);
+      });
+
+      test('leaves the outbox alone', () async {
+        final m = await cash(100);
+        transport.onPush = (batch) => PushResponse([Rejected(m.id, code: 'domain_rule', message: 'No')]);
+        transport.pullFailures.add(gone);
+
+        await engine.sync();
+
+        expect(await statusOf(m), MutationStatus.rejected);
+      });
+    });
   });
 
   group('queue', () {
@@ -342,6 +427,33 @@ void main() {
 
       expect(await store.find(refused.id), isNull);
       expect(() => engine.discard(kept.id), throwsStateError);
+    });
+
+    test('resends a rejected write with a new ID and key, since the server repeats the first result per key', () async {
+      final refused = await cash(100);
+      transport.onPush = (batch) => PushResponse([Rejected(refused.id, code: 'invalid_payload', message: 'No')]);
+      await engine.sync();
+      transport.onPush = (batch) => PushResponse([for (final m in batch) Applied(m.id)]);
+      clock.advance(const Duration(minutes: 5));
+
+      final again = await engine.resend(refused.id, payload: {'member_id': 'M1', 'amount_minor': 150});
+      await engine.sync();
+
+      expect(again.id, isNot(refused.id));
+      expect(again.idempotencyKey, isNot(refused.idempotencyKey));
+      expect(again.type, refused.type);
+      expect(again.recordedAt, refused.recordedAt);
+      expect(transport.pushes.last.single.idempotencyKey, again.idempotencyKey);
+      expect(transport.pushes.last.single.payload['amount_minor'], 150);
+      expect(await store.find(refused.id), isNull);
+      expect(await statusOf(again), MutationStatus.synced);
+    });
+
+    test('resends only rejected writes', () async {
+      final pending = await cash(100);
+
+      expect(() => engine.resend(pending.id), throwsStateError);
+      expect(() => engine.resend('missing'), throwsStateError);
     });
 
     test('streams the queue as it changes', () async {

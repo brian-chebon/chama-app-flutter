@@ -47,6 +47,10 @@ final class Rejected extends MutationResult {
 
   /// A message to show the user.
   final String message;
+
+  /// Whether the code means the app itself is wrong, not the user's data, so it is worth logging as a bug:
+  /// `idempotency_conflict` (a key reused for a different change) or `unknown_type`.
+  bool get isAppBug => code == 'idempotency_conflict' || code == 'unknown_type';
 }
 
 /// The server's answer to a push batch.

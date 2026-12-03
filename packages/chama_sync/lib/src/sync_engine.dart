@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'backoff.dart';
@@ -13,6 +14,8 @@ import 'ulid.dart';
 /// - [enqueue] stores a write locally as `pending`.
 /// - [sync] pushes due writes in batches, records each result, then pulls the server's changes.
 /// - Writes leave the queue only when synced, or when the user discards one the server rejected.
+///
+/// Sync is per group: use one engine per group, with a store and transport bound to it.
 final class SyncEngine {
   /// Creates an engine over the given ports.
   SyncEngine({
@@ -52,7 +55,12 @@ final class SyncEngine {
 
   /// Records a write to send later, and returns it.
   ///
-  /// Throws [UnsupportedMutationType] for types the platform doesn't accept offline.
+  /// The [payload] is copied through JSON and frozen all the way down, so every attempt sends exactly the change that
+  /// was recorded, with the same JSON types as after a database round trip. The server compares a retry's payload with
+  /// the first one and refuses a mismatch as `idempotency_conflict`.
+  ///
+  /// Throws [UnsupportedMutationType] for types the platform doesn't accept offline, and [ArgumentError] for a payload
+  /// that isn't JSON (such as a `DateTime`), which could otherwise never be sent and would hold back the whole queue.
   Future<OutboxMutation> enqueue({
     required String type,
     required Map<String, Object?> payload,
@@ -68,13 +76,35 @@ final class SyncEngine {
       id: id,
       idempotencyKey: id,
       type: type,
-      payload: Map.unmodifiable(payload),
+      payload: _frozenJson(payload),
       recordedAt: (recordedAt ?? now).toUtc(),
     );
 
     await _store.insert(mutation);
 
     return mutation;
+  }
+
+  /// Sends a rejected write again as a new mutation, optionally with a corrected [payload], and returns it.
+  ///
+  /// The server answers a repeated idempotency key with its first result, so a rejection would just come back. The new
+  /// mutation therefore always gets a new ULID and key. It keeps the original type and `recorded_at`, because that is
+  /// still when the user made the change. The new one is stored before the rejected one is removed, so a crash in
+  /// between leaves both on the queue screen rather than neither.
+  Future<OutboxMutation> resend(String id, {Map<String, Object?>? payload}) async {
+    final rejected = await _store.find(id);
+    if (rejected == null || rejected.status != MutationStatus.rejected) {
+      throw StateError('Only rejected mutations can be resent; $id is ${rejected?.status.name ?? 'missing'}.');
+    }
+
+    final again = await enqueue(
+      type: rejected.type,
+      payload: payload ?? rejected.payload,
+      recordedAt: rejected.recordedAt,
+    );
+    await _store.delete(id);
+
+    return again;
   }
 
   /// Pushes due writes, then pulls changes. Calls made while a sync is running share it.
@@ -194,24 +224,42 @@ final class SyncEngine {
   }
 
   Future<void> _pull(SyncReportBuilder report) async {
-    var cursor = await _store.readCursor();
-
     try {
-      for (var page = 0; page < maxPullPages; page++) {
-        final response = await _transport.pull(cursor);
-        await _sink.apply(response);
-        report.pulled += response.changes.length + response.tombstones.length;
-
-        final advanced = response.nextCursor != cursor;
-        cursor = response.nextCursor;
-        await _store.writeCursor(cursor);
-
-        if (!response.hasMore || !advanced) {
-          return;
+      try {
+        await _pullPages(await _store.readCursor(), report);
+      } on SyncTransportException catch (error) {
+        if (!error.isResetRequired) {
+          rethrow;
         }
+        // The server pruned past our cursor, so pull everything again (once; a second 410 is reported). Clear the read
+        // models first and the cursor second: if the app dies in between, the old cursor is still saved, so the next
+        // run gets the same 410 and starts over safely.
+        await _sink.reset();
+        await _store.writeCursor(null);
+        report.resynced = true;
+        await _pullPages(null, report);
       }
     } on Object catch (error) {
       report.error = error;
+    }
+  }
+
+  /// Pulls pages from [from] until the server has no more, saving the cursor after each page is applied.
+  Future<void> _pullPages(String? from, SyncReportBuilder report) async {
+    var cursor = from;
+
+    for (var page = 0; page < maxPullPages; page++) {
+      final response = await _transport.pull(cursor);
+      await _sink.apply(response);
+      report.pulled += response.changes.length + response.tombstones.length;
+
+      final advanced = response.nextCursor != cursor;
+      cursor = response.nextCursor;
+      await _store.writeCursor(cursor);
+
+      if (!response.hasMore || !advanced) {
+        return;
+      }
     }
   }
 
@@ -231,6 +279,31 @@ final class SyncEngine {
   }
 }
 
+/// A deep, unmodifiable copy of [payload] as it reads back from JSON.
+Map<String, Object?> _frozenJson(Map<String, Object?> payload) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(jsonEncode(payload));
+  } on JsonUnsupportedObjectError catch (error) {
+    throw ArgumentError.value(
+      payload,
+      'payload',
+      'must be JSON: ${error.unsupportedObject.runtimeType} is not. Send dates as "YYYY-MM-DD" strings and money as '
+          'integer cents.',
+    );
+  }
+
+  return _freeze(decoded)! as Map<String, Object?>;
+}
+
+Object? _freeze(Object? value) => switch (value) {
+  final Map<String, Object?> map => Map<String, Object?>.unmodifiable({
+    for (final MapEntry(:key, :value) in map.entries) key: _freeze(value),
+  }),
+  final List<Object?> list => List<Object?>.unmodifiable(list.map(_freeze)),
+  _ => value,
+};
+
 /// What one [SyncEngine.sync] run did.
 final class SyncReport {
   /// Creates a report.
@@ -240,6 +313,7 @@ final class SyncReport {
     this.rejected = 0,
     this.deferred = 0,
     this.pulled = 0,
+    this.resynced = false,
     this.error,
   });
 
@@ -257,6 +331,9 @@ final class SyncReport {
 
   /// Changes and tombstones applied from the server.
   final int pulled;
+
+  /// Whether the server had pruned past the saved cursor, so the read models were cleared and pulled from the start.
+  final bool resynced;
 
   /// The failure that stopped the run early, if any.
   final Object? error;
@@ -285,6 +362,9 @@ final class SyncReportBuilder {
   /// See [SyncReport.pulled].
   int pulled = 0;
 
+  /// See [SyncReport.resynced].
+  bool resynced = false;
+
   /// See [SyncReport.error].
   Object? error;
 
@@ -295,6 +375,7 @@ final class SyncReportBuilder {
     rejected: rejected,
     deferred: deferred,
     pulled: pulled,
+    resynced: resynced,
     error: error,
   );
 }

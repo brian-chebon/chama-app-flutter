@@ -3,6 +3,9 @@ import 'pull.dart';
 import 'push.dart';
 
 /// Persists the outbox and the pull cursor. The app implements it with drift (SQLite).
+///
+/// Sync is per group (platform SPEC §14), so a store holds one group's queue and cursor. Run one `SyncEngine` per
+/// group, each with a store and a transport bound to that group.
 abstract interface class OutboxStore {
   /// Adds a new mutation.
   Future<void> insert(OutboxMutation mutation);
@@ -30,12 +33,14 @@ abstract interface class OutboxStore {
   Future<void> writeCursor(String? cursor);
 }
 
-/// Talks to the platform API. The app implements it with dio.
+/// Talks to the platform API for one group. The app implements it with dio.
 abstract interface class SyncTransport {
-  /// Sends a batch to `sync/push`. Throws [SyncTransportException] when the request fails.
+  /// Sends a batch to `POST groups/{group}/sync/push`. Throws [SyncTransportException] when the request fails,
+  /// including a 422 for a malformed batch.
   Future<PushResponse> push(List<OutboxMutation> batch);
 
-  /// Fetches one page from `sync/pull`. Throws [SyncTransportException] when the request fails.
+  /// Fetches one page from `GET groups/{group}/sync/pull`, leaving `cursor` out when it is null. Throws
+  /// [SyncTransportException] when the request fails, with the problem+json `code` when there is one.
   Future<PullResponse> pull(String? cursor);
 }
 
@@ -43,12 +48,19 @@ abstract interface class SyncTransport {
 abstract interface class ReadModelSink {
   /// Upserts the changes and deletes the tombstoned records, ideally in one transaction.
   Future<void> apply(PullResponse page);
+
+  /// Deletes every pulled record, before the engine pulls again from the start.
+  ///
+  /// Called when the server has pruned past the saved cursor ([SyncTransportException.isResetRequired]). Pruned
+  /// tombstones can't be replayed, so keeping the old copy would leave deleted records on the phone. Only the read
+  /// models are cleared: the outbox is not touched.
+  Future<void> reset();
 }
 
-/// A failed request. The batch goes back to the queue and is retried after a backoff.
+/// A failed request. A failed push goes back to the queue and is retried after a backoff.
 final class SyncTransportException implements Exception {
   /// Creates the exception.
-  const SyncTransportException(this.message, {this.statusCode});
+  const SyncTransportException(this.message, {this.statusCode, this.code});
 
   /// What went wrong.
   final String message;
@@ -56,9 +68,16 @@ final class SyncTransportException implements Exception {
   /// The HTTP status, or null for network errors.
   final int? statusCode;
 
+  /// The `code` from a problem+json body, such as `sync_reset_required` or `validation_failed`.
+  final String? code;
+
   /// True for 401 and 403: retrying won't help until the user signs in again.
   bool get isAuthError => statusCode == 401 || statusCode == 403;
 
+  /// True for 410 `sync_reset_required`: the pull cursor is older than the server's pruned log, so the local copy must
+  /// be dropped and pulled again from the start.
+  bool get isResetRequired => statusCode == 410 || code == 'sync_reset_required';
+
   @override
-  String toString() => 'SyncTransportException(${statusCode ?? 'network'}): $message';
+  String toString() => 'SyncTransportException(${statusCode ?? 'network'}${code == null ? '' : ', $code'}): $message';
 }
