@@ -11,6 +11,7 @@ import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
+import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,9 @@ abstract final class Routes {
   static const starting = '/starting';
 
   static const signIn = '/sign-in';
+
+  /// The treasurer's cash screen (app SPEC §3, item 8).
+  static const treasurer = '/treasurer';
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
@@ -42,7 +46,10 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
         ShellRoute(
           builder: (context, state, child) =>
               BlocProvider(create: (context) => _loaded(GroupsCubit(getIt<GroupsRepository>())), child: child),
-          routes: [GoRoute(path: Routes.home, builder: (context, state) => const HomePage())],
+          routes: [
+            GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+            GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
+          ],
         ),
         GoRoute(path: Routes.starting, builder: (context, state) => const Scaffold()),
         GoRoute(

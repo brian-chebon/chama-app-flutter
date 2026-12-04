@@ -54,9 +54,47 @@ class SyncCursors extends Table {
   Set<Column<Object>> get primaryKey => {groupId};
 }
 
-/// The app's SQLite database (drift). It holds what must survive a restart with no signal: the outbox and the sync
-/// cursors. The read-model cache tables join it with the features that read them.
-@DriftDatabase(tables: [OutboxMutations, SyncCursors])
+/// A group's members as the last sync pull left them (platform SPEC §14, model `member`), so the treasurer can pick
+/// one with no signal.
+@DataClassName('CachedMemberRow')
+class CachedMembers extends Table {
+  TextColumn get groupId => text()();
+
+  TextColumn get id => text()();
+
+  TextColumn get memberNo => text()();
+
+  TextColumn get name => text()();
+
+  TextColumn get role => text()();
+
+  TextColumn get status => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {groupId, id};
+}
+
+/// A group's contribution schedules from the last pull (model `contribution_schedule`).
+@DataClassName('CachedScheduleRow')
+class CachedSchedules extends Table {
+  TextColumn get groupId => text()();
+
+  TextColumn get id => text()();
+
+  TextColumn get name => text()();
+
+  /// Integer cents.
+  IntColumn get amountMinor => integer()();
+
+  BoolColumn get active => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {groupId, id};
+}
+
+/// The app's SQLite database (drift). It holds what must survive a restart with no signal: the outbox, the sync
+/// cursors and the read-model cache the pulls fill.
+@DriftDatabase(tables: [OutboxMutations, SyncCursors, CachedMembers, CachedSchedules])
 class AppDatabase extends _$AppDatabase {
   /// A database on [e], the query executor; tests pass `NativeDatabase.memory()`.
   new(super.e);
@@ -69,10 +107,17 @@ class AppDatabase extends _$AppDatabase {
 
   /// Raise it with every schema change and add the step to [migration].
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // 2: the members and schedules cache for offline cash recording.
+        await m.createTable(cachedMembers);
+        await m.createTable(cachedSchedules);
+      }
+    },
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off unless asked, per connection.
       await customStatement('PRAGMA foreign_keys = ON');

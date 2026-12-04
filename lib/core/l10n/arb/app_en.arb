@@ -205,5 +205,117 @@
   "appLockEnableReason": "Confirm it's you to turn on the lock",
   "@appLockEnableReason": {
     "description": "Reason shown in the phone's prompt when turning the app lock on."
+  },
+  "treasurerTitle": "Record cash",
+  "@treasurerTitle": {
+    "description": "Title of the treasurer's screen for recording cash at a meeting."
+  },
+  "treasurerOnly": "Only the treasurer records cash.",
+  "@treasurerOnly": {
+    "description": "Shown to members who open the cash screen without being the treasurer."
+  },
+  "treasurerMembersTab": "Members",
+  "@treasurerMembersTab": {
+    "description": "Tab listing the members to record cash for."
+  },
+  "treasurerQueueTab": "Queue ({count})",
+  "@treasurerQueueTab": {
+    "description": "Tab with the payments recorded on this phone; count is how many wait to be sent.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "treasurerNoMembers": "No members yet. Sync when you have a connection.",
+  "@treasurerNoMembers": {
+    "description": "Shown when the phone has no member list for the group yet."
+  },
+  "treasurerSyncNow": "Sync now",
+  "@treasurerSyncNow": {
+    "description": "Button that sends waiting payments and fetches the latest members."
+  },
+  "treasurerSynced": "Sent {sent}, rejected {rejected}.",
+  "@treasurerSynced": {
+    "description": "After a manual sync: how many payments went through and how many were refused.",
+    "placeholders": {
+      "sent": {
+        "type": "int",
+        "example": "4"
+      },
+      "rejected": {
+        "type": "int",
+        "example": "0"
+      }
+    }
+  },
+  "treasurerSyncOffline": "No connection. The payments wait on this phone and go out when it's back.",
+  "@treasurerSyncOffline": {
+    "description": "After a manual sync that couldn't reach the server."
+  },
+  "treasurerAmount": "Amount (KES)",
+  "@treasurerAmount": {
+    "description": "Label of the amount field when recording cash."
+  },
+  "treasurerReceivedOn": "Received on {date}",
+  "@treasurerReceivedOn": {
+    "description": "The date the cash is recorded for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "4 Dec 2026"
+      }
+    }
+  },
+  "treasurerRecord": "Record",
+  "@treasurerRecord": {
+    "description": "Button that records the cash payment."
+  },
+  "treasurerRecorded": "Recorded {amount} from {name}.",
+  "@treasurerRecorded": {
+    "description": "Confirmation after recording a cash payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "name": {
+        "type": "String",
+        "example": "Baraka Mfano"
+      }
+    }
+  },
+  "treasurerAmountInvalid": "Enter an amount in shillings, such as 1500 or 1500.50.",
+  "@treasurerAmountInvalid": {
+    "description": "Error for an amount that isn't a positive number of shillings."
+  },
+  "queueStatusPending": "Waiting",
+  "@queueStatusPending": {
+    "description": "A payment recorded on the phone and not yet sent."
+  },
+  "queueStatusSending": "Sending",
+  "@queueStatusSending": {
+    "description": "A payment being sent now."
+  },
+  "queueStatusSynced": "Synced",
+  "@queueStatusSynced": {
+    "description": "A payment the platform has recorded."
+  },
+  "queueStatusRejected": "Rejected",
+  "@queueStatusRejected": {
+    "description": "A payment the platform refused; the reason is shown under it."
+  },
+  "queueEmpty": "Nothing recorded on this phone yet.",
+  "@queueEmpty": {
+    "description": "Empty queue."
+  },
+  "queueDiscard": "Remove",
+  "@queueDiscard": {
+    "description": "Button that removes a rejected payment from the queue."
+  },
+  "offlineBanner": "You're offline. You can keep recording; it syncs when you're back online.",
+  "@offlineBanner": {
+    "description": "Banner shown while the phone has no connection."
   }
 }

@@ -110,6 +110,19 @@ final class SyncEngine {
   /// Pushes due writes, then pulls changes. Calls made while a sync is running share it.
   Future<SyncReport> sync() => _running ??= _run().whenComplete(() => _running = null);
 
+  /// [sync], after clearing the backoff of every pending write.
+  ///
+  /// For a person pressing "sync now", or a connection that has just come back: the delays were for a server that
+  /// couldn't be reached, and there is no reason to wait them out now. The order still holds, since nothing is skipped.
+  Future<SyncReport> syncNow() async {
+    for (final m in await _store.withStatus({MutationStatus.pending})) {
+      if (m.nextAttemptAt != null) {
+        await _store.update(m.copyWith(clearNextAttemptAt: true));
+      }
+    }
+    return sync();
+  }
+
   /// Removes a rejected write after the user has seen why. Pending and synced writes can't be discarded.
   Future<void> discard(String id) async {
     final mutation = await _store.find(id);

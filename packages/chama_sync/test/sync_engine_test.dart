@@ -183,6 +183,20 @@ void main() {
       expect(await statusOf(m), MutationStatus.synced);
     });
 
+    test('syncNow skips the backoff, for "sync now" or a connection that came back', () async {
+      final m = await cash(100);
+      transport.pushError = const SyncTransportException('No connection');
+      await engine.sync();
+      await engine.sync();
+      transport.pushError = null;
+
+      final report = await engine.syncNow();
+
+      expect(report.applied, 1);
+      expect(await statusOf(m), MutationStatus.synced);
+      expect((await store.find(m.id))!.nextAttemptAt, isNull);
+    });
+
     test('never waits longer than 30 minutes, however many attempts failed', () async {
       final m = await cash(100);
       transport.pushError = const SyncTransportException('Server error', statusCode: 503);

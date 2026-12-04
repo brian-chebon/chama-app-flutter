@@ -5,7 +5,9 @@ import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/core/storage/app_database.dart';
 import 'package:chama_ledger/core/storage/drift_outbox_store.dart';
+import 'package:chama_ledger/core/storage/drift_read_model_sink.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
+import 'package:chama_ledger/core/sync/sync_engines.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/app_lock_fakes.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
@@ -21,6 +23,9 @@ import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
+import 'package:chama_ledger/features/treasurer/data/fake_treasurer_repository.dart';
+import 'package:chama_ledger/features/treasurer/data/sync_treasurer_repository.dart';
+import 'package:chama_ledger/features/treasurer/domain/treasurer.dart';
 import 'package:chama_sync/chama_sync.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -53,7 +58,8 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<GroupsRepository>(() => FakeGroupsRepository(demo))
       ..registerLazySingleton<StatementRepository>(() => FakeStatementRepository(demo))
       ..registerLazySingleton<SessionStore>(InMemorySessionStore.new)
-      ..registerLazySingleton<AppLockSettings>(InMemoryAppLockSettings.new);
+      ..registerLazySingleton<AppLockSettings>(InMemoryAppLockSettings.new)
+      ..registerLazySingleton<TreasurerRepository>(FakeTreasurerRepository.new);
   } else {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
@@ -77,7 +83,22 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<GroupsRepository>(() => ApiGroupsRepository(getIt<Dio>()))
       ..registerLazySingleton<StatementRepository>(() => ApiStatementRepository(getIt<Dio>()))
       ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))
-      ..registerFactoryParam<SyncTransport, String, void>((groupId, _) => DioSyncTransport(getIt<Dio>(), groupId));
+      ..registerFactoryParam<SyncTransport, String, void>((groupId, _) => DioSyncTransport(getIt<Dio>(), groupId))
+      // One engine per group, kept, so a group's syncs never overlap; all of them run when the signal comes back.
+      ..registerLazySingleton<SyncEngines>(
+        () => SyncEngines(
+          (groupId) => SyncEngine(
+            store: getIt<OutboxStore>(param1: groupId),
+            transport: getIt<SyncTransport>(param1: groupId),
+            sink: DriftReadModelSink(getIt<AppDatabase>(), groupId),
+          ),
+          network: getIt<NetworkStatus>(),
+        ),
+        dispose: (engines) => engines.close(),
+      )
+      ..registerLazySingleton<TreasurerRepository>(
+        () => SyncTreasurerRepository(getIt<AppDatabase>(), getIt<SyncEngines>()),
+      );
   }
 }
 

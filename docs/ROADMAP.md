@@ -68,12 +68,20 @@ matching API pieces first.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
   - 2026-12-03: the database is in place (`lib/core/storage/`, drift, ISO-8601 times with milliseconds) with the
     outbox and per-group sync cursors. The read-model tables, the offline banner and pull-to-refresh are still to do.
+  - 2026-12-04: members and contribution schedules are cached per group by `DriftReadModelSink` (schema 2), and
+    `OfflineBanner` shows while the phone has no connection. Caching the home and statement reads, and pull-to-refresh,
+    are still to do.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
   which needs the platform's sync endpoints.
   - 2026-12-01: the package is done (34 tests, analyzer clean). The drift store, the dio transport and the treasurer
     screen come with the app shell.
   - 2026-12-03: `DriftOutboxStore` and `DioSyncTransport`, one per group from get_it, with a test that runs the engine
     on the drift store. The read-model sink and the treasurer screen are still to do.
+  - 2026-12-04: the treasurer's cash screen (`/treasurer`, in the home menu for treasurers): pick a member, record,
+    and a queue showing each payment as waiting, sending, synced or rejected with the reason, with "Sync now". Writes
+    go out as soon as there is a signal, and every group syncs when the connection comes back (`SyncEngines`).
+    `SyncEngine.syncNow()` skips the backoff for those two cases. The demo fakes the platform, rejecting cash over
+    KES 100,000 to show a rejection.
 - [ ] Bloc and widget tests for all of the above. First golden baselines.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
