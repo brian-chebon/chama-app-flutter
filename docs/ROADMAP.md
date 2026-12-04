@@ -55,23 +55,24 @@ matching API pieces first.
     groups and statements, json_serializable DTOs checked against copies of the platform's documented responses
     (`test/fixtures/api/`), and fakes over one seeded dataset (`lib/core/demo/`). Later features add their own fakes
     in their slices.
-- [ ] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
+- [x] Sign-in (§3.1): phone + OTP (fake in demo), token storage, biometric unlock, sign out, group switcher.
   - 2026-12-03: phone + OTP with the platform's phone rules (`lib/core/phone/`), the session in secure storage, sign
     out, and the router guard that keeps a followed link through sign-in (`lib/features/auth/`, `lib/app/router.dart`).
     Then the group switcher in the app bar (`lib/features/groups/presentation/`), and the app lock with the
-    phone's fingerprint, face or PIN (`AppLockCubit`, `LockScreen`, `docs/native.md`). Still to do: wiring the
-    network layer's 401 signal to `AuthSessionExpired`. Later, with settings: the language choice on first launch, and
-    remembering the selected group between launches.
+    phone's fingerprint, face or PIN (`AppLockCubit`, `LockScreen`, `docs/native.md`). Later, with settings: the
+    language choice on first launch, and remembering the selected group between launches.
   - 2026-12-03: the API client (`lib/core/network/`) and the real auth, groups and statement repositories are
     registered for dev and prod. A 401 fires `SessionExpiry` for the auth feature to act on.
+  - 2026-12-04: `ChamaApp` turns `SessionExpiry` into `AuthSessionExpired`: the person is signed out and sign-in says
+    why. An expired session keeps the app lock setting (nobody chose to sign out) but lifts the lock screen.
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
   - 2026-12-04: home shows the person's savings, loan balance, fines and merry-go-round, where each contribution stands
     (arrears or paid ahead), the group's totals for officials, and the last 90 days of statement lines, with
-    pull-to-refresh that keeps the numbers when it fails and the offline strip on top (`lib/features/home/`). The statement screen has a date-range
-    picker, a lazy list per account with opening, money in, money out and closing, and "Share as PDF": the PDF is laid
-    out in a background isolate from strings already translated on the main one (`lib/features/statement/`). Still to
-    do: the next contribution due, which needs the platform's `GET groups/{g}` to send a next due date per schedule,
-    and the approvals badge, which comes with loans.
+    pull-to-refresh that keeps the numbers when it fails and the offline strip on top (`lib/features/home/`). The
+    statement screen has a date-range picker, a lazy list per account with opening, money in, money out and closing, and
+    "Share as PDF": the PDF is laid out in a background isolate from strings already translated on the main one
+    (`lib/features/statement/`). Still to do: the next contribution due, which needs the platform's `GET groups/{g}` to
+    send a next due date per schedule, and the approvals badge, which comes with loans.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
   - 2026-12-03: the database is in place (`lib/core/storage/`, drift, ISO-8601 times with milliseconds) with the
     outbox and per-group sync cursors. The read-model tables, the offline banner and pull-to-refresh are still to do.

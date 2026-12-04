@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/app/theme.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/lock_screen.dart';
@@ -34,6 +35,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
   late final AppLockCubit _lock = AppLockCubit(authenticator: getIt(), settings: getIt());
   late final StreamListenable _authChanges = StreamListenable(_auth.stream);
   late final StreamSubscription<AuthState> _lockFollowsAuth;
+  late final StreamSubscription<void> _sessionExpiry;
 
   // Made once: building a router on every rebuild would throw away the navigation stack.
   late final GoRouter _router = createRouter(
@@ -51,16 +53,22 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
       _followAuth(previous, state);
       previous = state;
     });
+    // A 401 from the API client signs the person out (SPEC §5). The bloc ignores repeats once signed out, so several
+    // requests refused together sign out once.
+    _sessionExpiry = getIt<SessionExpiry>().stream.listen((_) => _auth.add(const AuthSessionExpired()));
     _auth.add(const AuthStarted());
   }
 
   /// The lock applies to a session opened from storage, not to one just signed into with a code, and goes with the
-  /// person who signs out.
+  /// person who signs out. A session that expired keeps the setting, since nobody chose to sign out, but lifts the
+  /// cover so the sign-in screen shows.
   void _followAuth(AuthState previous, AuthState current) {
     switch ((previous, current)) {
       case (AuthUnknown(), AuthSignedIn()):
         unawaited(_lock.start(returning: true));
-      case (AuthUnknown(), AuthSignedOut()) || (AuthSignedOut(), AuthSignedIn()):
+      case (AuthUnknown(), AuthSignedOut()) ||
+          (AuthSignedOut(), AuthSignedIn()) ||
+          (AuthSignedIn(), AuthSignedOut(expired: true)):
         unawaited(_lock.start(returning: false));
       case (AuthSignedIn(), AuthSignedOut()):
         unawaited(_lock.reset());
@@ -85,6 +93,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_lockFollowsAuth.cancel());
+    unawaited(_sessionExpiry.cancel());
     _router.dispose();
     _authChanges.dispose();
     unawaited(_lock.close());
