@@ -1,5 +1,7 @@
 package io.github.brianchebon.chama_ledger
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// A FragmentActivity, because local_auth shows the system's fingerprint, face or PIN prompt as a fragment
+// (docs/native.md).
+class MainActivity : FlutterFragmentActivity()

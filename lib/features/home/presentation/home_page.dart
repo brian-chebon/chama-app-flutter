@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
+import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
@@ -18,16 +21,7 @@ class HomePage extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const GroupSwitcher(),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: l10n.signOut,
-            onPressed: () => context.read<AuthBloc>().add(const AuthSignOutRequested()),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const GroupSwitcher(), actions: const [_HomeMenu()]),
       body: SafeArea(
         child: BlocBuilder<GroupsCubit, GroupsState>(
           builder: (context, state) => switch (state) {
@@ -57,6 +51,37 @@ class HomePage extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+enum _MenuItem { appLock, signOut }
+
+/// The app lock switch and sign out, until the settings screen (SPEC §3.12) takes them over.
+class _HomeMenu extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lock = context.watch<AppLockCubit>().state;
+
+    return PopupMenuButton<_MenuItem>(
+      onSelected: (item) {
+        switch (item) {
+          case _MenuItem.appLock:
+            final enabled = lock is AppLockUnlocked && lock.enabled;
+            unawaited(context.read<AppLockCubit>().setEnabled(enabled: !enabled, reason: l10n.appLockEnableReason));
+          case _MenuItem.signOut:
+            context.read<AuthBloc>().add(const AuthSignOutRequested());
+        }
+      },
+      itemBuilder: (context) => [
+        // Offered only on a phone that can check its owner.
+        if (lock case AppLockUnlocked(available: true, :final enabled))
+          CheckedPopupMenuItem(value: _MenuItem.appLock, checked: enabled, child: Text(l10n.appLockSetting)),
+        PopupMenuItem(value: _MenuItem.signOut, child: Text(l10n.signOut)),
+      ],
     );
   }
 }

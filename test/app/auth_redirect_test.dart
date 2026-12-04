@@ -72,7 +72,9 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
       expect(await getIt<SessionStore>().read(), isNotNull);
 
-      await tester.tap(find.byTooltip('Sign out'));
+      await tester.tap(find.byTooltip('Show menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
 
       expect(find.byType(SignInPage), findsOneWidget);
