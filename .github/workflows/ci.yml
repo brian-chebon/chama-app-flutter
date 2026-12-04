@@ -47,8 +47,10 @@ jobs:
       - name: Generate code
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # Only the files we commit. build_runner writes the gitignored *.g.dart files at 80 columns, while dart format
+      # follows analysis_options.yaml's page_width of 120, so checking `.` after code generation always fails.
       - name: Format
-        run: dart format --set-exit-if-changed .
+        run: dart format --set-exit-if-changed $(git ls-files '*.dart')
 
       # Covers packages/chama_sync too, each folder with its own analysis_options.yaml. Infos fail the build.
       - name: Analyze
