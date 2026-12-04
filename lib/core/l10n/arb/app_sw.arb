@@ -128,5 +128,13 @@
   "loanQuoteRepay": "Malipo {count} ya kila mwezi ya takriban {installment}; riba yote {interest}.",
   "loanGuarantorsNeeded": "Wadhamini ({count} wanahitajika)",
   "loanPledge": "Dhamana (KES)",
-  "loanSaveApplication": "Hifadhi ombi"
+  "loanSaveApplication": "Hifadhi ombi",
+  "mgrTitle": "Mchezo wa mzunguko",
+  "mgrNone": "Hakuna mchezo wa mzunguko unaoendelea.",
+  "mgrContribution": "{schedule}: {amount} kila mzunguko kutoka kwa kila mwanachama",
+  "mgrYourTurn": "Zamu yako ni ya {position}, tarehe {date}: {amount}.",
+  "mgrYouWerePaid": "Ulichukua mzunguko wako wa {amount} tarehe {date}.",
+  "mgrSwapped": "walibadilishana nafasi",
+  "mgrPaid": "Imelipwa",
+  "mgrSkipped": "Imerukwa"
 }

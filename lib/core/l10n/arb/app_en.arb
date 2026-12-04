@@ -693,5 +693,71 @@
   "loanSaveApplication": "Save the application",
   "@loanSaveApplication": {
     "description": "Button that saves the draft application."
+  },
+  "mgrTitle": "Merry-go-round",
+  "@mgrTitle": {
+    "description": "Title of the merry-go-round screen and its menu item."
+  },
+  "mgrNone": "No merry-go-round is running.",
+  "@mgrNone": {
+    "description": "Shown when the group has no running cycle."
+  },
+  "mgrContribution": "{schedule}: {amount} a round from each member",
+  "@mgrContribution": {
+    "description": "Under the cycle's name.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Merry-go-round"
+      },
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      }
+    }
+  },
+  "mgrYourTurn": "Your turn is number {position}, on {date}: {amount}.",
+  "@mgrYourTurn": {
+    "description": "This person's turn, still to come.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "4"
+      },
+      "date": {
+        "type": "String",
+        "example": "15 Mar 2027"
+      },
+      "amount": {
+        "type": "String",
+        "example": "KES 6,000.00"
+      }
+    }
+  },
+  "mgrYouWerePaid": "You took your round of {amount} on {date}.",
+  "@mgrYouWerePaid": {
+    "description": "This person's turn, already paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 6,000.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "15 Jan 2027"
+      }
+    }
+  },
+  "mgrSwapped": "swapped places",
+  "@mgrSwapped": {
+    "description": "Shown on a slot whose member swapped places."
+  },
+  "mgrPaid": "Paid out",
+  "@mgrPaid": {
+    "description": "A slot that has been paid."
+  },
+  "mgrSkipped": "Skipped",
+  "@mgrSkipped": {
+    "description": "A slot that was skipped."
   }
 }

@@ -14,6 +14,7 @@ import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
+import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
 import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +38,9 @@ abstract final class Routes {
   static const applyLoan = '/loans/apply';
 
   static String loan(String id) => '/loans/${Uri.encodeComponent(id)}';
+
+  /// The merry-go-round (app SPEC §3, item 6).
+  static const merryGoRound = '/merry-go-round';
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
@@ -60,6 +64,7 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
             GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
             GoRoute(path: Routes.loans, builder: (context, state) => const LoansPage()),
+            GoRoute(path: Routes.merryGoRound, builder: (context, state) => const MerryGoRoundPage()),
             // Before /loans/:id, so "apply" isn't read as a loan ID.
             GoRoute(path: Routes.applyLoan, builder: (context, state) => const ApplyLoanPage()),
             GoRoute(

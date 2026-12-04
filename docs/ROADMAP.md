@@ -101,6 +101,9 @@ matching API pieces first.
     documented examples, and the quote's schedule is checked against the app's own loan maths. Paying out and
     recording repayments stay on the web, with the treasurer.
 - [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
+  - 2026-12-04: the merry-go-round screen (`/merry-go-round`, in the home menu) on `GET groups/{g}/merry-go-round`:
+    each running cycle's order and calendar, who has been paid, and this person's turn picked out. Read only; officials
+    run it on the web. Meetings and the live board are still to do.
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
 - [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).
 - [ ] Patrol integration tests running on an emulator in CI (§11).
