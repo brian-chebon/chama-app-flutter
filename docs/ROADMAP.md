@@ -94,6 +94,12 @@ matching API pieces first.
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
     - 2026-12-01: `lib/core/loans/loan_schedule.dart` reproduces all 13 vectors; `lib/core/money` is in place.
   - repayments, and the approvals inbox.
+  - 2026-12-04: the loan screens on the platform's Loans API (`lib/features/loans/`, `/loans`, `/loans/apply`,
+    `/loans/:id`, in the home menu): what waits on this person first (guarantor answers, and decisions for officials),
+    their loans and the products; applying with a check against the limit and a guarantor picker; each loan's terms,
+    guarantors, decision, schedule and repayments, with the next steps by role. Contract tests read the platform's
+    documented examples, and the quote's schedule is checked against the app's own loan maths. Paying out and
+    recording repayments stay on the web, with the treasurer.
 - [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
 - [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).

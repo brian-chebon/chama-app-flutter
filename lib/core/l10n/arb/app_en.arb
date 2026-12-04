@@ -317,5 +317,381 @@
   "offlineBanner": "You're offline. You can keep recording; it syncs when you're back online.",
   "@offlineBanner": {
     "description": "Banner shown while the phone has no connection."
+  },
+  "loansTitle": "Loans",
+  "@loansTitle": {
+    "description": "Title of the loans screen and its menu item."
+  },
+  "loansApply": "Apply for a loan",
+  "@loansApply": {
+    "description": "Button and screen title for a new loan application."
+  },
+  "loansEmpty": "No loans or loan products yet.",
+  "@loansEmpty": {
+    "description": "Shown when the group has nothing about loans to show."
+  },
+  "loansWaitingForYou": "Waiting for you",
+  "@loansWaitingForYou": {
+    "description": "Heading over loans that need this person's answer."
+  },
+  "loansAskedToGuarantee": "You're asked to guarantee {amount}",
+  "@loansAskedToGuarantee": {
+    "description": "Under a loan this person was asked to guarantee.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 2,000.00"
+      }
+    }
+  },
+  "loansToDecide": "Recommended; needs a second official",
+  "@loansToDecide": {
+    "description": "Under a loan an official can approve or reject."
+  },
+  "loansMine": "My loans",
+  "@loansMine": {
+    "description": "Heading over the person's own loans."
+  },
+  "loansNoneYet": "You have no loans.",
+  "@loansNoneYet": {
+    "description": "Shown when the person has no loans."
+  },
+  "loansStillOwed": "{amount} still owed",
+  "@loansStillOwed": {
+    "description": "Under an active loan.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 2,000.00"
+      }
+    }
+  },
+  "loansAllInGroup": "All loans in the group",
+  "@loansAllInGroup": {
+    "description": "Heading over every loan, for officials."
+  },
+  "loansProducts": "Loan products",
+  "@loansProducts": {
+    "description": "Heading over the kinds of loan offered."
+  },
+  "loansProductTerms": "{rate} a month ({method}), {months} months, {guarantors} guarantors",
+  "@loansProductTerms": {
+    "description": "A product's terms in one line.",
+    "placeholders": {
+      "rate": {
+        "type": "String",
+        "example": "1%"
+      },
+      "method": {
+        "type": "String",
+        "example": "reducing balance"
+      },
+      "months": {
+        "type": "int",
+        "example": "12"
+      },
+      "guarantors": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "loanStatusDraft": "Draft",
+  "@loanStatusDraft": {
+    "description": "Loan status."
+  },
+  "loanStatusSubmitted": "Waiting for a decision",
+  "@loanStatusSubmitted": {
+    "description": "Loan status."
+  },
+  "loanStatusApproved": "Approved",
+  "@loanStatusApproved": {
+    "description": "Loan status."
+  },
+  "loanStatusRejected": "Rejected",
+  "@loanStatusRejected": {
+    "description": "Loan status."
+  },
+  "loanStatusCancelled": "Withdrawn",
+  "@loanStatusCancelled": {
+    "description": "Loan status."
+  },
+  "loanStatusActive": "Being repaid",
+  "@loanStatusActive": {
+    "description": "Loan status."
+  },
+  "loanStatusRepaid": "Repaid",
+  "@loanStatusRepaid": {
+    "description": "Loan status."
+  },
+  "loanStatusDefaulted": "Defaulted",
+  "@loanStatusDefaulted": {
+    "description": "Loan status."
+  },
+  "loanStatusWrittenOff": "Written off",
+  "@loanStatusWrittenOff": {
+    "description": "Loan status."
+  },
+  "loanInterestFlat": "flat",
+  "@loanInterestFlat": {
+    "description": "Interest charged on the original amount for the whole term."
+  },
+  "loanInterestReducing": "reducing balance",
+  "@loanInterestReducing": {
+    "description": "Interest charged on what is still owed each month."
+  },
+  "loanTitle": "Loan",
+  "@loanTitle": {
+    "description": "Title of one loan's screen."
+  },
+  "loanPrincipal": "Principal",
+  "@loanPrincipal": {
+    "description": "The amount borrowed."
+  },
+  "loanFee": "Processing fee",
+  "@loanFee": {
+    "description": "Fee kept from the payout."
+  },
+  "loanNet": "Paid out",
+  "@loanNet": {
+    "description": "What the borrower receives."
+  },
+  "loanInterest": "Interest",
+  "@loanInterest": {
+    "description": "Interest rate label."
+  },
+  "loanTerm": "Term",
+  "@loanTerm": {
+    "description": "Loan length label."
+  },
+  "loanMonths": "{months} months",
+  "@loanMonths": {
+    "description": "A number of months.",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "loanLatePenalty": "Late penalty",
+  "@loanLatePenalty": {
+    "description": "Label of the late penalty."
+  },
+  "loanPenaltyAfter": "{penalty} after {days} days",
+  "@loanPenaltyAfter": {
+    "description": "The penalty and its grace days.",
+    "placeholders": {
+      "penalty": {
+        "type": "String",
+        "example": "10%"
+      },
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "loanStillOwed": "Still owed",
+  "@loanStillOwed": {
+    "description": "What is left to pay."
+  },
+  "loanGuarantors": "Guarantors",
+  "@loanGuarantors": {
+    "description": "Heading over the guarantors."
+  },
+  "loanGuarantorPending": "Not answered yet",
+  "@loanGuarantorPending": {
+    "description": "A guarantor who hasn't answered."
+  },
+  "loanGuarantorAccepted": "Accepted",
+  "@loanGuarantorAccepted": {
+    "description": "A guarantor who accepted."
+  },
+  "loanGuarantorDeclined": "Declined",
+  "@loanGuarantorDeclined": {
+    "description": "A guarantor who declined."
+  },
+  "loanDecision": "Decision",
+  "@loanDecision": {
+    "description": "Heading over the two officials' decision."
+  },
+  "loanRecommendedBy": "Recommended by {name}: “{reason}”",
+  "@loanRecommendedBy": {
+    "description": "Who recommended the loan and why.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Neema Mfano"
+      },
+      "reason": {
+        "type": "String",
+        "example": "Saves every month."
+      }
+    }
+  },
+  "loanApprovedBy": "Approved by {name}.",
+  "@loanApprovedBy": {
+    "description": "Who approved the loan.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Amani Mfano"
+      }
+    }
+  },
+  "loanRejectedBy": "Rejected by {name}.",
+  "@loanRejectedBy": {
+    "description": "Who rejected the loan.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Amani Mfano"
+      }
+    }
+  },
+  "loanSchedule": "Schedule",
+  "@loanSchedule": {
+    "description": "Heading over the installments."
+  },
+  "loanInstallmentSplit": "Principal {principal} + interest {interest}",
+  "@loanInstallmentSplit": {
+    "description": "How an installment splits.",
+    "placeholders": {
+      "principal": {
+        "type": "String",
+        "example": "KES 1,650.11"
+      },
+      "interest": {
+        "type": "String",
+        "example": "KES 50.00"
+      }
+    }
+  },
+  "loanPaid": "Paid",
+  "@loanPaid": {
+    "description": "An installment that has been paid."
+  },
+  "loanRepayments": "Repayments",
+  "@loanRepayments": {
+    "description": "Heading over the payments made."
+  },
+  "loanAskedToGuarantee": "You were asked to guarantee {amount} of this loan.",
+  "@loanAskedToGuarantee": {
+    "description": "Above the accept and decline buttons.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 2,000.00"
+      }
+    }
+  },
+  "loanAccept": "Accept",
+  "@loanAccept": {
+    "description": "Button: accept to guarantee."
+  },
+  "loanDecline": "Decline",
+  "@loanDecline": {
+    "description": "Button: decline to guarantee."
+  },
+  "loanSubmit": "Submit for a decision",
+  "@loanSubmit": {
+    "description": "Button that sends the draft to the officials."
+  },
+  "loanRecommend": "Recommend",
+  "@loanRecommend": {
+    "description": "Button for the first official."
+  },
+  "loanRecommendWhy": "Why you recommend it",
+  "@loanRecommendWhy": {
+    "description": "Label of the reason field."
+  },
+  "loanApprove": "Approve",
+  "@loanApprove": {
+    "description": "Button for the second official."
+  },
+  "loanReject": "Reject",
+  "@loanReject": {
+    "description": "Button for the second official."
+  },
+  "loanWithdraw": "Withdraw this loan",
+  "@loanWithdraw": {
+    "description": "Button that cancels the loan before payout."
+  },
+  "loanProduct": "Loan product",
+  "@loanProduct": {
+    "description": "Label of the product picker."
+  },
+  "loanPurpose": "What is it for?",
+  "@loanPurpose": {
+    "description": "Label of the purpose field."
+  },
+  "loanCheck": "Check what I can borrow",
+  "@loanCheck": {
+    "description": "Button that checks the amount against the limit."
+  },
+  "loanQuoteLimit": "You can borrow up to {limit} (free savings {free}).",
+  "@loanQuoteLimit": {
+    "description": "The borrowing limit.",
+    "placeholders": {
+      "limit": {
+        "type": "String",
+        "example": "KES 60,000.00"
+      },
+      "free": {
+        "type": "String",
+        "example": "KES 20,000.00"
+      }
+    }
+  },
+  "loanQuoteNet": "You receive {net} after the {fee} fee.",
+  "@loanQuoteNet": {
+    "description": "What the borrower receives.",
+    "placeholders": {
+      "net": {
+        "type": "String",
+        "example": "KES 29,700.00"
+      },
+      "fee": {
+        "type": "String",
+        "example": "KES 300.00"
+      }
+    }
+  },
+  "loanQuoteRepay": "{count} monthly payments of about {installment}; {interest} interest in all.",
+  "@loanQuoteRepay": {
+    "description": "The repayment plan in one line.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      },
+      "installment": {
+        "type": "String",
+        "example": "KES 2,665.46"
+      },
+      "interest": {
+        "type": "String",
+        "example": "KES 1,985.52"
+      }
+    }
+  },
+  "loanGuarantorsNeeded": "Guarantors ({count} needed)",
+  "@loanGuarantorsNeeded": {
+    "description": "Heading of the guarantor picker.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "loanPledge": "Pledge (KES)",
+  "@loanPledge": {
+    "description": "The amount a guarantor pledges."
+  },
+  "loanSaveApplication": "Save the application",
+  "@loanSaveApplication": {
+    "description": "Button that saves the draft application."
   }
 }

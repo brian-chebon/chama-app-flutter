@@ -58,7 +58,7 @@ class HomePage extends StatelessWidget {
   }
 }
 
-enum _MenuItem { recordCash, appLock, signOut }
+enum _MenuItem { loans, recordCash, appLock, signOut }
 
 /// The app lock switch and sign out, until the settings screen (SPEC §3.12) takes them over.
 class _HomeMenu extends StatelessWidget {
@@ -72,6 +72,8 @@ class _HomeMenu extends StatelessWidget {
     return PopupMenuButton<_MenuItem>(
       onSelected: (item) {
         switch (item) {
+          case _MenuItem.loans:
+            unawaited(context.push(Routes.loans));
           case _MenuItem.recordCash:
             unawaited(context.push(Routes.treasurer));
           case _MenuItem.appLock:
@@ -82,6 +84,7 @@ class _HomeMenu extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
+        PopupMenuItem(value: _MenuItem.loans, child: Text(l10n.loansTitle)),
         if (context.read<GroupsCubit>().state case GroupsLoaded(:final selected)
             when selected.role == MembershipRole.treasurer)
           PopupMenuItem(value: _MenuItem.recordCash, child: Text(l10n.treasurerTitle)),

@@ -11,6 +11,9 @@ import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
+import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
+import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
+import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
 import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -27,6 +30,13 @@ abstract final class Routes {
 
   /// The treasurer's cash screen (app SPEC §3, item 8).
   static const treasurer = '/treasurer';
+
+  /// Loans (app SPEC §3, item 5).
+  static const loans = '/loans';
+
+  static const applyLoan = '/loans/apply';
+
+  static String loan(String id) => '/loans/${Uri.encodeComponent(id)}';
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
@@ -49,6 +59,13 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
           routes: [
             GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
             GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
+            GoRoute(path: Routes.loans, builder: (context, state) => const LoansPage()),
+            // Before /loans/:id, so "apply" isn't read as a loan ID.
+            GoRoute(path: Routes.applyLoan, builder: (context, state) => const ApplyLoanPage()),
+            GoRoute(
+              path: '/loans/:id',
+              builder: (context, state) => LoanPage(loanId: state.pathParameters['id']!),
+            ),
           ],
         ),
         GoRoute(path: Routes.starting, builder: (context, state) => const Scaffold()),
