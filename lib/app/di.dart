@@ -1,5 +1,12 @@
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/network/api_client.dart';
+import 'package:chama_ledger/core/network/network_status.dart';
+import 'package:chama_ledger/core/network/session_expiry.dart';
+import 'package:chama_ledger/core/storage/app_database.dart';
+import 'package:chama_ledger/core/storage/drift_outbox_store.dart';
+import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
+import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/app_lock_fakes.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
@@ -8,10 +15,15 @@ import 'package:chama_ledger/features/auth/data/secure_app_lock_settings.dart';
 import 'package:chama_ledger/features/auth/data/secure_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/app_lock.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
+import 'package:chama_ledger/features/groups/data/api_groups_repository.dart';
 import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
+import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
+import 'package:chama_sync/chama_sync.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 /// The app's service locator.
@@ -20,12 +32,18 @@ import 'package:get_it/get_it.dart';
 final GetIt getIt = GetIt.instance;
 
 /// Registers what the app needs for [config]: the fake repositories over [DemoData] for the demo, and for dev and prod
-/// the real ones (they arrive with the network layer). [today] is the demo history's last day; tests fix it.
+/// the API client, the database and the real repositories. [today] is the demo history's last day; tests fix it.
+///
+/// Sync runs per group (platform SPEC §14), so its store and transport are factories taking the group's ID:
+/// `getIt<OutboxStore>(param1: groupId)` and `getIt<SyncTransport>(param1: groupId)`.
 void configureDependencies(FlavorConfig config, {DateTime? today}) {
   getIt
     ..registerSingleton<FlavorConfig>(config)
     // The phone's real fingerprint or PIN check in every flavor; on the web it reports itself unavailable.
-    ..registerLazySingleton<DeviceAuthenticator>(LocalAuthDeviceAuthenticator.new);
+    ..registerLazySingleton<DeviceAuthenticator>(LocalAuthDeviceAuthenticator.new)
+    // For every flavor, so the auth feature always listens. Only the real API client fires it; in the demo it stays
+    // quiet.
+    ..registerLazySingleton<SessionExpiry>(SessionExpiry.new, dispose: (expiry) => expiry.close());
 
   if (config.usesFakeData) {
     final demo = DemoData.seeded(today: today ?? DateTime.now());
@@ -37,8 +55,41 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<SessionStore>(InMemorySessionStore.new)
       ..registerLazySingleton<AppLockSettings>(InMemoryAppLockSettings.new);
   } else {
+    // FlavorConfig refuses to start dev or prod without one, so it is always set here.
+    final origin = config.apiBaseUrl!;
     getIt
       ..registerLazySingleton<SessionStore>(SecureSessionStore.new)
-      ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new);
+      ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new)
+      ..registerLazySingleton<NetworkStatus>(DeviceNetworkStatus.new)
+      ..registerLazySingleton<Dio>(
+        () => createApiClient(
+          origin: origin,
+          sessions: getIt<SessionStore>(),
+          network: getIt<NetworkStatus>(),
+          onUnauthenticated: getIt<SessionExpiry>().notify,
+        ),
+        dispose: (dio) => dio.close(),
+      )
+      ..registerLazySingleton<AppDatabase>(AppDatabase.onDevice, dispose: (db) => db.close())
+      ..registerLazySingleton<AuthRepository>(
+        () => ApiAuthRepository(getIt<Dio>(), deviceName: _deviceName, platform: _platform),
+      )
+      ..registerLazySingleton<GroupsRepository>(() => ApiGroupsRepository(getIt<Dio>()))
+      ..registerLazySingleton<StatementRepository>(() => ApiStatementRepository(getIt<Dio>()))
+      ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))
+      ..registerFactoryParam<SyncTransport, String, void>((groupId, _) => DioSyncTransport(getIt<Dio>(), groupId));
   }
 }
+
+/// The platform's device platform: `android`, `ios` or `web` (null for desktop builds, which only developers run).
+String? get _platform => kIsWeb
+    ? 'web'
+    : switch (defaultTargetPlatform) {
+        TargetPlatform.android => 'android',
+        TargetPlatform.iOS => 'ios',
+        _ => null,
+      };
+
+/// What the person sees for this phone in their device list on the web. No model name: that needs another plugin and
+/// adds little.
+String get _deviceName => 'Chama Ledger (${_platform ?? defaultTargetPlatform.name})';

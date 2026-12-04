@@ -62,12 +62,18 @@ matching API pieces first.
     phone's fingerprint, face or PIN (`AppLockCubit`, `LockScreen`, `docs/native.md`). Still to do: wiring the
     network layer's 401 signal to `AuthSessionExpired`. Later, with settings: the language choice on first launch, and
     remembering the selected group between launches.
+  - 2026-12-03: the API client (`lib/core/network/`) and the real auth, groups and statement repositories are
+    registered for dev and prod. A 401 fires `SessionExpiry` for the auth feature to act on.
 - [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
+  - 2026-12-03: the database is in place (`lib/core/storage/`, drift, ISO-8601 times with milliseconds) with the
+    outbox and per-group sync cursors. The read-model tables, the offline banner and pull-to-refresh are still to do.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
   which needs the platform's sync endpoints.
   - 2026-12-01: the package is done (34 tests, analyzer clean). The drift store, the dio transport and the treasurer
     screen come with the app shell.
+  - 2026-12-03: `DriftOutboxStore` and `DioSyncTransport`, one per group from get_it, with a test that runs the engine
+    on the drift store. The read-model sink and the treasurer screen are still to do.
 - [ ] Bloc and widget tests for all of the above. First golden baselines.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.

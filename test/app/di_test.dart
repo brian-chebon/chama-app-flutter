@@ -1,14 +1,21 @@
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/network/session_expiry.dart';
+import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
+import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
 import 'package:chama_ledger/features/auth/data/secure_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
+import 'package:chama_ledger/features/groups/data/api_groups_repository.dart';
 import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
+import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
+import 'package:chama_sync/chama_sync.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -30,13 +37,36 @@ void main() {
     expect(getIt<GroupsRepository>(), isA<FakeGroupsRepository>());
     expect(getIt<StatementRepository>(), isA<FakeStatementRepository>());
     expect(getIt<SessionStore>(), isA<InMemorySessionStore>());
+    // Registered for every flavor so the auth feature can always listen; nothing fires it in the demo.
+    expect(getIt.isRegistered<SessionExpiry>(), isTrue);
   });
 
   test('dev and prod get no fakes, and keep the session in secure storage', () {
     configureDependencies(FlavorConfig.parse(Flavor.dev, const {'API_BASE_URL': 'http://10.0.2.2'}));
 
     expect(getIt.isRegistered<DemoData>(), isFalse);
-    expect(getIt.isRegistered<GroupsRepository>(), isFalse);
     expect(getIt<SessionStore>(), isA<SecureSessionStore>());
+  });
+
+  test('dev and prod get the real repositories on an API client for the flavor origin', () {
+    configureDependencies(FlavorConfig.parse(Flavor.dev, const {'API_BASE_URL': 'http://10.0.2.2'}));
+
+    expect(getIt<AuthRepository>(), isA<ApiAuthRepository>());
+    expect(getIt<GroupsRepository>(), isA<ApiGroupsRepository>());
+    expect(getIt<StatementRepository>(), isA<ApiStatementRepository>());
+    expect(getIt<Dio>().options.baseUrl, 'http://10.0.2.2/api/v1/');
+    expect(getIt.isRegistered<SessionExpiry>(), isTrue);
+  });
+
+  test('sync gets a store and a transport per group', () {
+    configureDependencies(FlavorConfig.parse(Flavor.dev, const {'API_BASE_URL': 'http://10.0.2.2'}));
+
+    // Resolving the store would open the database file, which a unit test has no folder for, so only check the
+    // registration; drift_outbox_store_test covers the store itself.
+    expect(getIt.isRegistered<OutboxStore>(), isTrue);
+    expect(
+      getIt<SyncTransport>(param1: 'group-a'),
+      isA<DioSyncTransport>().having((t) => t.groupId, 'groupId', 'group-a'),
+    );
   });
 }

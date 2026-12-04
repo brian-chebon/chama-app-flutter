@@ -28,8 +28,15 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  # The offline outbox and sync engine, a package of its own (packages/chama_sync) so it can go to pub.dev later.
+  chama_sync:
+    path: packages/chama_sync
+  connectivity_plus: ^7.3.2
   # The Cupertino Icons font, for the CupertinoIcons class.
   cupertino_icons: ^1.0.8
+  dio: ^5.11.1
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
@@ -48,6 +55,7 @@ dependencies:
 dev_dependencies:
   bloc_test: ^10.0.1
   build_runner: ^2.17.1
+  drift_dev: ^2.35.3
   flutter_test:
     sdk: flutter
   freezed: ^4.0.3

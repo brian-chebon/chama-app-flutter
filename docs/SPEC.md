@@ -121,12 +121,17 @@ with `otel_logging_dart`.
 
 ## 5. Networking and real-time
 
-- **Requests:**
-  - The base URL comes from the flavor config.
-  - An auth interceptor adds the Bearer token; a 401 clears the session.
-  - Retries cover idempotent GETs and network errors only.
+- **Requests** (`lib/core/network/`):
+  - The base URL comes from the flavor config, with paths under `/api/v1/`.
+  - With no connection, a request fails at once as a `NetworkFailure`, without waiting for the timeout.
+  - An auth interceptor adds the Bearer token. A 401 to a request that carried one fires `SessionExpiry`; the auth
+    feature then clears the session and goes to sign-in. The network layer never clears it itself.
+  - Retries cover idempotent requests only (GET, HEAD): after a lost connection, a timeout or a 502/503/504, at most
+    twice, with backoff and jitter. A POST is never resent from here; sync push and payments carry their own keys.
   - Timeouts: 15 s to connect and 30 s to receive.
-  - `application/problem+json` maps to typed failures.
+  - `application/problem+json` maps to typed failures (`failureFromDio`), and repositories return a `Result`
+    through `guard()`.
+  - Debug builds log method, path, status and time only: no headers, query strings or bodies (§10).
 - **Real-time:**
   - After sign-in, connect to Reverb and subscribe to `private-group.{id}` and `private-user.{id}`.
   - Reconnect with backoff, and disconnect while the app is in the background.

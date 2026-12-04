@@ -1,0 +1,92 @@
+import 'dart:convert';
+
+import 'package:chama_sync/chama_sync.dart' show MutationStatus;
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'app_database.g.dart';
+
+/// The outbox: writes made on the phone that haven't reached the platform yet (SPEC §4).
+///
+/// One table for every group, keyed by [groupId], because sync runs per group (platform SPEC §14). Rows follow
+/// chama_sync's `OutboxMutation` field for field.
+@DataClassName('OutboxRow')
+class OutboxMutations extends Table {
+  /// A ULID made on the phone.
+  TextColumn get id => text()();
+
+  TextColumn get groupId => text()();
+
+  /// Unique, because the platform treats a reused key as the same change.
+  TextColumn get idempotencyKey => text().unique()();
+
+  TextColumn get type => text()();
+
+  /// JSON. Stored as text and decoded by [JsonMapConverter].
+  TextColumn get payload => text().map(const JsonMapConverter())();
+
+  /// UTC with milliseconds (`store_date_time_values_as_text` in build.yaml). The engine sends in this order, and two
+  /// payments recorded in the same second must keep theirs.
+  DateTimeColumn get recordedAt => dateTime()();
+
+  TextColumn get status => textEnum<MutationStatus>()();
+
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+
+  DateTimeColumn get nextAttemptAt => dateTime().nullable()();
+
+  TextColumn get lastError => text().nullable()();
+
+  TextColumn get rejectionCode => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Each group's sync pull cursor (platform SPEC §14). Null before the first pull and after a reset.
+@DataClassName('SyncCursorRow')
+class SyncCursors extends Table {
+  TextColumn get groupId => text()();
+
+  TextColumn get cursor => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {groupId};
+}
+
+/// The app's SQLite database (drift). It holds what must survive a restart with no signal: the outbox and the sync
+/// cursors. The read-model cache tables join it with the features that read them.
+@DriftDatabase(tables: [OutboxMutations, SyncCursors])
+class AppDatabase extends _$AppDatabase {
+  /// A database on [e], the query executor; tests pass `NativeDatabase.memory()`.
+  new(super.e);
+
+  /// The database file on the phone (`chama_ledger.sqlite` in the app's documents folder).
+  ///
+  /// Only dev and prod open it: the demo, the web build included, runs on fakes, so the web build needs no SQLite
+  /// WASM files yet.
+  factory onDevice() => AppDatabase(driftDatabase(name: 'chama_ledger'));
+
+  /// Raise it with every schema change and add the step to [migration].
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      // SQLite leaves foreign keys off unless asked, per connection.
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}
+
+/// A JSON object stored as text.
+class JsonMapConverter extends TypeConverter<Map<String, Object?>, String> {
+  const new();
+
+  @override
+  Map<String, Object?> fromSql(String fromDb) => (jsonDecode(fromDb) as Map<String, dynamic>).cast<String, Object?>();
+
+  @override
+  String toSql(Map<String, Object?> value) => jsonEncode(value);
+}

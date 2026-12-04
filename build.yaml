@@ -6,6 +6,13 @@ targets:
       freezed:
         generate_for:
           - lib/**
+      drift_dev:
+        generate_for:
+          - lib/core/storage/**
+        options:
+          # ISO-8601 text with milliseconds, not whole Unix seconds: the outbox sends in recorded_at order, and two
+          # cash payments recorded in the same second must keep theirs.
+          store_date_time_values_as_text: true
       json_serializable:
         generate_for:
           - lib/**
