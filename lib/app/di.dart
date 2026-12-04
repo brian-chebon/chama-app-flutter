@@ -1,5 +1,6 @@
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/local_clock.dart';
 import 'package:chama_ledger/core/network/api_client.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
@@ -27,7 +28,9 @@ import 'package:chama_ledger/features/merry_go_round/data/merry_go_round_reposit
 import 'package:chama_ledger/features/merry_go_round/domain/merry_go_round.dart';
 import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
+import 'package:chama_ledger/features/statement/data/pdf_statement_sharer.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
+import 'package:chama_ledger/features/statement/domain/statement_pdf_document.dart';
 import 'package:chama_ledger/features/treasurer/data/fake_treasurer_repository.dart';
 import 'package:chama_ledger/features/treasurer/data/sync_treasurer_repository.dart';
 import 'package:chama_ledger/features/treasurer/domain/treasurer.dart';
@@ -42,15 +45,19 @@ import 'package:get_it/get_it.dart';
 final GetIt getIt = GetIt.instance;
 
 /// Registers what the app needs for [config]: the fake repositories over [DemoData] for the demo, and for dev and prod
-/// the API client, the database and the real repositories. [today] is the demo history's last day; tests fix it.
+/// the API client, the database and the real repositories. Tests pass [today] to fix the app's [LocalClock] and the demo
+/// history's last day to that day.
 ///
 /// Sync runs per group (platform SPEC §14), so its store and transport are factories taking the group's ID:
 /// `getIt<OutboxStore>(param1: groupId)` and `getIt<SyncTransport>(param1: groupId)`.
 void configureDependencies(FlavorConfig config, {DateTime? today}) {
   getIt
     ..registerSingleton<FlavorConfig>(config)
+    ..registerSingleton<LocalClock>(LocalClock(today))
     // The phone's real fingerprint or PIN check in every flavor; on the web it reports itself unavailable.
     ..registerLazySingleton<DeviceAuthenticator>(LocalAuthDeviceAuthenticator.new)
+    // Real in every flavor: the demo's statements make real PDFs too.
+    ..registerLazySingleton<StatementSharer>(PdfStatementSharer.new)
     // For every flavor, so the auth feature always listens. Only the real API client fires it; in the demo it stays
     // quiet.
     ..registerLazySingleton<SessionExpiry>(SessionExpiry.new, dispose: (expiry) => expiry.close());

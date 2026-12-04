@@ -7,8 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/demo_app.dart';
 import '../helpers/pump_app.dart';
 
-const _englishTagline = 'Balances, payments, loans and meetings for your chama.';
-const _kiswahiliTagline = 'Salio, malipo, mikopo na mikutano ya chama chako.';
+// A heading on home, which every one of these tests opens on.
+const _english = 'My savings';
+const _kiswahili = 'Akiba yangu';
 
 void main() {
   setUp(setUpDemo);
@@ -20,14 +21,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Umoja Women Group'), findsOneWidget);
-      expect(find.text(_englishTagline), findsOneWidget);
+      expect(find.text(_english), findsOneWidget);
     });
 
     testWidgets("speaks Kiswahili, Material's own strings included", (tester) async {
       await tester.pumpWidget(const ChamaApp(locale: Locale('sw')));
       await tester.pumpAndSettle();
 
-      expect(find.text(_kiswahiliTagline), findsOneWidget);
+      expect(find.text(_kiswahili), findsOneWidget);
       // Fails with "No MaterialLocalizations found" if the app uses AppLocalizations.localizationsDelegates.
       final context = tester.element(find.byType(Scaffold));
       expect(MaterialLocalizations.of(context).okButtonLabel, 'Sawa');
@@ -40,7 +41,7 @@ void main() {
       await tester.pumpWidget(const ChamaApp());
       await tester.pumpAndSettle();
 
-      expect(find.text(_kiswahiliTagline), findsOneWidget);
+      expect(find.text(_kiswahili), findsOneWidget);
     });
 
     testWidgets("falls back to English for a language it doesn't have", (tester) async {
@@ -50,7 +51,7 @@ void main() {
       await tester.pumpWidget(const ChamaApp());
       await tester.pumpAndSettle();
 
-      expect(find.text(_englishTagline), findsOneWidget);
+      expect(find.text(_english), findsOneWidget);
     });
 
     for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {

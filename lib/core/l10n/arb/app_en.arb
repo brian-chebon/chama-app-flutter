@@ -759,5 +759,297 @@
   "mgrSkipped": "Skipped",
   "@mgrSkipped": {
     "description": "A slot that was skipped."
+  },
+  "homeSavings": "My savings",
+  "@homeSavings": {
+    "description": "Heading of the person's own savings balance in the selected group."
+  },
+  "homeLoanBalance": "Loan balance",
+  "@homeLoanBalance": {
+    "description": "Label of what the person still owes on loans in the selected group."
+  },
+  "homeFines": "Fines owed",
+  "@homeFines": {
+    "description": "Label of the fines the person has not paid yet."
+  },
+  "homeMerryGoRound": "Merry-go-round",
+  "@homeMerryGoRound": {
+    "description": "Label of the person's balance in the group's merry-go-round (rotating savings). Kenyans often keep the English name."
+  },
+  "homeContributionsTitle": "Contributions",
+  "@homeContributionsTitle": {
+    "description": "Heading of the list of the group's regular contributions and where the person stands on each."
+  },
+  "homeContributionPaid": "Paid {paid} of {expected} so far",
+  "@homeContributionPaid": {
+    "description": "How much the person has paid on one contribution, against what was due up to today.",
+    "placeholders": {
+      "paid": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "expected": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      }
+    }
+  },
+  "homeContributionArrears": "{amount} in arrears",
+  "@homeContributionArrears": {
+    "description": "The person is behind on this contribution by this amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      }
+    }
+  },
+  "homeContributionAdvance": "{amount} paid ahead",
+  "@homeContributionAdvance": {
+    "description": "The person has paid more than was due so far.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      }
+    }
+  },
+  "homeContributionUpToDate": "Up to date",
+  "@homeContributionUpToDate": {
+    "description": "The person has paid everything due on this contribution so far."
+  },
+  "homeGroupTotalsTitle": "Group totals",
+  "@homeGroupTotalsTitle": {
+    "description": "Heading of the whole group's money, shown only to officials."
+  },
+  "homeActiveMembers": "Active members",
+  "@homeActiveMembers": {
+    "description": "Label of the number of active members in the group."
+  },
+  "homeGroupSavings": "Members' savings",
+  "@homeGroupSavings": {
+    "description": "Label of all members' savings together."
+  },
+  "homeCashAtHand": "Cash at hand",
+  "@homeCashAtHand": {
+    "description": "Label of the group's cash, held by the treasurer."
+  },
+  "homeMpesa": "M-Pesa",
+  "@homeMpesa": {
+    "description": "Label of the money in the group's M-Pesa account. A brand name: not translated."
+  },
+  "homeLoansOutstanding": "Loans outstanding",
+  "@homeLoansOutstanding": {
+    "description": "Label of what members still owe the group on loans."
+  },
+  "homeWelfareFund": "Welfare fund",
+  "@homeWelfareFund": {
+    "description": "Label of the group's welfare fund, for members' emergencies."
+  },
+  "homeUnallocatedReceipts": "Receipts to match",
+  "@homeUnallocatedReceipts": {
+    "description": "Label of M-Pesa payments the group received that an official has not yet matched to a member."
+  },
+  "homeRecentTitle": "Recent activity",
+  "@homeRecentTitle": {
+    "description": "Heading of the person's latest statement lines."
+  },
+  "homeRecentEmpty": "Nothing in the last {days} days.",
+  "@homeRecentEmpty": {
+    "description": "Shown under 'Recent activity' when the person's statement has no lines in that time.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "90"
+      }
+    }
+  },
+  "homeRefreshFailed": "Couldn't refresh. {reason}",
+  "@homeRefreshFailed": {
+    "description": "Shown briefly when pull-to-refresh failed; the screen keeps the numbers it had. The reason is one of the failure messages.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Can't reach the server. Check your connection, then try again."
+      }
+    }
+  },
+  "entryContribution": "Contribution",
+  "@entryContribution": {
+    "description": "A statement line: a regular contribution."
+  },
+  "entryFineCharged": "Fine charged",
+  "@entryFineCharged": {
+    "description": "A statement line: a fine was charged."
+  },
+  "entryFinePaid": "Fine paid",
+  "@entryFinePaid": {
+    "description": "A statement line: a fine was paid."
+  },
+  "entryLoanDisbursed": "Loan paid out",
+  "@entryLoanDisbursed": {
+    "description": "A statement line: a loan was paid out to the member."
+  },
+  "entryProcessingFee": "Loan processing fee",
+  "@entryProcessingFee": {
+    "description": "A statement line: the fee charged when a loan is paid out."
+  },
+  "entryLoanRepayment": "Loan repayment",
+  "@entryLoanRepayment": {
+    "description": "A statement line: the member repaid part of a loan."
+  },
+  "entryMgrContribution": "Merry-go-round contribution",
+  "@entryMgrContribution": {
+    "description": "A statement line: a payment into the merry-go-round."
+  },
+  "entryMgrPayout": "Merry-go-round payout",
+  "@entryMgrPayout": {
+    "description": "A statement line: the member received the merry-go-round pot."
+  },
+  "entryUnmatchedReceipt": "M-Pesa payment to match",
+  "@entryUnmatchedReceipt": {
+    "description": "A statement line: an M-Pesa payment not yet matched to what it was for."
+  },
+  "entryReceiptAllocated": "M-Pesa payment matched",
+  "@entryReceiptAllocated": {
+    "description": "A statement line: an M-Pesa payment was matched to what it was for."
+  },
+  "entryMpesaCharges": "M-Pesa charges",
+  "@entryMpesaCharges": {
+    "description": "A statement line: Safaricom's transaction charges."
+  },
+  "entryOpeningBalance": "Opening balance",
+  "@entryOpeningBalance": {
+    "description": "A statement line: the balance carried in when the group started using the app."
+  },
+  "entryExpense": "Expense",
+  "@entryExpense": {
+    "description": "A statement line: money the group spent."
+  },
+  "entryReversal": "Correction",
+  "@entryReversal": {
+    "description": "A statement line: an earlier line was reversed to correct a mistake."
+  },
+  "entryOther": "Other",
+  "@entryOther": {
+    "description": "A statement line of a kind this version of the app doesn't know."
+  },
+  "homeSeeStatement": "See full statement",
+  "@homeSeeStatement": {
+    "description": "Button under 'Recent activity' that opens the person's full statement."
+  },
+  "statementTitle": "Statement",
+  "@statementTitle": {
+    "description": "Heading of the screen with the person's statement: every payment and balance in a date range."
+  },
+  "statementMember": "{name}, member {number}",
+  "@statementMember": {
+    "description": "Who the statement belongs to, with their member number in the group.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Neema Mfano"
+      },
+      "number": {
+        "type": "String",
+        "example": "0002"
+      }
+    }
+  },
+  "statementPeriod": "{from} to {to}",
+  "@statementPeriod": {
+    "description": "The statement's date range.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "1 Jan 2026"
+      },
+      "to": {
+        "type": "String",
+        "example": "3 Dec 2026"
+      }
+    }
+  },
+  "statementChooseDates": "Choose dates",
+  "@statementChooseDates": {
+    "description": "Button (and screen-reader label) that opens a calendar to pick the statement's first and last day."
+  },
+  "statementOpening": "Opening balance",
+  "@statementOpening": {
+    "description": "The account's balance at the start of the date range."
+  },
+  "statementClosing": "Closing balance",
+  "@statementClosing": {
+    "description": "The account's balance at the end of the date range."
+  },
+  "statementMoneyIn": "Money in",
+  "@statementMoneyIn": {
+    "description": "Total paid into the account in the date range."
+  },
+  "statementMoneyOut": "Money out",
+  "@statementMoneyOut": {
+    "description": "Total taken out of the account in the date range."
+  },
+  "statementLineBalance": "Balance {amount}",
+  "@statementLineBalance": {
+    "description": "The account's balance after one statement line.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      }
+    }
+  },
+  "statementEmptyTitle": "Nothing in these dates",
+  "@statementEmptyTitle": {
+    "description": "Heading when the statement has no accounts in the chosen dates."
+  },
+  "statementEmptyMessage": "Choose other dates to see more.",
+  "@statementEmptyMessage": {
+    "description": "Explains the empty statement."
+  },
+  "statementShare": "Share as PDF",
+  "@statementShare": {
+    "description": "Button (and screen-reader label) that makes a PDF of the statement and opens the phone's share sheet."
+  },
+  "statementShareFailed": "Couldn't make the PDF. Please try again.",
+  "@statementShareFailed": {
+    "description": "Shown briefly when making or sharing the statement PDF failed."
+  },
+  "statementPdfTitle": "Statement: {group}",
+  "@statementPdfTitle": {
+    "description": "Title at the top of the statement PDF.",
+    "placeholders": {
+      "group": {
+        "type": "String",
+        "example": "Umoja Women Group"
+      }
+    }
+  },
+  "statementPdfMadeOn": "Made on {date} with Chama Ledger",
+  "@statementPdfMadeOn": {
+    "description": "Footer of every page of the statement PDF.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "3 Dec 2026"
+      }
+    }
+  },
+  "statementPdfDate": "Date",
+  "@statementPdfDate": {
+    "description": "Column heading in the statement PDF: the day of the payment."
+  },
+  "statementPdfDetails": "Details",
+  "@statementPdfDetails": {
+    "description": "Column heading in the statement PDF: what the line is."
+  },
+  "statementPdfAmount": "Amount",
+  "@statementPdfAmount": {
+    "description": "Column heading in the statement PDF: the line's amount."
+  },
+  "statementPdfBalance": "Balance",
+  "@statementPdfBalance": {
+    "description": "Column heading in the statement PDF: the account's balance after the line."
   }
 }

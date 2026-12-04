@@ -4,17 +4,21 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/app/not_found_page.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
+import 'package:chama_ledger/features/home/presentation/home_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
+import 'package:chama_ledger/features/statement/presentation/statement_cubit.dart';
+import 'package:chama_ledger/features/statement/presentation/statement_page.dart';
 import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +32,9 @@ abstract final class Routes {
   static const starting = '/starting';
 
   static const signIn = '/sign-in';
+
+  /// The person's statement in the selected group.
+  static const statement = '/statement';
 
   /// The treasurer's cash screen (app SPEC §3, item 8).
   static const treasurer = '/treasurer';
@@ -61,7 +68,20 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
           builder: (context, state, child) =>
               BlocProvider(create: (context) => _loaded(GroupsCubit(getIt<GroupsRepository>())), child: child),
           routes: [
-            GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+            GoRoute(
+              path: Routes.home,
+              builder: (context, state) => BlocProvider(
+                create: (context) => HomeCubit(groups: getIt(), statements: getIt(), clock: getIt()),
+                child: HomePage(network: getIt.isRegistered<NetworkStatus>() ? getIt() : null),
+              ),
+            ),
+            GoRoute(
+              path: Routes.statement,
+              builder: (context, state) => BlocProvider(
+                create: (context) => StatementCubit(getIt(), sharer: getIt()),
+                child: StatementPage(clock: getIt()),
+              ),
+            ),
             GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
             GoRoute(path: Routes.loans, builder: (context, state) => const LoansPage()),
             GoRoute(path: Routes.merryGoRound, builder: (context, state) => const MerryGoRoundPage()),

@@ -112,15 +112,16 @@ final class DemoData {
   /// The home screen's numbers for [groupId], or null for a group the demo user isn't in.
   GroupSummary? summary(String groupId) => _group(groupId)?.summary(today);
 
-  /// The demo user's statement in [groupId], or null for another group or member. [from] defaults to the start of the
-  /// history and [to] to today.
+  /// The demo user's statement in [groupId], or null for another group or member. As on the platform, [to] defaults
+  /// to today and [from] to 1 January of [to]'s year.
   Statement? statement({required String groupId, required String memberId, DateTime? from, DateTime? to}) {
     final group = _group(groupId);
     if (group == null || group.membership.id != memberId) {
       return null;
     }
 
-    return group.statement(user.name, from: _date(from ?? start), to: _date(to ?? today));
+    final end = _date(to ?? today);
+    return group.statement(user.name, from: _date(from ?? DateTime(end.year)), to: end);
   }
 
   _GroupBuilder? _group(String id) => _groups.where((group) => group.group.id == id).firstOrNull;

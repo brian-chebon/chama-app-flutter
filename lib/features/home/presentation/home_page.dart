@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:chama_ledger/app/router.dart';
+import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/network/network_status.dart';
+import 'package:chama_ledger/core/network/offline_banner.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
@@ -10,14 +14,20 @@ import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
+import 'package:chama_ledger/features/home/presentation/home_cubit.dart';
+import 'package:chama_ledger/features/home/presentation/home_sections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The home screen, for the group picked in the app bar. For now the person's role there; the Home task (SPEC §3.2)
-/// brings balances, the next contribution due and recent activity.
+/// The home screen for the group picked in the app bar (SPEC §3.2): the person's balances, where each contribution
+/// stands, the group's totals for officials, and recent activity. Pull down to refresh; a strip says when the phone is
+/// offline.
 class HomePage extends StatelessWidget {
-  const new({super.key});
+  /// [network] drives the offline strip; the demo, which needs no network, has none.
+  const new({super.key, this.network});
+
+  final NetworkStatus? network;
 
   @override
   Widget build(BuildContext context) {
@@ -26,36 +36,105 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const GroupSwitcher(), actions: const [_HomeMenu()]),
       body: SafeArea(
-        child: BlocBuilder<GroupsCubit, GroupsState>(
-          builder: (context, state) => switch (state) {
-            GroupsLoading() => const LoadingView(),
-            GroupsFailed(:final failure) => ErrorView(failure: failure, onRetry: context.read<GroupsCubit>().load),
-            GroupsEmpty() => EmptyView(
-              icon: Icons.groups_outlined,
-              title: l10n.groupsEmptyTitle,
-              message: l10n.groupsEmptyMessage,
-            ),
-            GroupsLoaded(:final selected) => Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Text(
-                      l10n.homeYourRole(selected.role.label(l10n), selected.group.name),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(l10n.appTagline, textAlign: TextAlign.center),
-                  ],
-                ),
+        child: Column(
+          children: [
+            OfflineBanner(status: network),
+            Expanded(
+              child: BlocBuilder<GroupsCubit, GroupsState>(
+                builder: (context, state) => switch (state) {
+                  GroupsLoading() => const LoadingView(),
+                  GroupsFailed(:final failure) => ErrorView(
+                    failure: failure,
+                    onRetry: context.read<GroupsCubit>().load,
+                  ),
+                  GroupsEmpty() => EmptyView(
+                    icon: Icons.groups_outlined,
+                    title: l10n.groupsEmptyTitle,
+                    message: l10n.groupsEmptyMessage,
+                  ),
+                  // Keyed by group: switching group starts that group's home afresh.
+                  GroupsLoaded(:final selected) => _GroupHome(key: ValueKey(selected.id), membership: selected),
+                },
               ),
             ),
-          },
+          ],
         ),
       ),
     );
   }
+}
+
+class _GroupHome extends StatefulWidget {
+  const new({required this.membership, super.key});
+
+  final Membership membership;
+
+  @override
+  State<_GroupHome> createState() => _GroupHomeState();
+}
+
+class _GroupHomeState extends State<_GroupHome> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(context.read<HomeCubit>().load(widget.membership));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final home = context.read<HomeCubit>();
+
+    return BlocConsumer<HomeCubit, HomeState>(
+      listenWhen: (previous, current) => current is HomeLoaded && current.refreshFailure != null,
+      listener: (context, state) {
+        if (state case HomeLoaded(refreshFailure: final failure?)) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.homeRefreshFailed(failure.localizedMessage(l10n)))));
+        }
+      },
+      builder: (context, state) => switch (state) {
+        HomeLoading() => const LoadingView(),
+        HomeFailed(:final failure) => ErrorView(
+          failure: failure,
+          onRetry: () => unawaited(home.load(widget.membership)),
+        ),
+        HomeLoaded(:final summary, :final recent) => RefreshIndicator(
+          onRefresh: home.refresh,
+          child: LayoutBuilder(
+            // One readable column on a tablet or the web demo.
+            builder: (context, constraints) => ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(
+                horizontal: max(16, (constraints.maxWidth - _maxContentWidth) / 2),
+                vertical: 16,
+              ),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    l10n.homeYourRole(summary.membership.role.label(l10n), summary.group.name),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                BalancesCard(balances: summary.balances),
+                if (summary.contributions.isNotEmpty) ContributionsCard(contributions: summary.contributions),
+                if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
+                RecentActivityCard(
+                  lines: recent,
+                  days: home.recentDays,
+                  onSeeStatement: () => unawaited(context.push(Routes.statement)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      },
+    );
+  }
+
+  static const double _maxContentWidth = 640;
 }
 
 enum _MenuItem { loans, merryGoRound, recordCash, appLock, signOut }

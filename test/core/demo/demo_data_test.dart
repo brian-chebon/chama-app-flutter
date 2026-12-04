@@ -108,6 +108,18 @@ void main() {
       expect(savings.closing, shillings(6 * 1000));
     });
 
+    test("default to the platform's period: 1 January of the end date's year, to today", () {
+      final march = DemoData.seeded(today: DateTime(2027, 3, 10));
+      final [umoja, _] = march.memberships;
+
+      final yearSoFar = march.statement(groupId: umoja.group.id, memberId: umoja.id)!;
+      expect((yearSoFar.from, yearSoFar.to), (DateTime(2027), DateTime(2027, 3, 10)));
+      expect(account(yearSoFar, '2000').opening.isPositive, isTrue, reason: '2026 is carried in the opening balance');
+
+      final lastYear = march.statement(groupId: umoja.group.id, memberId: umoja.id, to: DateTime(2026, 6, 30))!;
+      expect((lastYear.from, lastYear.to), (DateTime(2026), DateTime(2026, 6, 30)));
+    });
+
     test('use the platform entry types and descriptions', () {
       final lines = [for (final account in statement.accounts) ...account.lines];
 

@@ -62,6 +62,38 @@ abstract class StatementLine with _$StatementLine {
   }) = _StatementLine;
 }
 
+/// One statement line with the name of the account it belongs to, for lists that mix accounts.
+typedef AccountLine = ({String account, StatementLine line});
+
+extension StatementActivity on Statement {
+  /// The newest [count] lines across all accounts, newest first. Lines on the same day keep the order the ledger
+  /// recorded them in (ULIDs sort by time), newest first too.
+  List<AccountLine> latestLines(int count) {
+    final lines =
+        [
+          for (final account in accounts)
+            for (final line in account.lines) (account: account.name, line: line),
+        ]..sort(
+          (a, b) => switch (b.line.date.compareTo(a.line.date)) {
+            0 => b.line.entryId.compareTo(a.line.entryId),
+            final order => order,
+          },
+        );
+
+    return lines.take(count).toList();
+  }
+}
+
+extension StatementAccountTotals on StatementAccount {
+  /// What came into the account in the range: the sum of its positive lines.
+  Money get moneyIn => _sum(lines.where((line) => line.amount.isPositive));
+
+  /// What went out of it, as a positive amount: the sum of its negative lines.
+  Money get moneyOut => -_sum(lines.where((line) => line.amount.isNegative));
+
+  static Money _sum(Iterable<StatementLine> lines) => lines.fold(Money.zero, (sum, line) => sum + line.amount);
+}
+
 abstract interface class StatementRepository {
   /// [memberId]'s statement in [groupId], from [from] to [to] inclusive (the platform's defaults when null).
   Future<Result<Statement>> memberStatement({

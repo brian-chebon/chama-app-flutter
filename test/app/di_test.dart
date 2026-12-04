@@ -1,6 +1,7 @@
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/local_clock.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
@@ -33,6 +34,7 @@ void main() {
     configureDependencies(FlavorConfig.parse(Flavor.demo, const {}), today: DateTime(2026, 12, 3, 9, 30));
 
     expect(getIt<DemoData>().today, DateTime(2026, 12, 3));
+    expect(getIt<LocalClock>().today(), DateTime(2026, 12, 3), reason: 'the app asks for the same days the demo holds');
     expect(getIt<AuthRepository>(), isA<FakeAuthRepository>());
     expect(getIt<GroupsRepository>(), isA<FakeGroupsRepository>());
     expect(getIt<StatementRepository>(), isA<FakeStatementRepository>());
