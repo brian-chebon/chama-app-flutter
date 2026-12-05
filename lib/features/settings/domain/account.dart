@@ -36,4 +36,8 @@ abstract interface class AccountRepository {
 
   /// Signs [device] out: its token stops working at once.
   Future<Result<void>> signOut(SignedInDevice device);
+
+  /// Closes the account (platform `DELETE me`), confirmed with a sign-in [code] just texted to the person's phone. The
+  /// platform anonymises a member and refuses while they owe on a loan or hold an office, saying why.
+  Future<Result<void>> closeAccount(String code);
 }

@@ -29,6 +29,11 @@ final class AuthSessionExpired extends AuthEvent {
   const new();
 }
 
+/// The person closed their account; the platform has already revoked every token, so there is no one to tell.
+final class AuthAccountClosed extends AuthEvent {
+  const new();
+}
+
 @freezed
 sealed class AuthState with _$AuthState {
   /// Before the saved session has been read, for a moment at launch.
@@ -50,6 +55,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSessionCreated>(_onSessionCreated);
     on<AuthSignOutRequested>(_onSignOutRequested);
     on<AuthSessionExpired>(_onSessionExpired);
+    on<AuthAccountClosed>(_onAccountClosed);
   }
 
   final AuthRepository _repository;
@@ -89,5 +95,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     await _store.clear();
     emit(const AuthState.signedOut(expired: true));
+  }
+
+  Future<void> _onAccountClosed(AuthAccountClosed event, Emitter<AuthState> emit) async {
+    await _store.clear();
+    emit(const AuthState.signedOut());
   }
 }

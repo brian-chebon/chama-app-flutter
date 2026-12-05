@@ -76,8 +76,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.widgetWithText(OutlinedButton, 'Sign out'), 200);
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+      final signOut = find.widgetWithText(OutlinedButton, 'Sign out');
+      await tester.scrollUntilVisible(signOut, 200);
+      // Wholly on screen, so the tap lands on it.
+      await tester.ensureVisible(signOut);
+      await tester.pumpAndSettle();
+      await tester.tap(signOut);
       await tester.pumpAndSettle();
 
       expect(find.byType(SignInPage), findsOneWidget);

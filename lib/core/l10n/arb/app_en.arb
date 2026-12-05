@@ -1750,5 +1750,41 @@
   "invitesBannerAction": "See",
   "@invitesBannerAction": {
     "description": "Button on the invite strip."
+  },
+  "closeAccountTitle": "Close account",
+  "@closeAccountTitle": {
+    "description": "Settings entry and screen title."
+  },
+  "closeAccountExplain": "You will be signed out on every phone and leave every group. Your groups keep what you paid and borrowed, as their books require, under your member number and \"Former member\". If you might want a copy of your records, download it on the web first.",
+  "@closeAccountExplain": {
+    "description": "What closing the account does."
+  },
+  "closeAccountRefused": "It can't be closed while you owe on a loan or hold an office in a group.",
+  "@closeAccountRefused": {
+    "description": "When closing is refused."
+  },
+  "closeAccountSendCode": "Text me a code to confirm",
+  "@closeAccountSendCode": {
+    "description": "Button: send a one-time code."
+  },
+  "closeAccountCodeSent": "We texted a code to your phone. Enter it to close your account.",
+  "@closeAccountCodeSent": {
+    "description": "After the code is sent."
+  },
+  "closeAccountCodeLabel": "Code",
+  "@closeAccountCodeLabel": {
+    "description": "Code field label."
+  },
+  "closeAccountConfirm": "Close my account",
+  "@closeAccountConfirm": {
+    "description": "Final, destructive button."
+  },
+  "closeAccountSendAgain": "Send the code again",
+  "@closeAccountSendAgain": {
+    "description": "Button."
+  },
+  "closeAccountDone": "Your account is closed.",
+  "@closeAccountDone": {
+    "description": "After closing."
   }
 }

@@ -318,5 +318,14 @@
   "joinAccepted": "Umejiunga na {group}.",
   "joinDeclined": "Umekataa mwaliko wa {group}.",
   "invitesBanner": "{group} imekualika ujiunge.",
-  "invitesBannerAction": "Ona"
+  "invitesBannerAction": "Ona",
+  "closeAccountTitle": "Funga akaunti",
+  "closeAccountExplain": "Utatolewa kwenye kila simu na kuondoka katika kila kikundi. Vikundi vyako vitabaki na rekodi za ulicholipa na kukopa, kama vitabu vyao vinavyotaka, chini ya nambari yako ya uanachama na \"Mwanachama wa zamani\". Ukihitaji nakala ya rekodi zako, ipakue kwenye wavuti kwanza.",
+  "closeAccountRefused": "Haiwezi kufungwa ukiwa unadaiwa mkopo au ukiwa kiongozi wa kikundi.",
+  "closeAccountSendCode": "Nitumie nambari ya kuthibitisha",
+  "closeAccountCodeSent": "Tumetuma nambari kwenye simu yako. Iweke ili kufunga akaunti yako.",
+  "closeAccountCodeLabel": "Nambari",
+  "closeAccountConfirm": "Funga akaunti yangu",
+  "closeAccountSendAgain": "Tuma nambari tena",
+  "closeAccountDone": "Akaunti yako imefungwa."
 }

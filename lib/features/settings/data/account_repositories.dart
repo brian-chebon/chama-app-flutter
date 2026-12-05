@@ -1,4 +1,6 @@
+import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/demo/fake_repository.dart';
+import 'package:chama_ledger/core/errors/failure.dart';
 import 'package:chama_ledger/core/network/problem.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
@@ -48,6 +50,11 @@ final class ApiAccountRepository implements AccountRepository {
     await _dio.delete<Object?>('devices/${device.id}');
   });
 
+  @override
+  Future<Result<void>> closeAccount(String code) => guard(() async {
+    await _dio.delete<Object?>('me', data: {'code': code});
+  });
+
   static NotificationChoices choicesFromJson(Map<String, dynamic> json) => {
     for (final MapEntry(:key, :value) in json.entries)
       if (value is Map<String, dynamic>) key: {for (final c in value.entries) c.key: c.value == true},
@@ -89,4 +96,20 @@ final class FakeAccountRepository extends FakeRepository implements AccountRepos
     _devices.removeWhere((d) => d.id == device.id);
     return const Ok(null);
   });
+
+  /// The demo's sign-in code confirms; nothing is really closed, so signing in again brings the demo back.
+  @override
+  Future<Result<void>> closeAccount(String code) => respond(
+    () => code == DemoData.otp
+        ? const Ok(null)
+        : const Err(
+            RejectedFailure(
+              code: 'validation_failed',
+              message: 'That code is wrong or has expired.',
+              fieldErrors: {
+                'code': ['That code is wrong or has expired.'],
+              },
+            ),
+          ),
+  );
 }

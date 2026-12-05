@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chama_ledger/app/di.dart';
+import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/result.dart';
@@ -9,6 +10,7 @@ import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
 import 'package:chama_ledger/features/settings/presentation/display_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings (SPEC §3.12): language and theme, the app lock, which messages come by which channel, the phones signed in, where to download
@@ -188,6 +190,11 @@ class _SettingsPageState extends State<SettingsPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(l10n.settingsDownloadData, style: theme.textTheme.bodyMedium),
+          ),
+          ListTile(
+            title: Text(l10n.closeAccountTitle, style: TextStyle(color: theme.colorScheme.error)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(context.push(Routes.closeAccount)),
           ),
           const SizedBox(height: 24),
           Padding(
