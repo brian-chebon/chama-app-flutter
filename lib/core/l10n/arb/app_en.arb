@@ -1347,5 +1347,103 @@
   "meetingResolutions": "Resolutions",
   "@meetingResolutions": {
     "description": "Heading over the meeting's resolutions."
+  },
+  "finesTitle": "Fines",
+  "@finesTitle": {
+    "description": "Title of the fines screen and its menu item."
+  },
+  "finesOwed": "Still owed",
+  "@finesOwed": {
+    "description": "The total of this person's unpaid fines."
+  },
+  "finesNone": "No fines.",
+  "@finesNone": {
+    "description": "When there are no fines."
+  },
+  "finesPartPaid": "{paid} of {amount} paid",
+  "@finesPartPaid": {
+    "description": "A fine paid in part.",
+    "placeholders": {
+      "paid": {
+        "type": "String",
+        "example": "KES 50.00"
+      },
+      "amount": {
+        "type": "String",
+        "example": "KES 200.00"
+      }
+    }
+  },
+  "finesStatusOwed": "Owed",
+  "@finesStatusOwed": {
+    "description": "A fine not yet paid."
+  },
+  "finesStatusPaid": "Paid",
+  "@finesStatusPaid": {
+    "description": "A fine paid in full."
+  },
+  "finesStatusWaived": "Waived",
+  "@finesStatusWaived": {
+    "description": "A fine waived by two officials."
+  },
+  "finesRules": "The group's rules",
+  "@finesRules": {
+    "description": "Heading over the group's fine rules."
+  },
+  "finesNoRules": "The group has no fine rules.",
+  "@finesNoRules": {
+    "description": "When the group has no fine rules."
+  },
+  "finesRuleOff": "Off",
+  "@finesRuleOff": {
+    "description": "A rule switched off."
+  },
+  "finesRate": "{percent}% of the amount due",
+  "@finesRate": {
+    "description": "A fine that is a share of the contribution due.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "10"
+      }
+    }
+  },
+  "finesRuleLate": "{amount}, {days} days after {schedule} is due",
+  "@finesRuleLate": {
+    "description": "A late-contribution rule.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 100.00"
+      },
+      "days": {
+        "type": "int",
+        "example": "3"
+      },
+      "schedule": {
+        "type": "String",
+        "example": "Monthly savings"
+      }
+    }
+  },
+  "finesRuleAbsence": "{amount} for missing a meeting",
+  "@finesRuleAbsence": {
+    "description": "An absence rule.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 200.00"
+      }
+    }
+  },
+  "finesRuleLateArrival": "{amount} for coming late to a meeting",
+  "@finesRuleLateArrival": {
+    "description": "A late-arrival rule.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 50.00"
+      }
+    }
   }
 }

@@ -247,5 +247,19 @@
   "meetingMinutes": "Kumbukumbu",
   "meetingNoMinutes": "Bado hakuna kumbukumbu.",
   "meetingMinutesDraft": "Bado haijachapishwa: viongozi pekee wanaona hii.",
-  "meetingResolutions": "Maazimio"
+  "meetingResolutions": "Maazimio",
+  "finesTitle": "Faini",
+  "finesOwed": "Inayodaiwa bado",
+  "finesNone": "Hakuna faini.",
+  "finesPartPaid": "{paid} kati ya {amount} imelipwa",
+  "finesStatusOwed": "Inadaiwa",
+  "finesStatusPaid": "Imelipwa",
+  "finesStatusWaived": "Imesamehewa",
+  "finesRules": "Sheria za kikundi",
+  "finesNoRules": "Kikundi hakina sheria za faini.",
+  "finesRuleOff": "Imezimwa",
+  "finesRate": "{percent}% ya kiasi kinachodaiwa",
+  "finesRuleLate": "{amount}, siku {days} baada ya {schedule} kudaiwa",
+  "finesRuleAbsence": "{amount} kwa kukosa mkutano",
+  "finesRuleLateArrival": "{amount} kwa kuchelewa mkutanoni"
 }

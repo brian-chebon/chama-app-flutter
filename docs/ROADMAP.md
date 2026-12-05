@@ -128,6 +128,9 @@ matching API pieces first.
     official marks attendance at an open meeting with one tap per member; each mark goes through the outbox as
     `attendance.marked`, so it works with no signal, and shows as waiting until it is sent. Closing the meeting and
     writing the minutes stay on the web. The live meeting board is still to do (it needs Reverb).
+- [x] Fines: `/fines` (in the home menu) on the platform's `fines` and `fine-rules`: what this person still owes,
+  part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Paying,
+  charging and waiving stay on the web, with the officials. (2026-12-05)
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
 - [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).
 - [ ] Patrol integration tests running on an emulator in CI (§11).
