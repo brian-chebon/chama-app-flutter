@@ -176,8 +176,17 @@ class _LoanTile extends StatelessWidget {
 
     return ListTile(
       title: Text('${loan.productName} · ${loan.principal.format()}'),
-      subtitle: Text(subtitle),
-      trailing: Chip(label: Text(loan.status.label(l10n)), visualDensity: VisualDensity.compact),
+      // The status sits under the details rather than beside them: "Waiting for a decision" left the title no room
+      // on a 360 dp phone, and none at all with large text.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(subtitle),
+          const SizedBox(height: 4),
+          Chip(label: Text(loan.status.label(l10n)), visualDensity: VisualDensity.compact),
+        ],
+      ),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () async {
         final cubit = context.read<LoansCubit>();
         await context.push(Routes.loan(loan.id));

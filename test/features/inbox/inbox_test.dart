@@ -72,7 +72,7 @@ void main() {
       expect(find.textContaining('Fine of KES 100.00'), findsOneWidget);
       expect(find.byIcon(Icons.mark_email_unread), findsNWidgets(2));
 
-      await tester.tap(find.text('Mark all read'));
+      await tester.tap(find.byTooltip('Mark all read'));
       await settle(tester);
       expect(find.byIcon(Icons.mark_email_unread), findsNothing);
     });

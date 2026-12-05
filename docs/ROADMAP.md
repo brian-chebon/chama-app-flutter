@@ -172,6 +172,11 @@ matching API pieces first.
     `assetlinks.json` and the join page. Still to do: check verification on a phone once the Play signing key exists.
 - [ ] Voice-note minutes: record and upload. AI summary display and the Ask screen with sources (§3.7, §3.9).
 - [ ] Accessibility pass: a TalkBack walk-through, text scale 200% and contrast. Brian reviews the Kiswahili copy.
+  - 2026-12-05: `test/app/screens_accessibility_test.dart` opens every screen in the home menu (and settings, close
+    account, join) on a 360 dp phone at 100% and 200% text, light and dark, checking tap targets, labels, contrast and
+    overflow. It found four layouts that broke: the loan status chip (any size), and at 200% the fines amounts, the
+    inbox's "Mark all read" (now an icon with that tooltip) and the settings pickers. `AdaptiveListTile` moves a
+    trailing value under the title above 130% text. Still to do: the TalkBack walk-through on a phone.
 - [ ] Performance pass on a budget phone: cold start, APK size and jank, recorded in `docs/perf.md` (§9).
 
 ## Phase 4: release

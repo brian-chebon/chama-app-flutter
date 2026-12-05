@@ -55,12 +55,14 @@ class _InboxPageState extends State<InboxPage> {
       appBar: AppBar(
         title: Text(l10n.inboxTitle),
         actions: [
-          TextButton(
+          // An icon, so a long title still fits beside it at large text sizes; the tooltip names it for TalkBack.
+          IconButton(
+            icon: const Icon(Icons.done_all),
+            tooltip: l10n.inboxMarkAllRead,
             onPressed: () async {
               await getIt<InboxRepository>().markRead();
               await _reload();
             },
-            child: Text(l10n.inboxMarkAllRead),
           ),
         ],
       ),

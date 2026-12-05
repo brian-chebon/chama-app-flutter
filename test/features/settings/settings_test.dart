@@ -140,6 +140,8 @@ void main() {
       expect(find.text('Tecno Spark'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Sign out'), findsOneWidget);
 
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Sign out'));
+      await tester.pump();
       await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
       await tester.pump(const Duration(seconds: 1));
 

@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/result.dart';
+import 'package:chama_ledger/core/widgets/adaptive_list_tile.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/fines/domain/fines.dart';
@@ -79,13 +80,13 @@ class _FinesState extends State<_Fines> {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
-        ListTile(
+        AdaptiveListTile(
           title: Text(l10n.finesOwed, style: theme.textTheme.titleMedium),
           trailing: Text(format(owed), style: theme.textTheme.titleMedium),
         ),
         if (fines.isEmpty) ListTile(title: Text(l10n.finesNone)),
         for (final fine in fines)
-          ListTile(
+          AdaptiveListTile(
             title: Text(fine.reason),
             subtitle: Text(
               [

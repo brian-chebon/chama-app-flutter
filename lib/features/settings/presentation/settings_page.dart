@@ -108,9 +108,11 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           heading(l10n.settingsDisplay),
+          // The picker gets a line of its own, full width, so a long choice still fits at large text sizes.
           ListTile(
             title: Text(l10n.settingsLanguage),
-            trailing: DropdownButton<String?>(
+            subtitle: DropdownButton<String?>(
+              isExpanded: true,
               value: display.languageCode,
               onChanged: (code) => unawaited(context.read<DisplayCubit>().setLanguage(code)),
               items: [
@@ -121,9 +123,11 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
+          // The picker gets a line of its own, full width, so a long choice still fits at large text sizes.
           ListTile(
             title: Text(l10n.settingsTheme),
-            trailing: DropdownButton<ThemeMode>(
+            subtitle: DropdownButton<ThemeMode>(
+              isExpanded: true,
               value: display.themeMode,
               onChanged: (mode) => unawaited(context.read<DisplayCubit>().setThemeMode(mode ?? ThemeMode.system)),
               items: [
