@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/app/not_found_page.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
@@ -142,7 +143,10 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
           path: Routes.signIn,
           builder: (context, state) => BlocProvider(
             create: (context) => SignInBloc(getIt<AuthRepository>()),
-            child: SignInPage(demoCode: getIt<FlavorConfig>().usesFakeData ? DemoData.otp : null),
+            child: SignInPage(
+              demoCode: getIt<FlavorConfig>().usesFakeData ? DemoData.otp : null,
+              smsCodeReader: getIt.isRegistered<SmsCodeReader>() ? getIt<SmsCodeReader>() : null,
+            ),
           ),
         ),
       ],

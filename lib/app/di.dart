@@ -1,6 +1,7 @@
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/local_clock.dart';
+import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/api_client.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
@@ -88,6 +89,10 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
   } else {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
+    // The sign-in text's code, read with the person's consent (Android only; docs/native.md).
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      getIt.registerLazySingleton<SmsCodeReader>(MethodChannelSmsCodeReader.new);
+    }
     getIt
       ..registerLazySingleton<ResponseCache>(() => DriftResponseCache(getIt.call<AppDatabase>))
       // Clearing the session wipes the cached answers too, so the next person never sees them.

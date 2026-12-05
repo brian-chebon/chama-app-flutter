@@ -22,3 +22,29 @@ app the first time Face ID is asked for.
 **Testing:** on an emulator, enrol a fingerprint in Settings > Security, then use the emulator's extended controls
 (Fingerprint) to touch the sensor. In widget tests, local_auth's platform call never answers, so `setUpDemo` swaps in
 `FakeDeviceAuthenticator`.
+
+## SMS User Consent (sign-in code)
+
+The code step fills in the sign-in code from the text the platform sends, once the person allows it (SPEC §3.1, §6).
+It needs no SMS permission, as Play policy requires.
+
+**Android (Kotlin):** `SmsConsentHandler` on the MethodChannel `chama/sms_consent`, created in
+`MainActivity.configureFlutterEngine` and disposed in `cleanUpFlutterEngine`.
+- `start` calls `SmsRetriever.getClient(activity).startSmsUserConsent(null)` (any sender: the platform's sender ID
+  differs by country and SMS provider) and registers a receiver for `SMS_RETRIEVED_ACTION`, exported but guarded by
+  `SmsRetriever.SEND_PERMISSION`, so only Play services can send it.
+- When a text with a code arrives from a number not in the person's contacts, Android's consent screen opens
+  (`startActivityForResult`); `MainActivity.onActivityResult` hands the result back. Allowed: the call answers with the
+  message text. Declined, no message within Play services' five minutes, or any failure: null.
+- A new `start` replaces a waiting one; `stop` gives up when the person leaves the code screen.
+- Dependency: `com.google.android.gms:play-services-auth-api-phone` 18.3.1, and `androidx.core` for
+  `ContextCompat.registerReceiver` with `RECEIVER_EXPORTED` (required from Android 14).
+
+**Dart:** `MethodChannelSmsCodeReader` (`lib/core/native/sms_code_reader.dart`) finds the code with `otpFrom`: six
+digits standing alone, so a phone number or an amount is never taken for one. The parsing lives in Dart, with its own
+tests; Kotlin only returns the text. `SignInPage` gets the reader in dev and prod on Android; the demo and the web have
+none, and the person types the code. A code filled in signs in at once, unless the person has started typing.
+
+**Testing:** run the dev flavor on an emulator, ask for a code, then send a text from the emulator's extended controls
+(Phone > SMS) from a number that isn't a contact, containing a 6-digit code. Widget tests use a scripted reader; the
+channel is tested with a mock method-call handler.

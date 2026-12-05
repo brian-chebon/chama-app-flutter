@@ -1,5 +1,6 @@
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/errors/failure.dart';
+import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
@@ -21,7 +22,7 @@ void main() {
   setUp(() => repository = FakeAuthRepository(demo, latency: Duration.zero));
 
   // Blocs are made inside each test, in its fake-async zone: made in setUp, their events would never run on pump().
-  Widget page({String? demoCode, Session? saved}) {
+  Widget page({String? demoCode, Session? saved, SmsCodeReader? reader}) {
     auth = AuthBloc(repository: repository, store: InMemorySessionStore(saved))..add(const AuthStarted());
     signIn = SignInBloc(repository);
     addTearDown(signIn.close);
@@ -32,7 +33,7 @@ void main() {
         BlocProvider.value(value: auth),
         BlocProvider.value(value: signIn),
       ],
-      child: SignInPage(demoCode: demoCode),
+      child: SignInPage(demoCode: demoCode, smsCodeReader: reader),
     );
   }
 
@@ -69,6 +70,30 @@ void main() {
 
     expect(find.text('We sent a 6-digit code to +2547•••••000.'), findsOneWidget);
     expect(find.textContaining('700 000'), findsNothing);
+  });
+
+  testWidgets('fills in the code from the text once allowed, and signs in', (tester) async {
+    final reader = _ScriptedReader(DemoData.otp);
+    await tester.pumpApp(page(reader: reader));
+
+    await toCodeStep(tester);
+    await tester.pumpAndSettle();
+
+    expect(reader.started, 1);
+    expect(signIn.state, isA<SignInDone>());
+  });
+
+  testWidgets('leaves the field to the person when the text is declined, and stops waiting on leaving', (tester) async {
+    final reader = _ScriptedReader(null);
+    await tester.pumpApp(page(reader: reader));
+
+    await toCodeStep(tester);
+    await tester.pumpAndSettle();
+    expect(signIn.state, isA<SignInCodeStep>());
+
+    await tester.tap(find.text('Use another number'));
+    await tester.pumpAndSettle();
+    expect(reader.stopped, 1);
   });
 
   testWidgets('signs in as soon as the 6th digit is typed', (tester) async {
@@ -148,4 +173,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+/// A reader that answers [code] once per wait, and counts its calls.
+final class _ScriptedReader implements SmsCodeReader {
+  new(this.code);
+
+  final String? code;
+  int started = 0;
+  int stopped = 0;
+
+  @override
+  Future<String?> waitForCode() async {
+    started++;
+    return code;
+  }
+
+  @override
+  Future<void> stop() async => stopped++;
 }

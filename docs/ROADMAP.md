@@ -141,7 +141,10 @@ matching API pieces first.
 
 ## Phase 3: native, polish, accessibility
 
-- [ ] SMS User Consent MethodChannel in Kotlin, with tests, plus OTP autofill (§6). Written up in `docs/native.md`.
+- [x] SMS User Consent MethodChannel in Kotlin, with tests, plus OTP autofill (§6). Written up in `docs/native.md`.
+  - 2026-12-05: `SmsConsentHandler` (Kotlin) on `chama/sms_consent`; Dart reads the code from the allowed text
+    (`otpFrom`) and the code step signs in with it. No SMS permission. Still to try on a phone or emulator with a real
+    text (`docs/native.md`, Testing).
 - [ ] Home-screen widget in Kotlin and Swift via home_widget (§3.13, §6).
 - [ ] App Links join flow (the platform serves `assetlinks.json`) (§3.11).
 - [ ] Voice-note minutes: record and upload. AI summary display and the Ask screen with sources (§3.7, §3.9).

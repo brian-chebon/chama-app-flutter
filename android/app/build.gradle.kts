@@ -94,3 +94,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // SMS User Consent for the sign-in code (docs/native.md): no READ_SMS permission.
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.3.1")
+    // ContextCompat.registerReceiver with a permission and RECEIVER_EXPORTED (core 1.9+).
+    implementation("androidx.core:core-ktx:1.13.1")
+}

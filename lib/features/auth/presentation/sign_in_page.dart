@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
 import 'package:flutter/services.dart';
@@ -8,10 +11,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Sign-in (SPEC §3.1): the phone step, then the code step. Needs a [SignInBloc] and the app's [AuthBloc] above it.
 class SignInPage extends StatelessWidget {
-  /// [demoCode] is shown as a hint in the demo, which has no real accounts.
-  const new({super.key, this.demoCode});
+  /// [demoCode] is shown as a hint in the demo, which has no real accounts. With [smsCodeReader] (Android), the code
+  /// step fills in the code from the text once the person allows it, and signs in.
+  const new({super.key, this.demoCode, this.smsCodeReader});
 
   final String? demoCode;
+  final SmsCodeReader? smsCodeReader;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +45,7 @@ class SignInPage extends StatelessWidget {
                     BlocBuilder<SignInBloc, SignInState>(
                       builder: (context, state) => switch (state) {
                         SignInPhoneStep() => _PhoneStep(state),
-                        SignInCodeStep() => _CodeStep(state),
+                        SignInCodeStep() => _CodeStep(state, reader: smsCodeReader),
                         SignInDone() => const SizedBox.shrink(),
                       },
                     ),
@@ -118,9 +123,10 @@ class _PhoneStepState extends State<_PhoneStep> {
 }
 
 class _CodeStep extends StatefulWidget {
-  const new(this.state);
+  const new(this.state, {this.reader});
 
   final SignInCodeStep state;
+  final SmsCodeReader? reader;
 
   @override
   State<_CodeStep> createState() => _CodeStepState();
@@ -130,9 +136,34 @@ class _CodeStepState extends State<_CodeStep> {
   final _code = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_listenForText());
+  }
+
+  @override
+  void didUpdateWidget(_CodeStep old) {
+    super.didUpdateWidget(old);
+    // A new code was sent: wait for its text too.
+    if (widget.state.resent && !old.state.resent) {
+      unawaited(_listenForText());
+    }
+  }
+
+  @override
   void dispose() {
+    unawaited(widget.reader?.stop());
     _code.dispose();
     super.dispose();
+  }
+
+  /// Fills in the code from the sign-in text once the person allows it, unless they have started typing.
+  Future<void> _listenForText() async {
+    final code = await widget.reader?.waitForCode();
+    if (code != null && mounted && _code.text.isEmpty && !widget.state.submitting) {
+      _code.text = code;
+      _submit();
+    }
   }
 
   void _submit() => context.read<SignInBloc>().add(SignInCodeSubmitted(_code.text));
