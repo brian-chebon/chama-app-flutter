@@ -92,9 +92,23 @@ class CachedSchedules extends Table {
   Set<Column<Object>> get primaryKey => {groupId, id};
 }
 
+/// The last good answer to a read the app shows offline: the group home and statements (SPEC §4: "the read-model
+/// cache"). The `data` of the platform's response, as JSON text, keyed by what was asked.
+@DataClassName('CachedResponseRow')
+class CachedResponses extends Table {
+  TextColumn get key => text()();
+
+  TextColumn get body => text()();
+
+  DateTimeColumn get savedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
 /// The app's SQLite database (drift). It holds what must survive a restart with no signal: the outbox, the sync
 /// cursors and the read-model cache the pulls fill.
-@DriftDatabase(tables: [OutboxMutations, SyncCursors, CachedMembers, CachedSchedules])
+@DriftDatabase(tables: [OutboxMutations, SyncCursors, CachedMembers, CachedSchedules, CachedResponses])
 class AppDatabase extends _$AppDatabase {
   /// A database on [e], the query executor; tests pass `NativeDatabase.memory()`.
   new(super.e);
@@ -107,7 +121,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Raise it with every schema change and add the step to [migration].
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -116,6 +130,10 @@ class AppDatabase extends _$AppDatabase {
         // 2: the members and schedules cache for offline cash recording.
         await m.createTable(cachedMembers);
         await m.createTable(cachedSchedules);
+      }
+      if (from < 3) {
+        // 3: the last good home and statement answers, for reading them offline.
+        await m.createTable(cachedResponses);
       }
     },
     beforeOpen: (details) async {

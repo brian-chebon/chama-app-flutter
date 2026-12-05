@@ -76,12 +76,16 @@ matching API pieces first.
     many requests another official made wait for them, by kind (loans open the loans screen; the rest are decided on
     the web), from the platform's `next_due` and `approvals_waiting` (313bbb4). With that, home is complete except the
     read-model cache below.
-- [ ] Drift read-model cache, offline banner and pull-to-refresh.
+- [x] Drift read-model cache, offline banner and pull-to-refresh.
   - 2026-12-03: the database is in place (`lib/core/storage/`, drift, ISO-8601 times with milliseconds) with the
     outbox and per-group sync cursors. The read-model tables, the offline banner and pull-to-refresh are still to do.
   - 2026-12-04: members and contribution schedules are cached per group by `DriftReadModelSink` (schema 2), and
     `OfflineBanner` shows while the phone has no connection. Caching the home and statement reads, and pull-to-refresh,
     are still to do.
+  - 2026-12-05: home (`GET groups`, `GET groups/{g}`) and each statement range keep their last good answer in drift
+    (`cached_responses`, schema 3) and show it when there is no signal; any other failure is still shown, since the
+    saved answer may no longer hold. Clearing the session (sign-out or expiry) wipes the cache, so the next person on
+    the phone never sees it. Pull-to-refresh was already on home.
 - [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
   which needs the platform's sync endpoints.
   - 2026-12-01: the package is done (34 tests, analyzer clean). The drift store, the dio transport and the treasurer

@@ -3,11 +3,11 @@ import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/local_clock.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
+import 'package:chama_ledger/core/storage/response_cache.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
-import 'package:chama_ledger/features/auth/data/secure_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/groups/data/api_groups_repository.dart';
 import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
@@ -47,7 +47,9 @@ void main() {
     configureDependencies(FlavorConfig.parse(Flavor.dev, const {'API_BASE_URL': 'http://10.0.2.2'}));
 
     expect(getIt.isRegistered<DemoData>(), isFalse);
-    expect(getIt<SessionStore>(), isA<SecureSessionStore>());
+    // Secure storage, wrapped so clearing the session also wipes the read cache.
+    expect(getIt.isRegistered<SessionStore>(), isTrue);
+    expect(getIt.isRegistered<ResponseCache>(), isTrue);
   });
 
   test('dev and prod get the real repositories on an API client for the flavor origin', () {

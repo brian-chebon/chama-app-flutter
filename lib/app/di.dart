@@ -7,10 +7,12 @@ import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/core/storage/app_database.dart';
 import 'package:chama_ledger/core/storage/drift_outbox_store.dart';
 import 'package:chama_ledger/core/storage/drift_read_model_sink.dart';
+import 'package:chama_ledger/core/storage/response_cache.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
 import 'package:chama_ledger/core/sync/sync_engines.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/app_lock_fakes.dart';
+import 'package:chama_ledger/features/auth/data/cache_clearing_session_store.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
 import 'package:chama_ledger/features/auth/data/local_auth_device_authenticator.dart';
@@ -87,7 +89,11 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
     getIt
-      ..registerLazySingleton<SessionStore>(SecureSessionStore.new)
+      ..registerLazySingleton<ResponseCache>(() => DriftResponseCache(getIt.call<AppDatabase>))
+      // Clearing the session wipes the cached answers too, so the next person never sees them.
+      ..registerLazySingleton<SessionStore>(
+        () => CacheClearingSessionStore(SecureSessionStore(), getIt.call<ResponseCache>),
+      )
       ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new)
       ..registerLazySingleton<NetworkStatus>(DeviceNetworkStatus.new)
       ..registerLazySingleton<Dio>(
@@ -103,8 +109,10 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<AuthRepository>(
         () => ApiAuthRepository(getIt<Dio>(), deviceName: _deviceName, platform: _platform),
       )
-      ..registerLazySingleton<GroupsRepository>(() => ApiGroupsRepository(getIt<Dio>()))
-      ..registerLazySingleton<StatementRepository>(() => ApiStatementRepository(getIt<Dio>()))
+      ..registerLazySingleton<GroupsRepository>(() => ApiGroupsRepository(getIt<Dio>(), cache: getIt<ResponseCache>()))
+      ..registerLazySingleton<StatementRepository>(
+        () => ApiStatementRepository(getIt<Dio>(), cache: getIt<ResponseCache>()),
+      )
       ..registerLazySingleton<LoansRepository>(() => ApiLoansRepository(getIt<Dio>()))
       ..registerLazySingleton<MerryGoRoundRepository>(() => ApiMerryGoRoundRepository(getIt<Dio>()))
       ..registerLazySingleton<PaymentsRepository>(() => ApiPaymentsRepository(getIt<Dio>()))
