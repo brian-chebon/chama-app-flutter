@@ -97,6 +97,14 @@ matching API pieces first.
 ## Phase 2: money and real-time
 
 - [ ] M-Pesa pay flow (§3.3): STK with the Idempotency-Key, Reverb confirmation, polling fallback and timeouts.
+  - 2026-12-05: `/pay` (in the home menu, and a "Pay" button beside each contribution on home): choose the
+    contribution, the amount (whole shillings, suggested from the arrears) and optionally another phone, then
+    `POST payments/stk` with a ULID `Idempotency-Key` (platform 02944ec). The key is kept when a send is lost on the
+    way, so trying again can't ring the phone twice, and renewed for a different payment or after a refusal. The
+    screen polls `GET payments/{id}` every 3 s; after 2 minutes it stops and offers "check status", and "stop waiting"
+    says the prompt can't be taken back. Contract tests read the platform's documented examples. The demo's M-Pesa
+    answers after 4 s and refuses over KES 70,000. Still to do: Reverb's `PaymentConfirmed` (once the platform
+    broadcasts it), and paying loans and fines, which the platform's prompt doesn't take yet.
 - [ ] Loans (§3.5):
   - products, eligibility, apply and guarantors;
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;

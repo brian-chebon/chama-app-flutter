@@ -45,11 +45,13 @@ class BalancesCard extends StatelessWidget {
   }
 }
 
-/// Where the person stands on each regular contribution, up to today: behind, ahead, or up to date.
+/// Where the person stands on each regular contribution, up to today: behind, ahead, or up to date. With [onPay], each
+/// one has a "Pay" button for paying it by M-Pesa.
 class ContributionsCard extends StatelessWidget {
-  const new({required this.contributions, super.key});
+  const new({required this.contributions, this.onPay, super.key});
 
   final List<ContributionStanding> contributions;
+  final void Function(String scheduleId)? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -62,37 +64,56 @@ class ContributionsCard extends StatelessWidget {
       title: l10n.homeContributionsTitle,
       children: [
         for (final standing in contributions)
-          MergeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(standing.scheduleName, style: theme.textTheme.titleSmall),
-                  Text(
-                    l10n.homeContributionPaid(format(standing.paid), format(standing.expected)),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The words are read as one item; the Pay button stays a separate target.
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(standing.scheduleName, style: theme.textTheme.titleSmall),
+                        Text(
+                          l10n.homeContributionPaid(format(standing.paid), format(standing.expected)),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                        ),
+                        const SizedBox(height: 4),
+                        switch (standing) {
+                          ContributionStanding(:final arrears) when arrears.isPositive => _Status(
+                            icon: Icons.warning_amber_rounded,
+                            text: l10n.homeContributionArrears(format(arrears)),
+                            color: theme.colorScheme.error,
+                          ),
+                          ContributionStanding(:final advance) when advance.isPositive => _Status(
+                            icon: Icons.trending_up,
+                            text: l10n.homeContributionAdvance(format(advance)),
+                            color: theme.colorScheme.primary,
+                          ),
+                          _ => _Status(
+                            icon: Icons.check_circle_outline,
+                            text: l10n.homeContributionUpToDate,
+                            color: theme.colorScheme.primary,
+                          ),
+                        },
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  switch (standing) {
-                    ContributionStanding(:final arrears) when arrears.isPositive => _Status(
-                      icon: Icons.warning_amber_rounded,
-                      text: l10n.homeContributionArrears(format(arrears)),
-                      color: theme.colorScheme.error,
+                ),
+                if (onPay case final pay?)
+                  Semantics(
+                    button: true,
+                    label: l10n.payFor(standing.scheduleName),
+                    excludeSemantics: true,
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.phone_android, size: 18),
+                      label: Text(l10n.homePay),
+                      onPressed: () => pay(standing.scheduleId),
                     ),
-                    ContributionStanding(:final advance) when advance.isPositive => _Status(
-                      icon: Icons.trending_up,
-                      text: l10n.homeContributionAdvance(format(advance)),
-                      color: theme.colorScheme.primary,
-                    ),
-                    _ => _Status(
-                      icon: Icons.check_circle_outline,
-                      text: l10n.homeContributionUpToDate,
-                      color: theme.colorScheme.primary,
-                    ),
-                  },
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
       ],

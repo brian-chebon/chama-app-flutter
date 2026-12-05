@@ -17,6 +17,7 @@ import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
+import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
 import 'package:chama_ledger/features/statement/presentation/statement_cubit.dart';
 import 'package:chama_ledger/features/statement/presentation/statement_page.dart';
 import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
@@ -48,6 +49,10 @@ abstract final class Routes {
 
   /// The merry-go-round (app SPEC §3, item 6).
   static const merryGoRound = '/merry-go-round';
+
+  /// Paying by M-Pesa (app SPEC §3, item 3), for [scheduleId] when given.
+  static String pay([String? scheduleId]) =>
+      Uri(path: '/pay', queryParameters: scheduleId == null ? null : {'schedule': scheduleId}).toString();
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
@@ -85,6 +90,10 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
             GoRoute(path: Routes.loans, builder: (context, state) => const LoansPage()),
             GoRoute(path: Routes.merryGoRound, builder: (context, state) => const MerryGoRoundPage()),
+            GoRoute(
+              path: '/pay',
+              builder: (context, state) => PayPage(scheduleId: state.uri.queryParameters['schedule']),
+            ),
             // Before /loans/:id, so "apply" isn't read as a loan ID.
             GoRoute(path: Routes.applyLoan, builder: (context, state) => const ApplyLoanPage()),
             GoRoute(

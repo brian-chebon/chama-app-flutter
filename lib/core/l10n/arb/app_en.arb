@@ -1051,5 +1051,137 @@
   "statementPdfBalance": "Balance",
   "@statementPdfBalance": {
     "description": "Column heading in the statement PDF: the account's balance after the line."
+  },
+  "payTitle": "Pay with M-Pesa",
+  "@payTitle": {
+    "description": "Title of the pay screen and its menu item."
+  },
+  "homePay": "Pay",
+  "@homePay": {
+    "description": "Button beside a contribution on the home screen; opens the pay screen for it."
+  },
+  "paySchedule": "Pay towards",
+  "@paySchedule": {
+    "description": "Label of the list of contributions to pay."
+  },
+  "payAmount": "Amount (KES)",
+  "@payAmount": {
+    "description": "Label of the amount field, in whole shillings."
+  },
+  "payAmountInvalid": "Enter whole shillings, from 1 to 250,000.",
+  "@payAmountInvalid": {
+    "description": "Shown under the amount when it isn't a whole number of shillings within M-Pesa's limit."
+  },
+  "payPhone": "Phone to prompt (optional)",
+  "@payPhone": {
+    "description": "Label of the phone field: another Kenyan number may get the M-Pesa prompt."
+  },
+  "payPhoneHelp": "Leave it empty to use your own number.",
+  "@payPhoneHelp": {
+    "description": "Help under the phone field."
+  },
+  "paySend": "Send the M-Pesa prompt",
+  "@paySend": {
+    "description": "Button that asks M-Pesa to show the payment prompt on the phone."
+  },
+  "payNothing": "There is no contribution to pay in this group.",
+  "@payNothing": {
+    "description": "Shown when the group has no contribution schedule."
+  },
+  "payWaitingTitle": "Check your phone",
+  "@payWaitingTitle": {
+    "description": "Title while the M-Pesa prompt is on the person's phone."
+  },
+  "payWaitingBody": "Type your M-Pesa PIN on the prompt to pay {amount} towards {schedule}.",
+  "@payWaitingBody": {
+    "description": "What to do with the prompt.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "schedule": {
+        "type": "String",
+        "example": "Monthly savings"
+      }
+    }
+  },
+  "paySlow": "No answer from M-Pesa yet. If you paid, it will still count.",
+  "@paySlow": {
+    "description": "Shown after two minutes without an answer."
+  },
+  "payCheckStatus": "Check status",
+  "@payCheckStatus": {
+    "description": "Button that asks the platform once more how the payment stands."
+  },
+  "payStopWaiting": "Stop waiting",
+  "@payStopWaiting": {
+    "description": "Button that leaves the waiting screen."
+  },
+  "payStopWaitingNote": "The prompt can't be taken back. If you already typed your PIN, the payment still counts.",
+  "@payStopWaitingNote": {
+    "description": "Under the stop-waiting button."
+  },
+  "payPaidTitle": "Paid",
+  "@payPaidTitle": {
+    "description": "Title when M-Pesa confirms the payment."
+  },
+  "payPaidBody": "{amount} towards {schedule}.",
+  "@payPaidBody": {
+    "description": "What was paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "schedule": {
+        "type": "String",
+        "example": "Monthly savings"
+      }
+    }
+  },
+  "payReceipt": "M-Pesa receipt {receipt}",
+  "@payReceipt": {
+    "description": "The payment's M-Pesa receipt code.",
+    "placeholders": {
+      "receipt": {
+        "type": "String",
+        "example": "TDA1B2C3D4"
+      }
+    }
+  },
+  "payReceiptLater": "The receipt will appear on your statement.",
+  "@payReceiptLater": {
+    "description": "When M-Pesa confirmed the payment without giving the receipt yet."
+  },
+  "payDone": "Done",
+  "@payDone": {
+    "description": "Closes the pay screen after a payment."
+  },
+  "payAnother": "Make another payment",
+  "@payAnother": {
+    "description": "Starts a new payment."
+  },
+  "payFailedTitle": "Not paid",
+  "@payFailedTitle": {
+    "description": "Title when M-Pesa refused or the person cancelled."
+  },
+  "payFailedUnknown": "M-Pesa didn't take the payment.",
+  "@payFailedUnknown": {
+    "description": "When M-Pesa gave no reason for refusing."
+  },
+  "payTryAgain": "Try again",
+  "@payTryAgain": {
+    "description": "Starts the payment again after it failed."
+  },
+  "payFor": "Pay {schedule} with M-Pesa",
+  "@payFor": {
+    "description": "What a screen reader says for the Pay button beside a contribution.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Monthly savings"
+      }
+    }
   }
 }
