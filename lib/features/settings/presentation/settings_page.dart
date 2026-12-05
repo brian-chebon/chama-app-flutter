@@ -7,10 +7,11 @@ import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
+import 'package:chama_ledger/features/settings/presentation/display_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings (SPEC §3.12): the app lock, which messages come by which channel, the phones signed in, where to download
+/// Settings (SPEC §3.12): language and theme, the app lock, which messages come by which channel, the phones signed in, where to download
 /// a copy of one's data, and sign out.
 class SettingsPage extends StatefulWidget {
   const new({super.key});
@@ -87,6 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final lock = context.watch<AppLockCubit>().state;
+    final display = context.watch<DisplayCubit>().state;
     final choices = _choices;
     final devices = _devices;
 
@@ -103,6 +105,32 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
+          heading(l10n.settingsDisplay),
+          ListTile(
+            title: Text(l10n.settingsLanguage),
+            trailing: DropdownButton<String?>(
+              value: display.languageCode,
+              onChanged: (code) => unawaited(context.read<DisplayCubit>().setLanguage(code)),
+              items: [
+                DropdownMenuItem(child: Text(l10n.settingsFollowPhone)),
+                // Each language in its own name, so it can be found from any language.
+                const DropdownMenuItem(value: 'en', child: Text('English')),
+                const DropdownMenuItem(value: 'sw', child: Text('Kiswahili')),
+              ],
+            ),
+          ),
+          ListTile(
+            title: Text(l10n.settingsTheme),
+            trailing: DropdownButton<ThemeMode>(
+              value: display.themeMode,
+              onChanged: (mode) => unawaited(context.read<DisplayCubit>().setThemeMode(mode ?? ThemeMode.system)),
+              items: [
+                DropdownMenuItem(value: ThemeMode.system, child: Text(l10n.settingsFollowPhone)),
+                DropdownMenuItem(value: ThemeMode.light, child: Text(l10n.settingsThemeLight)),
+                DropdownMenuItem(value: ThemeMode.dark, child: Text(l10n.settingsThemeDark)),
+              ],
+            ),
+          ),
           // Offered only on a phone that can check its owner.
           if (lock case AppLockUnlocked(available: true, :final enabled)) ...[
             heading(l10n.settingsSecurity),

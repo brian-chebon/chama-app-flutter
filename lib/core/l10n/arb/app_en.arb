@@ -1641,5 +1641,29 @@
   "channelMail": "Email",
   "@channelMail": {
     "description": "A channel."
+  },
+  "settingsDisplay": "Display",
+  "@settingsDisplay": {
+    "description": "Settings section heading: language and theme."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Setting."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Setting: light or dark."
+  },
+  "settingsFollowPhone": "Same as the phone",
+  "@settingsFollowPhone": {
+    "description": "Follow the phone's language or theme."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme choice."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme choice."
   }
 }

@@ -4,6 +4,7 @@ import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/settings/data/account_repositories.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
+import 'package:chama_ledger/features/settings/presentation/display_cubit.dart';
 import 'package:chama_ledger/features/settings/presentation/settings_page.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,6 +87,8 @@ void main() {
     Future<void> openSettings(WidgetTester tester, {String language = 'en'}) async {
       final lock = AppLockCubit(authenticator: getIt(), settings: getIt());
       final auth = AuthBloc(repository: getIt(), store: getIt());
+      final display = DisplayCubit(getIt());
+      addTearDown(display.close);
       addTearDown(lock.close);
       addTearDown(auth.close);
       await tester.runAsync(() => lock.start(returning: false));
@@ -94,6 +97,7 @@ void main() {
           providers: [
             BlocProvider.value(value: lock),
             BlocProvider.value(value: auth),
+            BlocProvider.value(value: display),
           ],
           child: const SettingsPage(),
         ),

@@ -8,6 +8,8 @@ import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/lock_screen.dart';
+import 'package:chama_ledger/features/settings/domain/display.dart';
+import 'package:chama_ledger/features/settings/presentation/display_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,13 +17,13 @@ import 'package:material_ui/material_ui.dart';
 /// The root widget: theme, languages, the router, who is signed in, and the app lock. Needs `configureDependencies`
 /// first.
 class ChamaApp extends StatefulWidget {
-  const new({super.key, this.locale, this.themeMode = ThemeMode.system, this.initialLocation = Routes.home});
+  const new({super.key, this.locale, this.themeMode, this.initialLocation = Routes.home});
 
-  /// Forces a language (in tests, and later from the language setting). Null follows the phone.
+  /// Forces a language (in tests). Null uses the one picked in settings, or the phone's.
   final Locale? locale;
 
-  /// Light, dark or the phone's choice. The settings screen (SPEC §3.12) will let people pick.
-  final ThemeMode themeMode;
+  /// Forces light or dark (in tests). Null uses the one picked in settings (SPEC §3.12), or the phone's.
+  final ThemeMode? themeMode;
 
   /// Where the app opens. Tests and deep links start elsewhere.
   final String initialLocation;
@@ -33,6 +35,7 @@ class ChamaApp extends StatefulWidget {
 class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
   late final AuthBloc _auth = AuthBloc(repository: getIt(), store: getIt());
   late final AppLockCubit _lock = AppLockCubit(authenticator: getIt(), settings: getIt());
+  late final DisplayCubit _display = DisplayCubit(getIt());
   late final StreamListenable _authChanges = StreamListenable(_auth.stream);
   late final StreamSubscription<AuthState> _lockFollowsAuth;
   late final StreamSubscription<void> _sessionExpiry;
@@ -57,6 +60,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     // requests refused together sign out once.
     _sessionExpiry = getIt<SessionExpiry>().stream.listen((_) => _auth.add(const AuthSessionExpired()));
     _auth.add(const AuthStarted());
+    unawaited(_display.load());
   }
 
   /// The lock applies to a session opened from storage, not to one just signed into with a code, and goes with the
@@ -98,6 +102,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     _authChanges.dispose();
     unawaited(_lock.close());
     unawaited(_auth.close());
+    unawaited(_display.close());
     super.dispose();
   }
 
@@ -107,17 +112,20 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
       providers: [
         BlocProvider.value(value: _auth),
         BlocProvider.value(value: _lock),
+        BlocProvider.value(value: _display),
       ],
-      child: MaterialApp.router(
-        routerConfig: _router,
-        onGenerateTitle: (context) => context.l10n.appTitle,
-        locale: widget.locale,
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: appTheme(Brightness.light),
-        darkTheme: appTheme(Brightness.dark),
-        themeMode: widget.themeMode,
-        builder: (context, child) => _LockCover(child: child!),
+      child: BlocBuilder<DisplayCubit, DisplayPreferences>(
+        builder: (context, display) => MaterialApp.router(
+          routerConfig: _router,
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          locale: widget.locale ?? display.locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: appTheme(Brightness.light),
+          darkTheme: appTheme(Brightness.dark),
+          themeMode: widget.themeMode ?? display.themeMode,
+          builder: (context, child) => _LockCover(child: child!),
+        ),
       ),
     );
   }

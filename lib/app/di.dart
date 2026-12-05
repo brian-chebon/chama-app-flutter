@@ -40,7 +40,9 @@ import 'package:chama_ledger/features/payments/domain/payments.dart';
 import 'package:chama_ledger/features/reports/data/reports_repositories.dart';
 import 'package:chama_ledger/features/reports/domain/reports.dart';
 import 'package:chama_ledger/features/settings/data/account_repositories.dart';
+import 'package:chama_ledger/features/settings/data/display_settings_stores.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
+import 'package:chama_ledger/features/settings/domain/display.dart';
 import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/pdf_statement_sharer.dart';
@@ -86,6 +88,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<StatementRepository>(() => FakeStatementRepository(demo))
       ..registerLazySingleton<SessionStore>(InMemorySessionStore.new)
       ..registerLazySingleton<AppLockSettings>(InMemoryAppLockSettings.new)
+      ..registerLazySingleton<DisplaySettingsStore>(InMemoryDisplaySettingsStore.new)
       ..registerLazySingleton<TreasurerRepository>(FakeTreasurerRepository.new)
       ..registerLazySingleton<LoansRepository>(() => FakeLoansRepository(demo))
       ..registerLazySingleton<MerryGoRoundRepository>(() => FakeMerryGoRoundRepository(demo))
@@ -109,6 +112,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
         () => CacheClearingSessionStore(SecureSessionStore(), getIt.call<ResponseCache>),
       )
       ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new)
+      ..registerLazySingleton<DisplaySettingsStore>(SecureDisplaySettingsStore.new)
       ..registerLazySingleton<NetworkStatus>(DeviceNetworkStatus.new)
       ..registerLazySingleton<Dio>(
         () => createApiClient(

@@ -299,5 +299,11 @@
   "notifyMeetingScheduled": "Mikutano",
   "channelPush": "Arifa za programu",
   "channelSms": "SMS",
-  "channelMail": "Barua pepe"
+  "channelMail": "Barua pepe",
+  "settingsDisplay": "Mwonekano",
+  "settingsLanguage": "Lugha",
+  "settingsTheme": "Mandhari",
+  "settingsFollowPhone": "Sawa na simu",
+  "settingsThemeLight": "Mwanga",
+  "settingsThemeDark": "Giza"
 }
