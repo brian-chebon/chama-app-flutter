@@ -9,8 +9,6 @@ import 'package:chama_ledger/core/network/offline_banner.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
-import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
-import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
@@ -144,16 +142,15 @@ class _GroupHomeState extends State<_GroupHome> {
   static const double _maxContentWidth = 640;
 }
 
-enum _MenuItem { pay, loans, merryGoRound, meetings, fines, reports, recordCash, appLock, signOut }
+enum _MenuItem { pay, loans, merryGoRound, meetings, fines, reports, recordCash, settings }
 
-/// The app lock switch and sign out, until the settings screen (SPEC §3.12) takes them over.
+/// The group's screens, and settings (SPEC §3.12).
 class _HomeMenu extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final lock = context.watch<AppLockCubit>().state;
 
     return PopupMenuButton<_MenuItem>(
       onSelected: (item) {
@@ -172,11 +169,8 @@ class _HomeMenu extends StatelessWidget {
             unawaited(context.push(Routes.reports));
           case _MenuItem.recordCash:
             unawaited(context.push(Routes.treasurer));
-          case _MenuItem.appLock:
-            final enabled = lock is AppLockUnlocked && lock.enabled;
-            unawaited(context.read<AppLockCubit>().setEnabled(enabled: !enabled, reason: l10n.appLockEnableReason));
-          case _MenuItem.signOut:
-            context.read<AuthBloc>().add(const AuthSignOutRequested());
+          case _MenuItem.settings:
+            unawaited(context.push(Routes.settings));
         }
       },
       itemBuilder: (context) => [
@@ -190,10 +184,7 @@ class _HomeMenu extends StatelessWidget {
         if (context.read<GroupsCubit>().state case GroupsLoaded(:final selected)
             when selected.role == MembershipRole.treasurer)
           PopupMenuItem(value: _MenuItem.recordCash, child: Text(l10n.treasurerTitle)),
-        // Offered only on a phone that can check its owner.
-        if (lock case AppLockUnlocked(available: true, :final enabled))
-          CheckedPopupMenuItem(value: _MenuItem.appLock, checked: enabled, child: Text(l10n.appLockSetting)),
-        PopupMenuItem(value: _MenuItem.signOut, child: Text(l10n.signOut)),
+        PopupMenuItem(value: _MenuItem.settings, child: Text(l10n.settingsTitle)),
       ],
     );
   }

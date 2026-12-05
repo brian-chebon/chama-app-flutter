@@ -1559,5 +1559,87 @@
         "example": "KES 85,000.00"
       }
     }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen and its menu item."
+  },
+  "settingsSecurity": "Security",
+  "@settingsSecurity": {
+    "description": "Settings section heading."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings section heading."
+  },
+  "settingsInboxAlwaysOn": "Every message also stays in Messages in the app.",
+  "@settingsInboxAlwaysOn": {
+    "description": "Under the notification switches: the inbox can't be turned off."
+  },
+  "settingsDevices": "Phones signed in",
+  "@settingsDevices": {
+    "description": "Settings section heading."
+  },
+  "settingsThisPhone": "This phone",
+  "@settingsThisPhone": {
+    "description": "Marks the phone in use."
+  },
+  "settingsNotUsedYet": "Not used yet",
+  "@settingsNotUsedYet": {
+    "description": "A phone that has not been used since it signed in."
+  },
+  "settingsLastUsed": "Last used {date}",
+  "@settingsLastUsed": {
+    "description": "When the phone last used the account.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "10 Apr 2026"
+      }
+    }
+  },
+  "settingsSignOutPhone": "Sign out",
+  "@settingsSignOutPhone": {
+    "description": "Signs another phone out of the account."
+  },
+  "settingsYourData": "Your data",
+  "@settingsYourData": {
+    "description": "Settings section heading."
+  },
+  "settingsDownloadData": "To download a copy of everything held about you, sign in on the web and open Settings, then Devices and data.",
+  "@settingsDownloadData": {
+    "description": "Where the data download is."
+  },
+  "notifyPaymentConfirmed": "Payment confirmed",
+  "@notifyPaymentConfirmed": {
+    "description": "A kind of message."
+  },
+  "notifyContributionReminder": "Contribution reminders",
+  "@notifyContributionReminder": {
+    "description": "A kind of message."
+  },
+  "notifyApprovalNeeded": "Approvals waiting for you",
+  "@notifyApprovalNeeded": {
+    "description": "A kind of message, for officials."
+  },
+  "notifyFineCharged": "Fines",
+  "@notifyFineCharged": {
+    "description": "A kind of message."
+  },
+  "notifyMeetingScheduled": "Meetings",
+  "@notifyMeetingScheduled": {
+    "description": "A kind of message."
+  },
+  "channelPush": "App notifications",
+  "@channelPush": {
+    "description": "A channel."
+  },
+  "channelSms": "SMS",
+  "@channelSms": {
+    "description": "A channel."
+  },
+  "channelMail": "Email",
+  "@channelMail": {
+    "description": "A channel."
   }
 }

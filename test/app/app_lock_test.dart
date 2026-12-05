@@ -61,11 +61,13 @@ void main() {
     expect(find.byType(LockScreen), findsNothing);
   });
 
-  testWidgets('is turned on from the menu after the check', (tester) async {
+  testWidgets('is turned on in settings after the check', (tester) async {
     await setUpDemo(phone: phone);
     await openApp(tester);
 
     await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lock with fingerprint or PIN'));
     await tester.pumpAndSettle();
@@ -80,9 +82,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Show menu'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Lock with fingerprint or PIN'), findsNothing);
-    expect(find.text('Sign out'), findsOneWidget);
+    await tester.scrollUntilVisible(find.widgetWithText(OutlinedButton, 'Sign out'), 200);
+    expect(find.widgetWithText(OutlinedButton, 'Sign out'), findsOneWidget);
   });
 
   testWidgets('signing out from the lock screen turns the lock off', (tester) async {

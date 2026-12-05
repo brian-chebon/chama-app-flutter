@@ -137,6 +137,11 @@ matching API pieces first.
 - [x] Fines: `/fines` (in the home menu) on the platform's `fines` and `fine-rules`: what this person still owes,
   part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Paying,
   charging and waiving stay on the web, with the officials. (2026-12-05)
+- [ ] Settings (§3.12).
+  - 2026-12-05: `/settings` from the home menu, which no longer holds the lock switch and sign out: the app lock,
+    which messages come by app notification, SMS or email (the platform's `me/notification-preferences`; the inbox is
+    always on), the phones signed in with a sign-out for each other phone (`devices`), where to download one's data
+    (on the web), and sign out. Still to do: language and theme, which need app-level state that survives restarts.
 - [x] Reports for officials (added 2026-12-05, on the platform's SPEC §19): the loan portfolio with PAR30, income
   since 1 January, the balance sheet and whether the trial balance balances, from the menu on home. CSV downloads and
   other dates stay on the web.
