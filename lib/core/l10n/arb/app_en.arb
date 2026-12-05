@@ -1239,5 +1239,113 @@
   "approvalOther": "Other requests",
   "@approvalOther": {
     "description": "Requests of a kind this version of the app doesn't know."
+  },
+  "meetingsTitle": "Meetings",
+  "@meetingsTitle": {
+    "description": "Title of the meetings screens and their menu item."
+  },
+  "meetingsNone": "No meetings yet.",
+  "@meetingsNone": {
+    "description": "Shown when the group has no meetings."
+  },
+  "meetingsUpcoming": "Coming up",
+  "@meetingsUpcoming": {
+    "description": "Heading over the meetings still to come."
+  },
+  "meetingsPast": "Past",
+  "@meetingsPast": {
+    "description": "Heading over past and cancelled meetings."
+  },
+  "meetingScheduled": "Scheduled",
+  "@meetingScheduled": {
+    "description": "A meeting still to be held."
+  },
+  "meetingHeld": "Held",
+  "@meetingHeld": {
+    "description": "A meeting held and closed."
+  },
+  "meetingCancelled": "Cancelled",
+  "@meetingCancelled": {
+    "description": "A cancelled meeting."
+  },
+  "attendancePresent": "Present",
+  "@attendancePresent": {
+    "description": "Attendance: came on time."
+  },
+  "attendanceLate": "Late",
+  "@attendanceLate": {
+    "description": "Attendance: came late."
+  },
+  "attendanceAbsent": "Absent",
+  "@attendanceAbsent": {
+    "description": "Attendance: did not come."
+  },
+  "attendanceApology": "Apology",
+  "@attendanceApology": {
+    "description": "Attendance: sent an apology, which is never fined."
+  },
+  "meetingYou": "You: {status}",
+  "@meetingYou": {
+    "description": "This person's attendance at the meeting.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Present"
+      }
+    }
+  },
+  "meetingCounts": "{present} present, {late} late, {absent} absent, {apology} apologies",
+  "@meetingCounts": {
+    "description": "Attendance totals of a held meeting.",
+    "placeholders": {
+      "present": {
+        "type": "int",
+        "example": "12"
+      },
+      "late": {
+        "type": "int",
+        "example": "2"
+      },
+      "absent": {
+        "type": "int",
+        "example": "1"
+      },
+      "apology": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "meetingAgenda": "Agenda",
+  "@meetingAgenda": {
+    "description": "Heading over the meeting's agenda."
+  },
+  "meetingAttendance": "Attendance",
+  "@meetingAttendance": {
+    "description": "Heading over the official's attendance list."
+  },
+  "meetingMarkHelp": "Each mark is saved on the phone and sent when there is signal. Closing the meeting is done on the web.",
+  "@meetingMarkHelp": {
+    "description": "Under the attendance heading, for officials."
+  },
+  "meetingMarkQueued": "Waiting to be sent",
+  "@meetingMarkQueued": {
+    "description": "Icon label beside a mark not yet sent to the platform."
+  },
+  "meetingMinutes": "Minutes",
+  "@meetingMinutes": {
+    "description": "Heading over the meeting's minutes."
+  },
+  "meetingNoMinutes": "No minutes yet.",
+  "@meetingNoMinutes": {
+    "description": "When the meeting has no minutes the reader may see."
+  },
+  "meetingMinutesDraft": "Not yet published: only officials see this.",
+  "@meetingMinutesDraft": {
+    "description": "Above minutes an official sees before publication."
+  },
+  "meetingResolutions": "Resolutions",
+  "@meetingResolutions": {
+    "description": "Heading over the meeting's resolutions."
   }
 }

@@ -143,7 +143,7 @@ class _GroupHomeState extends State<_GroupHome> {
   static const double _maxContentWidth = 640;
 }
 
-enum _MenuItem { pay, loans, merryGoRound, recordCash, appLock, signOut }
+enum _MenuItem { pay, loans, merryGoRound, meetings, recordCash, appLock, signOut }
 
 /// The app lock switch and sign out, until the settings screen (SPEC §3.12) takes them over.
 class _HomeMenu extends StatelessWidget {
@@ -163,6 +163,8 @@ class _HomeMenu extends StatelessWidget {
             unawaited(context.push(Routes.loans));
           case _MenuItem.merryGoRound:
             unawaited(context.push(Routes.merryGoRound));
+          case _MenuItem.meetings:
+            unawaited(context.push(Routes.meetings));
           case _MenuItem.recordCash:
             unawaited(context.push(Routes.treasurer));
           case _MenuItem.appLock:
@@ -176,6 +178,7 @@ class _HomeMenu extends StatelessWidget {
         PopupMenuItem(value: _MenuItem.pay, child: Text(l10n.payTitle)),
         PopupMenuItem(value: _MenuItem.loans, child: Text(l10n.loansTitle)),
         PopupMenuItem(value: _MenuItem.merryGoRound, child: Text(l10n.mgrTitle)),
+        PopupMenuItem(value: _MenuItem.meetings, child: Text(l10n.meetingsTitle)),
         if (context.read<GroupsCubit>().state case GroupsLoaded(:final selected)
             when selected.role == MembershipRole.treasurer)
           PopupMenuItem(value: _MenuItem.recordCash, child: Text(l10n.treasurerTitle)),

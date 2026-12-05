@@ -24,6 +24,8 @@ import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/loans/data/api_loans_repository.dart';
 import 'package:chama_ledger/features/loans/data/fake_loans_repository.dart';
 import 'package:chama_ledger/features/loans/domain/loans.dart';
+import 'package:chama_ledger/features/meetings/data/meetings_repositories.dart';
+import 'package:chama_ledger/features/meetings/domain/meetings.dart';
 import 'package:chama_ledger/features/merry_go_round/data/merry_go_round_repositories.dart';
 import 'package:chama_ledger/features/merry_go_round/domain/merry_go_round.dart';
 import 'package:chama_ledger/features/payments/data/payments_repositories.dart';
@@ -76,7 +78,8 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<TreasurerRepository>(FakeTreasurerRepository.new)
       ..registerLazySingleton<LoansRepository>(() => FakeLoansRepository(demo))
       ..registerLazySingleton<MerryGoRoundRepository>(() => FakeMerryGoRoundRepository(demo))
-      ..registerLazySingleton<PaymentsRepository>(() => FakePaymentsRepository(demo));
+      ..registerLazySingleton<PaymentsRepository>(() => FakePaymentsRepository(demo))
+      ..registerLazySingleton<MeetingsRepository>(() => FakeMeetingsRepository(demo));
   } else {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
@@ -118,7 +121,8 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       )
       ..registerLazySingleton<TreasurerRepository>(
         () => SyncTreasurerRepository(getIt<AppDatabase>(), getIt<SyncEngines>()),
-      );
+      )
+      ..registerLazySingleton<MeetingsRepository>(() => ApiMeetingsRepository(getIt<Dio>(), getIt<SyncEngines>()));
   }
 }
 

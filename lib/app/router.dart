@@ -16,6 +16,10 @@ import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
+import 'package:chama_ledger/features/meetings/domain/meetings.dart';
+import 'package:chama_ledger/features/meetings/presentation/meeting_cubit.dart';
+import 'package:chama_ledger/features/meetings/presentation/meeting_page.dart';
+import 'package:chama_ledger/features/meetings/presentation/meetings_page.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
 import 'package:chama_ledger/features/statement/presentation/statement_cubit.dart';
@@ -49,6 +53,11 @@ abstract final class Routes {
 
   /// The merry-go-round (app SPEC §3, item 6).
   static const merryGoRound = '/merry-go-round';
+
+  /// Meetings (app SPEC §3, item 7).
+  static const meetings = '/meetings';
+
+  static String meeting(String id) => '/meetings/${Uri.encodeComponent(id)}';
 
   /// Paying by M-Pesa (app SPEC §3, item 3), for [scheduleId] when given.
   static String pay([String? scheduleId]) =>
@@ -90,6 +99,27 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(path: Routes.treasurer, builder: (context, state) => const TreasurerPage()),
             GoRoute(path: Routes.loans, builder: (context, state) => const LoansPage()),
             GoRoute(path: Routes.merryGoRound, builder: (context, state) => const MerryGoRoundPage()),
+            GoRoute(path: Routes.meetings, builder: (context, state) => const MeetingsPage()),
+            GoRoute(
+              path: '/meetings/:id',
+              builder: (context, state) => switch (context.read<GroupsCubit>().state) {
+                GroupsLoaded(:final selected) => BlocProvider(
+                  key: ValueKey('${selected.group.id}/${state.pathParameters['id']}'),
+                  create: (context) {
+                    final cubit = MeetingCubit(
+                      getIt<MeetingsRepository>(),
+                      selected.group.id,
+                      state.pathParameters['id']!,
+                      official: selected.role.isOfficial,
+                    );
+                    unawaited(cubit.load());
+                    return cubit;
+                  },
+                  child: const MeetingPage(),
+                ),
+                _ => const Scaffold(),
+              },
+            ),
             GoRoute(
               path: '/pay',
               builder: (context, state) => PayPage(scheduleId: state.uri.queryParameters['schedule']),

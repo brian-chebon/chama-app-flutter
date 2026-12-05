@@ -45,7 +45,8 @@ void main() {
         'mutations': [mutation.toWire()],
       });
       expect(response.results.first, isA<Applied>());
-      expect(response.results.last, isA<Rejected>().having((r) => r.code, 'code', 'unsupported_type'));
+      // The platform's example rejects an attendance mark with no meeting.
+      expect(response.results.last, isA<Rejected>().having((r) => r.code, 'code', 'invalid_payload'));
     });
 
     test('a refused batch carries the status and the problem code', () async {

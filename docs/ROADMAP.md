@@ -122,7 +122,12 @@ matching API pieces first.
 - [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
   - 2026-12-04: the merry-go-round screen (`/merry-go-round`, in the home menu) on `GET groups/{g}/merry-go-round`:
     each running cycle's order and calendar, who has been paid, and this person's turn picked out. Read only; officials
-    run it on the web. Meetings and the live board are still to do.
+    run it on the web.
+  - 2026-12-05: meetings (`/meetings`, `/meetings/:id`, in the home menu) on the platform's meetings API: what comes
+    next, the past meetings with this person's attendance, the agenda, the totals and the published minutes. An
+    official marks attendance at an open meeting with one tap per member; each mark goes through the outbox as
+    `attendance.marked`, so it works with no signal, and shows as waiting until it is sent. Closing the meeting and
+    writing the minutes stay on the web. The live meeting board is still to do (it needs Reverb).
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
 - [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).
 - [ ] Patrol integration tests running on an emulator in CI (§11).
