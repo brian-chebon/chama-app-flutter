@@ -20,6 +20,50 @@ meetings, including an offline treasurer mode that records cash at meetings with
   Android phones.
 - **Demo flavor.** It runs with no account or backend, so anyone can try it.
 
+## Try the demo
+
+The demo flavor runs on built-in data with no account or backend: sign in with any Kenyan number and the code it shows.
+
+```sh
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run --flavor demo -t lib/main_demo.dart --dart-define-from-file=env/demo.json
+```
+
+To run against a local [chama-platform-laravel](https://github.com/brian-chebon/chama-platform-laravel), copy
+`env/dev.example.json` to `env/dev.json` and use `--flavor dev -t lib/main_dev.dart` instead ([setup](docs/SETUP.md)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph ui["Features (lib/features)"]
+        pages["Pages and widgets"] --> cubits["Cubits (BLoC)"]
+    end
+    cubits --> repos["Repository interfaces"]
+    repos -->|demo flavor| fakes["Fake repositories<br/>(built-in demo data)"]
+    repos -->|dev, prod| api["Api repositories (dio)"]
+    api -->|reads| cache["Read cache (drift)"]
+    api -->|offline writes| engine["chama_sync engine"]
+    engine --> outbox[("Outbox and read models<br/>(drift / SQLite)")]
+    cache --> outbox
+    api -->|HTTPS, problem+json| platform["chama-platform-laravel<br/>REST API v1"]
+    engine -->|sync/push, sync/pull| platform
+    native["Kotlin: SMS User Consent"] -.->|method channel| pages
+```
+
+- **Features** own their pages, cubits and repositories (`lib/features/<feature>/{domain,data,presentation}`). Pages
+  talk to cubits or repositories, never to dio.
+- **Repositories** are interfaces with two implementations each: `Api…` over the platform's API v1 and `Fake…` over the
+  demo data. `get_it` picks one per flavor at startup ([ADR 0004](docs/adr/0004-flavors-and-demo-mode.md)).
+- **Errors** come back as a `Result` (`Ok` or `Err` with a typed `Failure`); the platform's problem+json codes map to
+  failures in one place (`lib/core/network/problem.dart`).
+- **Offline:** reads fall back to the last answer cached in drift, and writes a treasurer makes at a meeting go into the
+  outbox of [`chama_sync`](packages/chama_sync), a pure-Dart package that pushes them idempotently when the signal
+  returns ([ADR 0003](docs/adr/0003-offline-outbox.md)).
+- **Contract tests** run every `Api…` repository against byte-for-byte copies of the platform's documented example
+  responses (`test/fixtures/api`), so a change on either side that breaks the other fails CI.
+
 ## Stack
 
 Flutter · Dart 3 · BLoC · go_router · dio · drift (SQLite) · workmanager · Firebase (Cloud Messaging, Crashlytics,

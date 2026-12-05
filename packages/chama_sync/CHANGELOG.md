@@ -11,3 +11,4 @@
 - `enqueue()` copies the payload through JSON and freezes it all the way down, and refuses a payload that isn't JSON.
 - `Rejected.isAppBug` for `idempotency_conflict` and `unknown_type`.
 - `InMemoryOutboxStore` for tests and demos.
+- `example/example.dart`: a whole sync run against a pretend server.

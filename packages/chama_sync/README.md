@@ -75,8 +75,8 @@ print('${report.applied} applied, ${report.rejected} rejected');
 
 Response: `{ "results": [{ "id": "01J…", "status": "applied" | "duplicate" | "rejected", "code": "…", "message": "…" }] }`,
 one per mutation in the order sent. Rejection codes are `forbidden`, `idempotency_conflict`, `invalid_payload`,
-`not_found`, `domain_rule`, `unknown_type` and `unsupported_type` (`attendance.marked` and `minutes.draft_saved` until
-the platform builds meetings). `Rejected.isAppBug` is true for `idempotency_conflict` and `unknown_type`: log those as
+`not_found`, `domain_rule`, `unknown_type` and `unsupported_type` (a type the server knows but doesn't take offline).
+`Rejected.isAppBug` is true for `idempotency_conflict` and `unknown_type`: log those as
 bugs.
 
 `GET /api/v1/groups/{group}/sync/pull?cursor=…&limit=…` (leave `cursor` out for a first, full pull)

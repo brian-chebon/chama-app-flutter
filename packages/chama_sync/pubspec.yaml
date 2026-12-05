@@ -5,6 +5,12 @@ description: >-
 version: 0.1.0
 publish_to: none # Published to pub.dev once the API is stable (ADR 0003).
 repository: https://github.com/brian-chebon/chama-app-flutter/tree/main/packages/chama_sync
+issue_tracker: https://github.com/brian-chebon/chama-app-flutter/issues
+topics:
+  - offline-first
+  - sync
+  - outbox
+  - idempotency
 
 environment:
   sdk: ^3.8.0

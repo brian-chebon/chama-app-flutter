@@ -100,6 +100,8 @@ matching API pieces first.
 - [ ] Bloc and widget tests for all of the above. First golden baselines.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
+  - 2026-12-05: the Mermaid architecture diagram and how to run the demo are in. Screenshots and the web demo link
+    wait for the Firebase Hosting deploy.
 
 ## Phase 2: money and real-time
 
@@ -162,6 +164,10 @@ matching API pieces first.
   features declaration, and a demo login for review (§12).
 - [ ] Closed test done (12 testers × 14 days), then apply for production, then **production release on Google Play**.
 - [ ] Publish `chama_sync` to pub.dev: name check, README, example and changelog; aim for full pub points.
+  - 2026-12-05: ready apart from the upload. The name is free (pub.dev answered 404), `example/example.dart` runs a
+    whole sync against a pretend server, the pubspec has topics and an issue tracker, and `dart pub publish --dry-run`
+    (on a copy without `publish_to: none`) reports 0 warnings. To publish: delete the `publish_to` line, then
+    `dart pub publish` from `packages/chama_sync` signed in to pub.dev as Brian.
 - [ ] Logs via otel_logging_dart through the platform's telemetry endpoint.
 - [ ] Final README: Google Play link, web demo, GIFs, architecture, ADRs and performance numbers.
 - [ ] Tag `v1.0.0` and write the CHANGELOG.
