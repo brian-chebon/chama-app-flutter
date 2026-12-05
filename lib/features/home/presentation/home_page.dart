@@ -15,6 +15,8 @@ import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_sections.dart';
 import 'package:chama_ledger/features/inbox/presentation/inbox_page.dart';
+import 'package:chama_ledger/features/invites/domain/invites.dart';
+import 'package:chama_ledger/features/invites/presentation/pending_invites.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,10 +25,12 @@ import 'package:material_ui/material_ui.dart';
 /// stands, the group's totals for officials, and recent activity. Pull down to refresh; a strip says when the phone is
 /// offline.
 class HomePage extends StatelessWidget {
-  /// [network] drives the offline strip; the demo, which needs no network, has none.
-  const new({super.key, this.network});
+  /// [network] drives the offline strip; the demo, which needs no network, has none. [invites] shows the invites
+  /// waiting for an answer above everything else.
+  const new({super.key, this.network, this.invites});
 
   final NetworkStatus? network;
+  final InvitesRepository? invites;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +42,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           children: [
             OfflineBanner(status: network),
+            if (invites case final invites?) PendingInvites(repository: invites),
             Expanded(
               child: BlocBuilder<GroupsCubit, GroupsState>(
                 builder: (context, state) => switch (state) {

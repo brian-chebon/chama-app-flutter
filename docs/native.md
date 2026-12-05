@@ -48,3 +48,20 @@ none, and the person types the code. A code filled in signs in at once, unless t
 **Testing:** run the dev flavor on an emulator, ask for a code, then send a text from the emulator's extended controls
 (Phone > SMS) from a number that isn't a contact, containing a 6-digit code. Widget tests use a scripted reader; the
 channel is tested with a mock method-call handler.
+
+## Join links (Android App Links)
+
+An official's invite text links to `https://<platform>/join/<code>`, where the code is the invite's membership id
+(SPEC §3.11). `AndroidManifest.xml` claims `/join/` on that host with `android:autoVerify="true"`; the host is the
+`appLinkHost` Gradle property (`-PappLinkHost=…`, default `chama.example.com`). Android opens the app only after it
+reads the platform's `/.well-known/assetlinks.json` and finds this app's package and signing-certificate SHA-256 there;
+the platform builds that file from `ANDROID_APP_PACKAGES` and `ANDROID_APP_SHA256`. Until then the link opens the
+platform's join page in the browser, which says to get the app.
+
+In the app, go_router routes `/join/:invite` to the join screen: signed out, the link waits through sign-in (`?from=`);
+signed in, the screen finds the invite among the person's (`GET me`) and joins or turns it down. Home also lists every
+invite waiting for an answer, for people who lost the text.
+
+Check on a phone: `adb shell pm get-app-links io.github.brianchebon.chama_ledger` shows `verified` for the host once the
+file is right; `adb shell am start -a android.intent.action.VIEW -d https://<host>/join/<id>` opens the screen.
+

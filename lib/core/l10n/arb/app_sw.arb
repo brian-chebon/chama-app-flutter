@@ -305,5 +305,18 @@
   "settingsTheme": "Mandhari",
   "settingsFollowPhone": "Sawa na simu",
   "settingsThemeLight": "Mwanga",
-  "settingsThemeDark": "Giza"
+  "settingsThemeDark": "Giza",
+  "joinTitle": "Mwaliko",
+  "joinInvited": "{group} imekualika ujiunge kama mwanachama nambari {memberNo}.",
+  "joinRole": "Wadhifa wako: {role}",
+  "joinAccept": "Jiunge na kikundi",
+  "joinDecline": "Kataa",
+  "joinDeclineConfirm": "Ukatae mwaliko wa {group}? Kiongozi anaweza kukualika tena.",
+  "joinNotFoundTitle": "Mwaliko huu haukusubiri wewe",
+  "joinNotFoundMessage": "Umeshajibiwa, au ulitumwa kwa nambari nyingine ya simu. Ingia kwa nambari iliyopokea ujumbe.",
+  "joinGoHome": "Nenda mwanzo",
+  "joinAccepted": "Umejiunga na {group}.",
+  "joinDeclined": "Umekataa mwaliko wa {group}.",
+  "invitesBanner": "{group} imekualika ujiunge.",
+  "invitesBannerAction": "Ona"
 }

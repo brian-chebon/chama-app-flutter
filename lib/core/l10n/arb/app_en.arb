@@ -1665,5 +1665,90 @@
   "settingsThemeDark": "Dark",
   "@settingsThemeDark": {
     "description": "Theme choice."
+  },
+  "joinTitle": "Invitation",
+  "@joinTitle": {
+    "description": "Title of the screen a join link opens."
+  },
+  "joinInvited": "{group} invited you to join as member {memberNo}.",
+  "@joinInvited": {
+    "description": "The invite.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "memberNo": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRole": "Your role: {role}",
+  "@joinRole": {
+    "description": "The role the invite is for.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAccept": "Join the group",
+  "@joinAccept": {
+    "description": "Button."
+  },
+  "joinDecline": "Turn down",
+  "@joinDecline": {
+    "description": "Button: decline the invite."
+  },
+  "joinDeclineConfirm": "Turn down the invitation to {group}? An official can invite you again.",
+  "@joinDeclineConfirm": {
+    "description": "Confirmation before declining.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "joinNotFoundTitle": "This invitation isn't waiting for you",
+  "@joinNotFoundTitle": {
+    "description": "Shown when the link's invite is not one of this person's pending invites."
+  },
+  "joinNotFoundMessage": "It has been answered already, or it was sent to another phone number. Sign in with the number the text came to.",
+  "@joinNotFoundMessage": {
+    "description": "Explains the not-found invite."
+  },
+  "joinGoHome": "Go to home",
+  "@joinGoHome": {
+    "description": "Button."
+  },
+  "joinAccepted": "You joined {group}.",
+  "@joinAccepted": {
+    "description": "After accepting.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "joinDeclined": "You turned down the invitation to {group}.",
+  "@joinDeclined": {
+    "description": "After declining.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesBanner": "{group} invited you to join.",
+  "@invitesBanner": {
+    "description": "Strip above home for each pending invite.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesBannerAction": "See",
+  "@invitesBannerAction": {
+    "description": "Button on the invite strip."
   }
 }

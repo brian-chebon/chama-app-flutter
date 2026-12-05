@@ -16,6 +16,9 @@ import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_page.dart';
 import 'package:chama_ledger/features/inbox/presentation/inbox_page.dart';
+import 'package:chama_ledger/features/invites/domain/invites.dart';
+import 'package:chama_ledger/features/invites/presentation/join_cubit.dart';
+import 'package:chama_ledger/features/invites/presentation/join_page.dart';
 import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
@@ -76,6 +79,9 @@ abstract final class Routes {
 
   static String meeting(String id) => '/meetings/${Uri.encodeComponent(id)}';
 
+  /// A join link's invite (SPEC §3.11). The platform's `https://<domain>/join/<id>` opens here through App Links.
+  static String join(String inviteId) => '/join/${Uri.encodeComponent(inviteId)}';
+
   /// Paying by M-Pesa (app SPEC §3, item 3), for [scheduleId] when given.
   static String pay([String? scheduleId]) =>
       Uri(path: '/pay', queryParameters: scheduleId == null ? null : {'schedule': scheduleId}).toString();
@@ -103,7 +109,10 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
               path: Routes.home,
               builder: (context, state) => BlocProvider(
                 create: (context) => HomeCubit(groups: getIt(), statements: getIt(), clock: getIt()),
-                child: HomePage(network: getIt.isRegistered<NetworkStatus>() ? getIt() : null),
+                child: HomePage(
+                  network: getIt.isRegistered<NetworkStatus>() ? getIt() : null,
+                  invites: getIt.isRegistered<InvitesRepository>() ? getIt() : null,
+                ),
               ),
             ),
             GoRoute(
@@ -140,6 +149,18 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
                 ),
                 _ => const Scaffold(),
               },
+            ),
+            GoRoute(
+              path: '/join/:invite',
+              builder: (context, state) => BlocProvider(
+                key: ValueKey(state.pathParameters['invite']),
+                create: (context) {
+                  final cubit = JoinCubit(getIt<InvitesRepository>(), state.pathParameters['invite']!);
+                  unawaited(cubit.load());
+                  return cubit;
+                },
+                child: const JoinPage(),
+              ),
             ),
             GoRoute(
               path: '/pay',

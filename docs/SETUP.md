@@ -118,4 +118,5 @@ key** that you keep. A lost upload key can be reset through Play support, but it
    upload the `.aab`. For the closed test, add at least 12 testers (an email list or a Google Group); each must opt
    in from the link and stay opted in for 14 days before you can apply for production.
 5. **App Links:** *Test and release → App integrity* then shows the app signing key's SHA-256. The platform's
-   `/.well-known/assetlinks.json` needs it (SPEC §3.11).
+   `/.well-known/assetlinks.json` needs it (SPEC §3.11): set `ANDROID_APP_SHA256` on the platform, and build the app
+   with `-PappLinkHost=<platform domain>` (docs/native.md, "Join links").

@@ -163,6 +163,10 @@ matching API pieces first.
     text (`docs/native.md`, Testing).
 - [ ] Home-screen widget in Kotlin and Swift via home_widget (§3.13, §6).
 - [ ] App Links join flow (the platform serves `assetlinks.json`) (§3.11).
+  - 2026-12-05: `/join/:invite` shows the invite from `GET me` and joins (`POST invites/{id}/accept`, then opens the
+    group) or turns it down after a confirm; a link to someone else's or an answered invite says so. Home lists invites
+    waiting for an answer. The manifest claims `https://<appLinkHost>/join/` with `autoVerify`; the platform serves
+    `assetlinks.json` and the join page. Still to do: check verification on a phone once the Play signing key exists.
 - [ ] Voice-note minutes: record and upload. AI summary display and the Ask screen with sources (§3.7, §3.9).
 - [ ] Accessibility pass: a TalkBack walk-through, text scale 200% and contrast. Brian reviews the Kiswahili copy.
 - [ ] Performance pass on a budget phone: cold start, APK size and jank, recorded in `docs/perf.md` (§9).

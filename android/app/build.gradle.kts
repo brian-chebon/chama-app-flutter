@@ -36,6 +36,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The platform's domain, for join links (SPEC §3.11): -PappLinkHost=chama.example.org, or the same line in
+        // android/gradle.properties. It must serve /.well-known/assetlinks.json naming this app.
+        manifestPlaceholders["appLinkHost"] = providers.gradleProperty("appLinkHost").getOrElse("chama.example.com")
     }
 
     // Generates the per-flavor app_name string below. AGP 9 turns this off by default.
