@@ -136,6 +136,10 @@ matching API pieces first.
   part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Paying,
   charging and waiving stay on the web, with the officials. (2026-12-05)
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
+  - 2026-12-05: the in-app inbox (`/inbox`, the bell on home with the unread count) on the platform's
+    `me/notifications`: opening a message marks it read, switches to its group and goes to its `path`, which is the
+    same deep link a push will carry. FCM itself (the token, `POST devices`, foreground messages) waits for Brian's
+    Firebase project.
 - [ ] Crashlytics (symbols uploaded in CI), Analytics, and Remote Config with the minimum-version gate (§7).
 - [ ] Patrol integration tests running on an emulator in CI (§11).
 

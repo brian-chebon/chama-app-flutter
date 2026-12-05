@@ -261,5 +261,9 @@
   "finesRate": "{percent}% ya kiasi kinachodaiwa",
   "finesRuleLate": "{amount}, siku {days} baada ya {schedule} kudaiwa",
   "finesRuleAbsence": "{amount} kwa kukosa mkutano",
-  "finesRuleLateArrival": "{amount} kwa kuchelewa mkutanoni"
+  "finesRuleLateArrival": "{amount} kwa kuchelewa mkutanoni",
+  "inboxTitle": "Jumbe",
+  "inboxEmpty": "Bado hakuna jumbe.",
+  "inboxMarkAllRead": "Weka zote zimesomwa",
+  "inboxUnread": "{count, plural, =1{Ujumbe 1 haujasomwa} other{Jumbe {count} hazijasomwa}}"
 }

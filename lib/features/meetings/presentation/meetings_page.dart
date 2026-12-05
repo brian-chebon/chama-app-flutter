@@ -46,7 +46,9 @@ class _MeetingsState extends State<_Meetings> {
 
   Future<void> _reload() async {
     final next = getIt<MeetingsRepository>().meetings(widget.groupId);
-    setState(() => _meetings = next);
+    setState(() {
+      _meetings = next;
+    });
     await next;
   }
 

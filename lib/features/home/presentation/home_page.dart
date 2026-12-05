@@ -16,6 +16,7 @@ import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_cubit.dart';
 import 'package:chama_ledger/features/home/presentation/home_sections.dart';
+import 'package:chama_ledger/features/inbox/presentation/inbox_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,7 @@ class HomePage extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const GroupSwitcher(), actions: const [_HomeMenu()]),
+      appBar: AppBar(title: const GroupSwitcher(), actions: const [InboxBell(), _HomeMenu()]),
       body: SafeArea(
         child: Column(
           children: [

@@ -1445,5 +1445,27 @@
         "example": "KES 50.00"
       }
     }
+  },
+  "inboxTitle": "Messages",
+  "@inboxTitle": {
+    "description": "Title of the inbox and its bell's tooltip."
+  },
+  "inboxEmpty": "No messages yet.",
+  "@inboxEmpty": {
+    "description": "When the inbox is empty."
+  },
+  "inboxMarkAllRead": "Mark all read",
+  "@inboxMarkAllRead": {
+    "description": "Marks every message read."
+  },
+  "inboxUnread": "{count, plural, =1{1 unread message} other{{count} unread messages}}",
+  "@inboxUnread": {
+    "description": "The bell's tooltip when messages are unread.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

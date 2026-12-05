@@ -50,7 +50,9 @@ class _CyclesState extends State<_Cycles> {
 
   Future<void> _reload() async {
     final next = getIt<MerryGoRoundRepository>().cycles(widget.groupId);
-    setState(() => _cycles = next);
+    setState(() {
+      _cycles = next;
+    });
     await next;
   }
 

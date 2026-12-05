@@ -67,7 +67,9 @@ class _PayState extends State<_Pay> {
     super.dispose();
   }
 
-  void _reload() => setState(() => _summary = _load());
+  void _reload() => setState(() {
+    _summary = _load();
+  });
 
   /// The person's contributions in the group, with the one asked for (or the first) chosen before the form shows.
   Future<Result<GroupSummary>> _load() async {
