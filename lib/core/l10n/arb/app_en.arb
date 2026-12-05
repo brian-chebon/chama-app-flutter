@@ -1467,5 +1467,97 @@
         "example": "3"
       }
     }
+  },
+  "reportsTitle": "Reports",
+  "@reportsTitle": {
+    "description": "Title of the officials' reports screen and its menu item."
+  },
+  "reportsAsOf": "Balances at the end of {date}; income since 1 January.",
+  "@reportsAsOf": {
+    "description": "Under the reports title.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "10 Apr 2026"
+      }
+    }
+  },
+  "reportsLoanPortfolio": "Loan portfolio",
+  "@reportsLoanPortfolio": {
+    "description": "Heading."
+  },
+  "reportsLoans": "{count, plural, =1{1 loan, {outstanding} outstanding} other{{count} loans, {outstanding} outstanding}}",
+  "@reportsLoans": {
+    "description": "Active loans and the principal still owed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "outstanding": {
+        "type": "String",
+        "example": "KES 30,000.00"
+      }
+    }
+  },
+  "reportsPar30": "PAR30: {percent}% (on loans more than 30 days overdue)",
+  "@reportsPar30": {
+    "description": "Portfolio at risk.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "2.50"
+      }
+    }
+  },
+  "reportsIncomeStatement": "Income statement",
+  "@reportsIncomeStatement": {
+    "description": "Heading."
+  },
+  "reportsSurplus": "Surplus",
+  "@reportsSurplus": {
+    "description": "Income less expenses."
+  },
+  "reportsBalanceSheet": "Balance sheet",
+  "@reportsBalanceSheet": {
+    "description": "Heading."
+  },
+  "reportsTotalAssets": "Total assets",
+  "@reportsTotalAssets": {
+    "description": "Total."
+  },
+  "reportsSurplusToDate": "Surplus to date",
+  "@reportsSurplusToDate": {
+    "description": "The surplus not yet closed into retained earnings."
+  },
+  "reportsTotalFunding": "Total liabilities, equity and surplus",
+  "@reportsTotalFunding": {
+    "description": "Equals total assets."
+  },
+  "reportsTrialBalance": "Trial balance",
+  "@reportsTrialBalance": {
+    "description": "Heading."
+  },
+  "reportsBalanced": "Balanced",
+  "@reportsBalanced": {
+    "description": "Debits equal credits."
+  },
+  "reportsOutOfBalance": "Out of balance",
+  "@reportsOutOfBalance": {
+    "description": "Debits differ from credits."
+  },
+  "reportsDebitsCredits": "Debits {debit} · credits {credit}",
+  "@reportsDebitsCredits": {
+    "description": "Trial balance totals.",
+    "placeholders": {
+      "debit": {
+        "type": "String",
+        "example": "KES 85,000.00"
+      },
+      "credit": {
+        "type": "String",
+        "example": "KES 85,000.00"
+      }
+    }
   }
 }

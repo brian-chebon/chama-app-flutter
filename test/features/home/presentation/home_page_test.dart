@@ -75,6 +75,20 @@ void main() {
     expect(find.textContaining('wait for you'), findsNothing);
   });
 
+  testWidgets('offers the reports to officials only', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reports'), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await switchTo(tester, 'Bidii Welfare');
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reports'), findsNothing);
+  });
+
   testWidgets('says why home could not load, and tries again', (tester) async {
     statements().failure = const ServerFailure();
     await openApp(tester);

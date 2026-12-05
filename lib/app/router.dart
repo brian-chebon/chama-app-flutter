@@ -25,6 +25,7 @@ import 'package:chama_ledger/features/meetings/presentation/meeting_page.dart';
 import 'package:chama_ledger/features/meetings/presentation/meetings_page.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
+import 'package:chama_ledger/features/reports/presentation/reports_page.dart';
 import 'package:chama_ledger/features/statement/presentation/statement_cubit.dart';
 import 'package:chama_ledger/features/statement/presentation/statement_page.dart';
 import 'package:chama_ledger/features/treasurer/presentation/treasurer_page.dart';
@@ -56,6 +57,9 @@ abstract final class Routes {
 
   /// The merry-go-round (app SPEC §3, item 6).
   static const merryGoRound = '/merry-go-round';
+
+  /// The group's books, for officials (the platform's SPEC §19).
+  static const reports = '/reports';
 
   /// Messages from every group (SPEC §3.10).
   static const inbox = '/inbox';
@@ -111,6 +115,7 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(path: Routes.meetings, builder: (context, state) => const MeetingsPage()),
             GoRoute(path: Routes.fines, builder: (context, state) => const FinesPage()),
             GoRoute(path: Routes.inbox, builder: (context, state) => const InboxPage()),
+            GoRoute(path: Routes.reports, builder: (context, state) => const ReportsPage()),
             GoRoute(
               path: '/meetings/:id',
               builder: (context, state) => switch (context.read<GroupsCubit>().state) {

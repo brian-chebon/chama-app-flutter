@@ -265,5 +265,20 @@
   "inboxTitle": "Jumbe",
   "inboxEmpty": "Bado hakuna jumbe.",
   "inboxMarkAllRead": "Weka zote zimesomwa",
-  "inboxUnread": "{count, plural, =1{Ujumbe 1 haujasomwa} other{Jumbe {count} hazijasomwa}}"
+  "inboxUnread": "{count, plural, =1{Ujumbe 1 haujasomwa} other{Jumbe {count} hazijasomwa}}",
+  "reportsTitle": "Ripoti",
+  "reportsAsOf": "Salio hadi mwisho wa {date}; mapato tangu 1 Januari.",
+  "reportsLoanPortfolio": "Jumla ya mikopo",
+  "reportsLoans": "{count, plural, =1{Mkopo 1, {outstanding} inayodaiwa} other{Mikopo {count}, {outstanding} inayodaiwa}}",
+  "reportsPar30": "PAR30: {percent}% (mikopo iliyochelewa zaidi ya siku 30)",
+  "reportsIncomeStatement": "Taarifa ya mapato",
+  "reportsSurplus": "Ziada",
+  "reportsBalanceSheet": "Mizania",
+  "reportsTotalAssets": "Jumla ya mali",
+  "reportsSurplusToDate": "Ziada hadi sasa",
+  "reportsTotalFunding": "Jumla ya madeni, mtaji na ziada",
+  "reportsTrialBalance": "Mizani ya majaribio",
+  "reportsBalanced": "Imelingana",
+  "reportsOutOfBalance": "Haijalingana",
+  "reportsDebitsCredits": "Deni {debit} · mikopo {credit}"
 }

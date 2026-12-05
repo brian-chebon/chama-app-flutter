@@ -37,6 +37,8 @@ import 'package:chama_ledger/features/merry_go_round/data/merry_go_round_reposit
 import 'package:chama_ledger/features/merry_go_round/domain/merry_go_round.dart';
 import 'package:chama_ledger/features/payments/data/payments_repositories.dart';
 import 'package:chama_ledger/features/payments/domain/payments.dart';
+import 'package:chama_ledger/features/reports/data/reports_repositories.dart';
+import 'package:chama_ledger/features/reports/domain/reports.dart';
 import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/pdf_statement_sharer.dart';
@@ -88,7 +90,8 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<PaymentsRepository>(() => FakePaymentsRepository(demo))
       ..registerLazySingleton<MeetingsRepository>(() => FakeMeetingsRepository(demo))
       ..registerLazySingleton<FinesRepository>(() => FakeFinesRepository(demo))
-      ..registerLazySingleton<InboxRepository>(() => FakeInboxRepository(demo));
+      ..registerLazySingleton<InboxRepository>(() => FakeInboxRepository(demo))
+      ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo));
   } else {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
@@ -126,6 +129,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<PaymentsRepository>(() => ApiPaymentsRepository(getIt<Dio>()))
       ..registerLazySingleton<FinesRepository>(() => ApiFinesRepository(getIt<Dio>()))
       ..registerLazySingleton<InboxRepository>(() => ApiInboxRepository(getIt<Dio>()))
+      ..registerLazySingleton<ReportsRepository>(() => ApiReportsRepository(getIt<Dio>()))
       ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))
       ..registerFactoryParam<SyncTransport, String, void>((groupId, _) => DioSyncTransport(getIt<Dio>(), groupId))
       // One engine per group, kept, so a group's syncs never overlap; all of them run when the signal comes back.
