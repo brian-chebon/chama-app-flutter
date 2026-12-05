@@ -65,14 +65,17 @@ matching API pieces first.
     registered for dev and prod. A 401 fires `SessionExpiry` for the auth feature to act on.
   - 2026-12-04: `ChamaApp` turns `SessionExpiry` into `AuthSessionExpired`: the person is signed out and sign-in says
     why. An expired session keeps the app lock setting (nobody chose to sign out) but lifts the lock screen.
-- [ ] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
+- [x] Home (§3.2) and statement (§3.4), with the PDF built in an isolate.
   - 2026-12-04: home shows the person's savings, loan balance, fines and merry-go-round, where each contribution stands
     (arrears or paid ahead), the group's totals for officials, and the last 90 days of statement lines, with
     pull-to-refresh that keeps the numbers when it fails and the offline strip on top (`lib/features/home/`). The
     statement screen has a date-range picker, a lazy list per account with opening, money in, money out and closing, and
     "Share as PDF": the PDF is laid out in a background isolate from strings already translated on the main one
-    (`lib/features/statement/`). Still to do: the next contribution due, which needs the platform's `GET groups/{g}` to
-    send a next due date per schedule, and the approvals badge, which comes with loans.
+    (`lib/features/statement/`).
+  - 2026-12-05: the next payment and its due date under each contribution, and for officials an approvals card: how
+    many requests another official made wait for them, by kind (loans open the loans screen; the rest are decided on
+    the web), from the platform's `next_due` and `approvals_waiting` (313bbb4). With that, home is complete except the
+    read-model cache below.
 - [ ] Drift read-model cache, offline banner and pull-to-refresh.
   - 2026-12-03: the database is in place (`lib/core/storage/`, drift, ISO-8601 times with milliseconds) with the
     outbox and per-group sync cursors. The read-model tables, the offline banner and pull-to-refresh are still to do.

@@ -13,6 +13,7 @@ class GroupSummaryDto {
     required this.myBalances,
     required this.myContributions,
     this.totals,
+    this.approvalsWaiting,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$GroupSummaryDtoFromJson(json);
@@ -22,6 +23,7 @@ class GroupSummaryDto {
   final MemberBalancesDto myBalances;
   final List<ContributionStandingDto> myContributions;
   final GroupTotalsDto? totals;
+  final ApprovalsWaitingDto? approvalsWaiting;
 
   GroupSummary toDomain() => GroupSummary(
     group: group.toDomain(),
@@ -29,7 +31,48 @@ class GroupSummaryDto {
     balances: myBalances.toDomain(),
     contributions: [for (final standing in myContributions) standing.toDomain()],
     totals: totals?.toDomain(),
+    approvalsWaiting: approvalsWaiting?.toDomain(),
   );
+}
+
+/// `approvals_waiting`, for officials.
+@JsonSerializable(createToJson: false)
+class ApprovalsWaitingDto {
+  const new({required this.total, required this.byAction});
+
+  factory fromJson(Map<String, dynamic> json) => _$ApprovalsWaitingDtoFromJson(json);
+
+  final int total;
+
+  @JsonKey(fromJson: _counts)
+  final Map<String, int> byAction;
+
+  /// An object of counts; an empty one may arrive as `[]`, as PHP writes an empty array.
+  static Map<String, int> _counts(Object? json) => switch (json) {
+    final Map<String, dynamic> counts => counts.map((action, count) => MapEntry(action, count as int)),
+    [] => const {},
+    _ => throw FormatException('Not a map of counts', json),
+  };
+
+  ApprovalsWaiting toDomain() {
+    final byKind = <ApprovalKind, int>{};
+    for (final MapEntry(:key, :value) in byAction.entries) {
+      final kind = ApprovalKind.fromJson(key);
+      byKind[kind] = (byKind[kind] ?? 0) + value;
+    }
+    return ApprovalsWaiting(total: total, byKind: byKind);
+  }
+}
+
+/// A contribution's `next_due`.
+@JsonSerializable(createToJson: false)
+class NextDueDto {
+  const new({required this.on, required this.amount});
+
+  factory fromJson(Map<String, dynamic> json) => _$NextDueDtoFromJson(json);
+
+  final DateTime on;
+  final Money amount;
 }
 
 @JsonSerializable(createToJson: false)
@@ -108,6 +151,7 @@ class ContributionStandingDto {
     required this.paid,
     required this.arrears,
     required this.advance,
+    this.nextDue,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$ContributionStandingDtoFromJson(json);
@@ -117,6 +161,7 @@ class ContributionStandingDto {
   final Money paid;
   final Money arrears;
   final Money advance;
+  final NextDueDto? nextDue;
 
   ContributionStanding toDomain() => ContributionStanding(
     scheduleId: schedule.id,
@@ -125,6 +170,8 @@ class ContributionStandingDto {
     paid: paid,
     arrears: arrears,
     advance: advance,
+    nextDueOn: nextDue?.on,
+    nextDueAmount: nextDue?.amount,
   );
 }
 

@@ -53,7 +53,35 @@ abstract class GroupSummary with _$GroupSummary {
 
     /// Only for officials.
     GroupTotals? totals,
+
+    /// Only for officials: requests another official made, waiting for a second.
+    ApprovalsWaiting? approvalsWaiting,
   }) = _GroupSummary;
+}
+
+/// What kinds of request wait for an official as second official (platform SPEC §1).
+enum ApprovalKind {
+  loanApproval,
+  receiptAllocation,
+  issueResolution,
+  mgrPayout,
+  fineWaiver,
+  other;
+
+  static ApprovalKind fromJson(String value) => switch (value) {
+    'loan_approval' => loanApproval,
+    'receipt_allocation' => receiptAllocation,
+    'issue_resolution' => issueResolution,
+    'mgr_payout' => mgrPayout,
+    'fine_waiver' => fineWaiver,
+    _ => other,
+  };
+}
+
+/// The approvals badge on an official's home (app SPEC §3.2): how many requests wait, by kind.
+@freezed
+abstract class ApprovalsWaiting with _$ApprovalsWaiting {
+  const factory({required int total, required Map<ApprovalKind, int> byKind}) = _ApprovalsWaiting;
 }
 
 @freezed
@@ -72,6 +100,10 @@ abstract class ContributionStanding with _$ContributionStanding {
     required Money paid,
     required Money arrears,
     required Money advance,
+
+    /// The next due date on or after today and this member's amount; null for per-meeting or ended schedules.
+    DateTime? nextDueOn,
+    Money? nextDueAmount,
   }) = _ContributionStanding;
 }
 

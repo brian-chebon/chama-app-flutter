@@ -98,6 +98,14 @@ class ContributionsCard extends StatelessWidget {
                             color: theme.colorScheme.primary,
                           ),
                         },
+                        if ((standing.nextDueOn, standing.nextDueAmount) case (final on?, final amount?))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              l10n.homeNextDue(format(amount), MaterialLocalizations.of(context).formatMediumDate(on)),
+                              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -119,6 +127,54 @@ class ContributionsCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The approvals badge for officials (SPEC §3.2): requests another official made, waiting for a second. Loans are
+/// decided in the app ([onOpenLoans]); the other kinds on the web for now.
+class ApprovalsCard extends StatelessWidget {
+  const new({required this.waiting, this.onOpenLoans, super.key});
+
+  final ApprovalsWaiting waiting;
+  final VoidCallback? onOpenLoans;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return _Section(
+      title: l10n.homeApprovalsTitle(waiting.total),
+      children: [
+        Text(l10n.homeApprovalsHelp, style: Theme.of(context).textTheme.bodySmall),
+        for (final MapEntry(key: kind, value: count) in waiting.byKind.entries)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Badge(label: Text('$count'), child: Icon(_icon(kind))),
+            title: Text(_label(kind, l10n)),
+            subtitle: kind == ApprovalKind.loanApproval && onOpenLoans != null ? null : Text(l10n.homeApprovalsOnWeb),
+            trailing: kind == ApprovalKind.loanApproval && onOpenLoans != null ? const Icon(Icons.chevron_right) : null,
+            onTap: kind == ApprovalKind.loanApproval ? onOpenLoans : null,
+          ),
+      ],
+    );
+  }
+
+  static IconData _icon(ApprovalKind kind) => switch (kind) {
+    ApprovalKind.loanApproval => Icons.account_balance,
+    ApprovalKind.receiptAllocation => Icons.call_split,
+    ApprovalKind.issueResolution => Icons.rule,
+    ApprovalKind.mgrPayout => Icons.autorenew,
+    ApprovalKind.fineWaiver => Icons.money_off,
+    ApprovalKind.other => Icons.pending_actions,
+  };
+
+  static String _label(ApprovalKind kind, AppLocalizations l10n) => switch (kind) {
+    ApprovalKind.loanApproval => l10n.approvalLoan,
+    ApprovalKind.receiptAllocation => l10n.approvalReceipt,
+    ApprovalKind.issueResolution => l10n.approvalIssue,
+    ApprovalKind.mgrPayout => l10n.approvalMgr,
+    ApprovalKind.fineWaiver => l10n.approvalFine,
+    ApprovalKind.other => l10n.approvalOther,
+  };
 }
 
 /// The whole group's money, for officials (SPEC §3.2). Funds the group doesn't use, and receipts when none wait to be

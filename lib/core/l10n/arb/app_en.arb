@@ -1183,5 +1183,61 @@
         "example": "Monthly savings"
       }
     }
+  },
+  "homeNextDue": "Next: {amount} due {date}",
+  "@homeNextDue": {
+    "description": "Under a contribution on home: the next payment and its due date.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "5 Jan 2027"
+      }
+    }
+  },
+  "homeApprovalsTitle": "{count, plural, =1{1 request waits for you} other{{count} requests wait for you}}",
+  "@homeApprovalsTitle": {
+    "description": "Title of the officials' approvals card on home.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "homeApprovalsHelp": "Another official asked; you can be the second.",
+  "@homeApprovalsHelp": {
+    "description": "Under the approvals card's title."
+  },
+  "homeApprovalsOnWeb": "Decide these on the web.",
+  "@homeApprovalsOnWeb": {
+    "description": "Under a kind of request the app can't decide yet."
+  },
+  "approvalLoan": "Loans to approve",
+  "@approvalLoan": {
+    "description": "A kind of request waiting for a second official."
+  },
+  "approvalReceipt": "Payments to allocate",
+  "@approvalReceipt": {
+    "description": "A kind of request waiting for a second official."
+  },
+  "approvalIssue": "Reconciliation issues",
+  "@approvalIssue": {
+    "description": "A kind of request waiting for a second official."
+  },
+  "approvalMgr": "Merry-go-round payouts",
+  "@approvalMgr": {
+    "description": "A kind of request waiting for a second official."
+  },
+  "approvalFine": "Fine waivers",
+  "@approvalFine": {
+    "description": "A kind of request waiting for a second official."
+  },
+  "approvalOther": "Other requests",
+  "@approvalOther": {
+    "description": "Requests of a kind this version of the app doesn't know."
   }
 }

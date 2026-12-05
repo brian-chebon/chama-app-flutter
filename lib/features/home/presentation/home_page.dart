@@ -124,6 +124,8 @@ class _GroupHomeState extends State<_GroupHome> {
                     contributions: summary.contributions,
                     onPay: (scheduleId) => unawaited(context.push(Routes.pay(scheduleId))),
                   ),
+                if (summary.approvalsWaiting case final waiting? when waiting.total > 0)
+                  ApprovalsCard(waiting: waiting, onOpenLoans: () => unawaited(context.push(Routes.loans))),
                 if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
                 RecentActivityCard(
                   lines: recent,

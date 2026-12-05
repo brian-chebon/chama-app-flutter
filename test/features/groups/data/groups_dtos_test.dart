@@ -49,6 +49,31 @@ void main() {
       expect(standing.scheduleName, 'Monthly savings');
       expect(standing.expected, const Money.ofMinor(400000));
       expect(standing.arrears, const Money.ofMinor(400000));
+      expect(standing.nextDueOn, DateTime(2026, 5, 5));
+      expect(standing.nextDueAmount, const Money.ofMinor(100000));
+    });
+
+    test('reads the requests waiting for an official, an empty list of kinds as none', () {
+      final none = GroupSummaryDto.fromJson(apiObject('groups.show')).toDomain().approvalsWaiting!;
+      expect(none.total, 0);
+      expect(none.byKind, isEmpty);
+
+      final json = apiObject('groups.show')
+        ..['approvals_waiting'] = {
+          'total': 3,
+          'by_action': {'loan_approval': 1, 'receipt_allocation': 1, 'something_new': 1},
+        };
+      final waiting = GroupSummaryDto.fromJson(json).toDomain().approvalsWaiting!;
+
+      expect(waiting.total, 3);
+      expect(waiting.byKind, {ApprovalKind.loanApproval: 1, ApprovalKind.receiptAllocation: 1, ApprovalKind.other: 1});
+    });
+
+    test('reads a schedule with no next due date', () {
+      final json = apiObject('groups.show');
+      ((json['my_contributions'] as List<Object?>).single! as Map<String, dynamic>)['next_due'] = null;
+
+      expect(GroupSummaryDto.fromJson(json).toDomain().contributions.single.nextDueOn, isNull);
     });
 
     test("reads the official's group totals", () {

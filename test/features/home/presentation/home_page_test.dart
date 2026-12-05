@@ -36,6 +36,12 @@ void main() {
     expect(find.text('Treasurer in Umoja Women Group'), findsOneWidget);
     expect(find.text('KES 10,500.00'), findsOneWidget);
     expect(find.text('KES 500.00 in arrears'), findsOneWidget);
+    expect(find.text('Next: KES 1,000.00 due Sat, Dec 5'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Loans to approve'), 200);
+    expect(find.text('2 requests wait for you'), findsOneWidget);
+    expect(find.text('Payments to allocate'), findsOneWidget);
+    expect(find.text('Decide these on the web.'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Receipts to match'), 200);
     expect(find.text('Group totals'), findsOneWidget);
@@ -66,6 +72,7 @@ void main() {
     expect(find.text('KES 600.00 in arrears'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Recent activity'), 200);
     expect(find.text('Group totals'), findsNothing);
+    expect(find.textContaining('wait for you'), findsNothing);
   });
 
   testWidgets('says why home could not load, and tries again', (tester) async {

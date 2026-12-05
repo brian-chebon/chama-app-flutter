@@ -216,5 +216,15 @@
   "payFailedTitle": "Haijalipwa",
   "payFailedUnknown": "M-Pesa haikupokea malipo.",
   "payTryAgain": "Jaribu tena",
-  "payFor": "Lipa {schedule} kwa M-Pesa"
+  "payFor": "Lipa {schedule} kwa M-Pesa",
+  "homeNextDue": "Ijayo: {amount} tarehe {date}",
+  "homeApprovalsTitle": "{count, plural, =1{Ombi 1 linakusubiri} other{Maombi {count} yanakusubiri}}",
+  "homeApprovalsHelp": "Kiongozi mwingine aliomba; wewe unaweza kuwa wa pili.",
+  "homeApprovalsOnWeb": "Amua haya kwenye tovuti.",
+  "approvalLoan": "Mikopo ya kuidhinisha",
+  "approvalReceipt": "Malipo ya kugawa",
+  "approvalIssue": "Masuala ya ulinganisho",
+  "approvalMgr": "Malipo ya mzunguko",
+  "approvalFine": "Kusamehe faini",
+  "approvalOther": "Maombi mengine"
 }

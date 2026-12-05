@@ -152,6 +152,14 @@ final class _Schedule {
   final _Account account;
   final EntryType type;
 
+  /// The first due date on or after [today].
+  DateTime nextDue(DateTime today) {
+    final thisMonth = DateTime(today.year, today.month, dueDay);
+    return thisMonth.isBefore(DateTime(today.year, today.month, today.day))
+        ? DateTime(today.year, today.month + 1, dueDay)
+        : thisMonth;
+  }
+
   /// Each month's due date from [start]'s month up to [today].
   List<DateTime> dueDates(DateTime start, DateTime today) => [
     for (var month = start; !month.isAfter(today); month = DateTime(month.year, month.month + 1))
@@ -216,6 +224,8 @@ final class _GroupBuilder {
             paid: _paid(schedule),
             arrears: _atLeastZero(expected - _paid(schedule)),
             advance: _atLeastZero(_paid(schedule) - expected),
+            nextDueOn: schedule.nextDue(today),
+            nextDueAmount: schedule.amount,
           ),
     ];
 
@@ -230,6 +240,10 @@ final class _GroupBuilder {
       ),
       contributions: contributions,
       totals: membership.role.isOfficial ? _totals(contributions) : null,
+      // A loan and the unmatched M-Pesa receipt wait for a second official.
+      approvalsWaiting: membership.role.isOfficial
+          ? const ApprovalsWaiting(total: 2, byKind: {ApprovalKind.loanApproval: 1, ApprovalKind.receiptAllocation: 1})
+          : null,
     );
   }
 
