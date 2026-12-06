@@ -48,6 +48,9 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
    - my savings and my loan balance, the next contribution due and any arrears, and recent activity;
    - for officials, group totals and an approvals badge;
    - pull-to-refresh and an offline banner.
+   - **Built (2026-12-06):** the member's latest monthly note (the platform's SPEC §20c, `GET monthly-notes`) under
+     the balances: the AI's few sentences on last month, with "The figures" from the books it was written from, and
+     a line that the figures win if they disagree. Nothing shows before the first note or if it fails to load.
 3. **Pay with M-Pesa.**
    - The user enters an amount and a purpose: contribution, loan repayment, fine or merry-go-round.
    - The app calls `POST …/payments/stk` with an `Idempotency-Key`.

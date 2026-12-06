@@ -165,6 +165,8 @@ matching API pieces first.
   older versions stay on the web.
 - [x] Ask the records (added 2026-12-06, on the platform's SPEC §20a): ask from the home menu, wait (poll nudged by
   `AiAnswerReady`), read the answer with its quoted passages and their sources.
+- [x] Monthly note on home (added 2026-12-06, on the platform's SPEC §20c): the latest ready note under the
+  balances, with its figures; the demo has one on last month.
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
   - 2026-12-05: the in-app inbox (`/inbox`, the bell on home with the unread count) on the platform's
     `me/notifications`: opening a message marks it read, switches to its group and goes to its `path`, which is the

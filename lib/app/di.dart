@@ -46,6 +46,8 @@ import 'package:chama_ledger/features/meetings/domain/meetings.dart';
 import 'package:chama_ledger/features/meetings/domain/minutes_summary.dart';
 import 'package:chama_ledger/features/merry_go_round/data/merry_go_round_repositories.dart';
 import 'package:chama_ledger/features/merry_go_round/domain/merry_go_round.dart';
+import 'package:chama_ledger/features/monthly_notes/data/monthly_notes_repositories.dart';
+import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
 import 'package:chama_ledger/features/payments/data/payments_repositories.dart';
 import 'package:chama_ledger/features/payments/domain/payments.dart';
 import 'package:chama_ledger/features/reports/data/reports_repositories.dart';
@@ -112,6 +114,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo))
       ..registerLazySingleton<DocumentsRepository>(FakeDocumentsRepository.new)
       ..registerLazySingleton<AskRepository>(FakeAskRepository.new)
+      ..registerLazySingleton<MonthlyNotesRepository>(FakeMonthlyNotesRepository.new)
       ..registerLazySingleton<AccountRepository>(FakeAccountRepository.new)
       ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new)
       // The demo has no platform to listen to: its screens poll their fakes as before.
@@ -166,6 +169,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<ReportsRepository>(() => ApiReportsRepository(getIt<Dio>()))
       ..registerLazySingleton<DocumentsRepository>(() => ApiDocumentsRepository(getIt<Dio>()))
       ..registerLazySingleton<AskRepository>(() => ApiAskRepository(getIt<Dio>()))
+      ..registerLazySingleton<MonthlyNotesRepository>(() => ApiMonthlyNotesRepository(getIt<Dio>()))
       ..registerLazySingleton<AccountRepository>(() => ApiAccountRepository(getIt<Dio>()))
       ..registerLazySingleton<InvitesRepository>(() => ApiInvitesRepository(getIt<Dio>()))
       ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))

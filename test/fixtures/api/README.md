@@ -18,3 +18,5 @@ request); the copies here keep the older ids.
 `documents.index.json` is the documented answer of `GET groups/{g}/documents` (the current version of each document), from 2026-12-06.
 
 `ask.store.json`, `ai-requests.show.json` and `ai-requests.index.json` are the documented answers of `POST groups/{g}/ask` and `GET groups/{g}/ai-requests[/{id}]` (a question to the records, answered by the platform's fake driver with one quote), from 2026-12-06.
+
+`monthly-notes.index.json` is the documented answer of `GET groups/{g}/monthly-notes` (the member's notes on past months, written by the platform's fake driver from the figures in `facts`), from 2026-12-06.

@@ -6,6 +6,7 @@ import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/offline_banner.dart';
+import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/live_refresh.dart';
@@ -18,6 +19,8 @@ import 'package:chama_ledger/features/home/presentation/home_sections.dart';
 import 'package:chama_ledger/features/inbox/presentation/inbox_page.dart';
 import 'package:chama_ledger/features/invites/domain/invites.dart';
 import 'package:chama_ledger/features/invites/presentation/pending_invites.dart';
+import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
+import 'package:chama_ledger/features/monthly_notes/presentation/monthly_note_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,10 +31,13 @@ import 'package:material_ui/material_ui.dart';
 class HomePage extends StatelessWidget {
   /// [network] drives the offline strip; the demo, which needs no network, has none. [invites] shows the invites
   /// waiting for an answer above everything else.
-  const new({super.key, this.network, this.invites});
+  const new({super.key, this.network, this.invites, this.notes});
 
   final NetworkStatus? network;
   final InvitesRepository? invites;
+
+  /// The member's monthly note on home; none in tests that don't need it.
+  final MonthlyNotesRepository? notes;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +64,11 @@ class HomePage extends StatelessWidget {
                     message: l10n.groupsEmptyMessage,
                   ),
                   // Keyed by group: switching group starts that group's home afresh.
-                  GroupsLoaded(:final selected) => _GroupHome(key: ValueKey(selected.id), membership: selected),
+                  GroupsLoaded(:final selected) => _GroupHome(
+                    key: ValueKey(selected.id),
+                    membership: selected,
+                    notes: notes,
+                  ),
                 },
               ),
             ),
@@ -70,19 +80,24 @@ class HomePage extends StatelessWidget {
 }
 
 class _GroupHome extends StatefulWidget {
-  const new({required this.membership, super.key});
+  const new({required this.membership, this.notes, super.key});
 
   final Membership membership;
+  final MonthlyNotesRepository? notes;
 
   @override
   State<_GroupHome> createState() => _GroupHomeState();
 }
 
 class _GroupHomeState extends State<_GroupHome> {
+  /// Asked for with home's own numbers, so both arrive together.
+  Future<Result<List<MonthlyNote>>>? _notes;
+
   @override
   void initState() {
     super.initState();
     unawaited(context.read<HomeCubit>().load(widget.membership));
+    _notes = widget.notes?.mine(widget.membership.group.id);
   }
 
   @override
@@ -130,6 +145,7 @@ class _GroupHomeState extends State<_GroupHome> {
                     ),
                   ),
                   BalancesCard(balances: summary.balances),
+                  if (_notes case final notes?) MonthlyNoteCard(notes: notes),
                   if (summary.contributions.isNotEmpty)
                     ContributionsCard(
                       contributions: summary.contributions,

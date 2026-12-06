@@ -20,6 +20,8 @@ import 'package:chama_ledger/features/groups/data/fake_groups_repository.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/meetings/data/minutes_summaries.dart';
 import 'package:chama_ledger/features/meetings/domain/minutes_summary.dart';
+import 'package:chama_ledger/features/monthly_notes/data/monthly_notes_repositories.dart';
+import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
 import 'package:chama_ledger/features/statement/data/api_statement_repository.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
@@ -51,6 +53,7 @@ void main() {
     expect(getIt<MinutesSummaries>(), isA<FakeMinutesSummaries>());
     expect(getIt<DocumentsRepository>(), isA<FakeDocumentsRepository>());
     expect(getIt<AskRepository>(), isA<FakeAskRepository>());
+    expect(getIt<MonthlyNotesRepository>(), isA<FakeMonthlyNotesRepository>());
     expect(getIt<SessionStore>(), isA<InMemorySessionStore>());
     // Registered for every flavor so the auth feature can always listen; nothing fires it in the demo.
     expect(getIt.isRegistered<SessionExpiry>(), isTrue);
@@ -75,6 +78,7 @@ void main() {
     expect(getIt<MinutesSummaries>(), isA<ApiMinutesSummaries>());
     expect(getIt<DocumentsRepository>(), isA<ApiDocumentsRepository>());
     expect(getIt<AskRepository>(), isA<ApiAskRepository>());
+    expect(getIt<MonthlyNotesRepository>(), isA<ApiMonthlyNotesRepository>());
     expect(getIt<Dio>().options.baseUrl, 'http://10.0.2.2/api/v1/');
     expect(getIt.isRegistered<SessionExpiry>(), isTrue);
   });

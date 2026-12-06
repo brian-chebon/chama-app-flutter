@@ -1943,5 +1943,23 @@
   "askLeftOut": "Some older records were too long to include in this answer.",
   "@askLeftOut": {
     "description": "When some records did not fit."
+  },
+  "monthlyNoteTitle": "My month: {month}",
+  "@monthlyNoteTitle": {
+    "description": "Title of the monthly note card on home.",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "March 2026"
+      }
+    }
+  },
+  "monthlyNoteFigures": "The figures",
+  "@monthlyNoteFigures": {
+    "description": "Opens the figures the monthly note was written from."
+  },
+  "monthlyNoteFiguresWin": "Written by AI from these figures, which come from the group's books. If they disagree, the figures are right.",
+  "@monthlyNoteFiguresWin": {
+    "description": "Under the figures of the monthly note."
   }
 }

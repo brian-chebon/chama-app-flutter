@@ -34,6 +34,7 @@ import 'package:chama_ledger/features/meetings/presentation/meeting_page.dart';
 import 'package:chama_ledger/features/meetings/presentation/meetings_page.dart';
 import 'package:chama_ledger/features/meetings/presentation/minutes_summary_cubit.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
+import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
 import 'package:chama_ledger/features/reports/presentation/reports_page.dart';
 import 'package:chama_ledger/features/settings/presentation/close_account_cubit.dart';
@@ -126,6 +127,7 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
                 child: HomePage(
                   network: getIt.isRegistered<NetworkStatus>() ? getIt() : null,
                   invites: getIt.isRegistered<InvitesRepository>() ? getIt() : null,
+                  notes: getIt.isRegistered<MonthlyNotesRepository>() ? getIt() : null,
                 ),
               ),
             ),

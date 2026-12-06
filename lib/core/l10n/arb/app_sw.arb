@@ -362,5 +362,8 @@
   "askStillWorking": "Bado inashughulikiwa. Angalia tena baada ya dakika moja.",
   "askCheckAgain": "Angalia tena",
   "askFromRecords": "Kutoka kwenye kumbukumbu",
-  "askLeftOut": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili."
+  "askLeftOut": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili.",
+  "monthlyNoteTitle": "Mwezi wangu: {month}",
+  "monthlyNoteFigures": "Takwimu",
+  "monthlyNoteFiguresWin": "Umeandikwa na AI kutoka kwa takwimu hizi, ambazo zinatoka kwenye vitabu vya kikundi. Zikitofautiana, takwimu ndizo sahihi."
 }
