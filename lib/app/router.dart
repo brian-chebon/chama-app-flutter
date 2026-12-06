@@ -24,9 +24,11 @@ import 'package:chama_ledger/features/loans/presentation/apply_loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_page.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_page.dart';
 import 'package:chama_ledger/features/meetings/domain/meetings.dart';
+import 'package:chama_ledger/features/meetings/domain/minutes_summary.dart';
 import 'package:chama_ledger/features/meetings/presentation/meeting_cubit.dart';
 import 'package:chama_ledger/features/meetings/presentation/meeting_page.dart';
 import 'package:chama_ledger/features/meetings/presentation/meetings_page.dart';
+import 'package:chama_ledger/features/meetings/presentation/minutes_summary_cubit.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
 import 'package:chama_ledger/features/reports/presentation/reports_page.dart';
@@ -153,19 +155,36 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(
               path: '/meetings/:id',
               builder: (context, state) => switch (context.read<GroupsCubit>().state) {
-                GroupsLoaded(:final selected) => BlocProvider(
+                GroupsLoaded(:final selected) => MultiBlocProvider(
                   key: ValueKey('${selected.group.id}/${state.pathParameters['id']}'),
-                  create: (context) {
-                    final cubit = MeetingCubit(
-                      getIt<MeetingsRepository>(),
-                      selected.group.id,
-                      state.pathParameters['id']!,
-                      official: selected.role.isOfficial,
-                      live: appRealtime.group(selected.group.id),
-                    );
-                    unawaited(cubit.load());
-                    return cubit;
-                  },
+                  providers: [
+                    BlocProvider(
+                      create: (context) {
+                        final cubit = MeetingCubit(
+                          getIt<MeetingsRepository>(),
+                          selected.group.id,
+                          state.pathParameters['id']!,
+                          official: selected.role.isOfficial,
+                          live: appRealtime.group(selected.group.id),
+                        );
+                        unawaited(cubit.load());
+                        return cubit;
+                      },
+                    ),
+                    // Made only when the page shows the AI card: an official, with draft minutes.
+                    BlocProvider(
+                      create: (context) {
+                        final cubit = MinutesSummaryCubit(
+                          getIt<MinutesSummaries>(),
+                          selected.group.id,
+                          state.pathParameters['id']!,
+                          live: appRealtime.mine(),
+                        );
+                        unawaited(cubit.load());
+                        return cubit;
+                      },
+                    ),
+                  ],
                   child: const MeetingPage(),
                 ),
                 _ => const Scaffold(),

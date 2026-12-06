@@ -100,12 +100,22 @@ final class ApiMeetingsRepository implements MeetingsRepository {
   }
 }
 
-/// The demo's meetings: three held last months with published minutes, and next month's.
+/// The demo's meetings: three held last months and next month's. Last month's minutes are still a draft, which only
+/// officials see (and can have summarised by AI); the older ones are published.
 final class FakeMeetingsRepository extends FakeRepository implements MeetingsRepository {
   new(this._demo, {super.latency});
 
   final DemoData _demo;
   final _marks = <String, Map<String, AttendanceStatus>>{};
+
+  /// Last month's notes as the secretary typed them, the same as the platform's demo sandbox.
+  static const draftNotes =
+      'The chairperson opened the meeting at 2 pm.\n'
+      'Agreed to raise the merry-go-round contribution to KES 1,200 from next month.\n'
+      'The treasurer will bank the cash collected today by Friday.\n'
+      'Resolved that members who pay after the 20th pay a KES 100 late fee.\n'
+      'The secretary will send every member the new contribution dates.\n'
+      'The meeting closed at 4 pm.';
 
   static const _names = [
     ('demo-m-01', '0001', 'Neema Mfano'),
@@ -164,12 +174,16 @@ final class FakeMeetingsRepository extends FakeRepository implements MeetingsRep
         counts: {for (final s in AttendanceStatus.values) s: marks.where((m) => m.status == s).length},
         attendance: official ? marks : const [],
         myAttendance: marks.last.status,
-        minutes: Minutes(
-          status: 'published',
-          body: 'The chairperson opened the meeting at 2 pm.\nMembers in arrears were reminded to pay.',
-          resolutions: const ['Members in arrears pay by the 20th.'],
-          publishedAt: at.add(const Duration(days: 1)),
-        ),
+        minutes: switch ((monthsAgo, official)) {
+          (1, true) => const Minutes(status: 'draft', body: draftNotes, resolutions: []),
+          (1, false) => null,
+          _ => Minutes(
+            status: 'published',
+            body: 'The chairperson opened the meeting at 2 pm.\nMembers in arrears were reminded to pay.',
+            resolutions: const ['Members in arrears pay by the 20th.'],
+            publishedAt: at.add(const Duration(days: 1)),
+          ),
+        },
       );
     }
 

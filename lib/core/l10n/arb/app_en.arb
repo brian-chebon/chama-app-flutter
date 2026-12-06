@@ -1790,5 +1790,74 @@
   "liveUpdates": "Live",
   "@liveUpdates": {
     "description": "Shown on a screen while it updates by itself over the live connection (the meeting board)."
+  },
+  "meetingAiTitle": "AI summary",
+  "@meetingAiTitle": {
+    "description": "Heading of the card where an official asks the AI to summarise the draft notes."
+  },
+  "meetingAiHelp": "Made from the saved notes: decisions, action items and amounts, in English and Kiswahili. Check it before you use it.",
+  "@meetingAiHelp": {
+    "description": "Under the AI summary heading."
+  },
+  "meetingAiAsk": "Summarise with AI",
+  "@meetingAiAsk": {
+    "description": "Button that asks the AI for a summary of the notes."
+  },
+  "meetingAiAgain": "Summarise again",
+  "@meetingAiAgain": {
+    "description": "Button to ask again, after the notes changed or the last attempt failed."
+  },
+  "meetingAiMaking": "Making the summary…",
+  "@meetingAiMaking": {
+    "description": "While the summary is being made in the background."
+  },
+  "meetingAiCheckAgain": "Check again",
+  "@meetingAiCheckAgain": {
+    "description": "When the summary is taking long and the app stopped checking by itself."
+  },
+  "meetingAiStale": "The notes changed after this was made",
+  "@meetingAiStale": {
+    "description": "On a summary made from older notes."
+  },
+  "meetingAiEnglish": "English",
+  "@meetingAiEnglish": {
+    "description": "Language choice for the summary: always the language's own name."
+  },
+  "meetingAiSwahili": "Kiswahili",
+  "@meetingAiSwahili": {
+    "description": "Language choice for the summary: always the language's own name."
+  },
+  "meetingAiDecisions": "Decisions",
+  "@meetingAiDecisions": {
+    "description": "Heading over the decisions the AI found."
+  },
+  "meetingAiActions": "Action items",
+  "@meetingAiActions": {
+    "description": "Heading over the tasks the AI found."
+  },
+  "meetingAiAmounts": "Amounts mentioned",
+  "@meetingAiAmounts": {
+    "description": "Heading over the amounts of money the notes mentioned."
+  },
+  "meetingAiDue": "by {date}",
+  "@meetingAiDue": {
+    "description": "When a task is due, as the notes wrote the date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingAiCheck": "The AI can be wrong: the secretary checks the minutes before they are published.",
+  "@meetingAiCheck": {
+    "description": "Under a summary."
+  },
+  "meetingAiCopy": "Copy for the minutes",
+  "@meetingAiCopy": {
+    "description": "Button that copies the summary, written out as minutes."
+  },
+  "meetingAiCopied": "Copied. Paste it into the draft minutes on the web, then edit and save.",
+  "@meetingAiCopied": {
+    "description": "After copying the summary."
   }
 }

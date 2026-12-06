@@ -68,6 +68,8 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
    - **live meeting mode**: a real-time board of contributions;
    - minutes: read them, and the secretary can record a voice note. It uploads with a pre-signed URL, and the AI summary
      appears once reviewed.
+   - **Built (2026-12-06):** officials see an AI summary card under draft minutes: ask, wait (polling, or the live
+     `MinutesSummaryReady`), read it in either language and copy it for the minutes. Members never see drafts.
 8. **Treasurer offline mode:**
    - record cash contributions per member during a meeting, with no connection;
    - a queue screen shows each write as pending, synced or rejected (with the reason);

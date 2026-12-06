@@ -178,6 +178,12 @@ matching API pieces first.
     waiting for an answer. The manifest claims `https://<appLinkHost>/join/` with `autoVerify`; the platform serves
     `assetlinks.json` and the join page. Still to do: check verification on a phone once the Play signing key exists.
 - [ ] Voice-note minutes: record and upload. AI summary display and the Ask screen with sources (§3.7, §3.9).
+  - 2026-12-06: AI summary of the draft minutes (platform §20b, ADR 0014). On a meeting whose minutes are still a
+    draft, an official asks (`POST meetings/{id}/minutes/summary`) and the card follows it until it is made: a poll
+    every 4 s for up to 3 minutes, ended early by `MinutesSummaryReady` on their own channel, then "Check again". It
+    shows the summary, decisions, action items (owner, due) and amounts in English or Kiswahili, says when the notes
+    changed since, and copies the text for the minutes, which are still edited and published on the web. The demo's
+    last meeting has draft minutes for officials and a fake summary. Still to do: voice notes and the Ask screen.
 - [ ] Accessibility pass: a TalkBack walk-through, text scale 200% and contrast. Brian reviews the Kiswahili copy.
   - 2026-12-05: `test/app/screens_accessibility_test.dart` opens every screen in the home menu (and settings, close
     account, join) on a 360 dp phone at 100% and 200% text, light and dark, checking tap targets, labels, contrast and

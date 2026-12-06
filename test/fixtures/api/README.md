@@ -7,3 +7,8 @@ test here. When the platform changes them, copy them again and update the commit
 `realtime.json`, `realtime.off.json` and `broadcasting.auth.json` are the documented examples of `GET realtime` and
 `POST broadcasting/auth` (platform ADR 0013), which the platform writes inline on its controllers
 (`app/Http/Controllers/Api/V1/Realtime/`) rather than in `docs/api/responses/`.
+
+`meetings.minutes.summary.json` and `meetings.minutes.summary.store.json` are the AI summary's documented responses
+(`GET` and `POST meetings/{id}/minutes/summary`, platform ADR 0014) from the platform's 2026-12-06 AI slice. That slice
+also rewrote the platform's other examples, whose ids moved (its audit log takes an id per official
+request); the copies here keep the older ids.

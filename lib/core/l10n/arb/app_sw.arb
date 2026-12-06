@@ -328,5 +328,21 @@
   "closeAccountConfirm": "Funga akaunti yangu",
   "closeAccountSendAgain": "Tuma nambari tena",
   "closeAccountDone": "Akaunti yako imefungwa.",
-  "liveUpdates": "Moja kwa moja"
+  "liveUpdates": "Moja kwa moja",
+  "meetingAiTitle": "Muhtasari wa AI",
+  "meetingAiHelp": "Unatokana na maelezo yaliyohifadhiwa: maamuzi, kazi za kufanya na kiasi cha pesa, kwa Kiingereza na Kiswahili. Upitie kabla ya kuutumia.",
+  "meetingAiAsk": "Fupisha kwa AI",
+  "meetingAiAgain": "Fupisha tena",
+  "meetingAiMaking": "Muhtasari unaandaliwa…",
+  "meetingAiCheckAgain": "Angalia tena",
+  "meetingAiStale": "Maelezo yamebadilika baada ya muhtasari huu kuandaliwa",
+  "meetingAiEnglish": "English",
+  "meetingAiSwahili": "Kiswahili",
+  "meetingAiDecisions": "Maamuzi",
+  "meetingAiActions": "Kazi za kufanya",
+  "meetingAiAmounts": "Kiasi kilichotajwa",
+  "meetingAiDue": "kufikia {date}",
+  "meetingAiCheck": "AI inaweza kukosea: katibu hupitia kumbukumbu kabla hazijachapishwa.",
+  "meetingAiCopy": "Nakili kwa kumbukumbu",
+  "meetingAiCopied": "Imenakiliwa. Ibandike kwenye rasimu ya kumbukumbu kwenye tovuti, kisha uirekebishe na kuihifadhi."
 }

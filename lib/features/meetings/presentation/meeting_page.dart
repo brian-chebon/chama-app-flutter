@@ -8,6 +8,7 @@ import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/meetings/domain/meetings.dart';
 import 'package:chama_ledger/features/meetings/presentation/meeting_cubit.dart';
 import 'package:chama_ledger/features/meetings/presentation/meeting_labels.dart';
+import 'package:chama_ledger/features/meetings/presentation/minutes_summary_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,6 +97,12 @@ class _Details extends StatelessWidget {
             _Heading(l10n.meetingResolutions),
             for (final (i, r) in minutes.resolutions.indexed) Text('${i + 1}. $r'),
           ],
+          // Officials can have the draft summarised by AI while it can still change (platform SPEC §20b).
+          if (context.read<MeetingCubit>().official &&
+              minutes.status != 'published' &&
+              meeting.status != MeetingStatus.cancelled &&
+              minutes.body.trim().isNotEmpty)
+            const MinutesSummaryCard(),
         ],
       ],
     );
