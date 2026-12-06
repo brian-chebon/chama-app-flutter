@@ -78,6 +78,9 @@ void main() {
       expect(find.text('Surplus'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Balanced'), 200);
       expect(find.text('Balanced'), findsOneWidget);
+      // The app shows today's books; the officials' downloads are on the web.
+      await tester.scrollUntilVisible(find.textContaining('CSV, Excel or PDF'), 200);
+      expect(find.text('Other dates, and downloads as CSV, Excel or PDF, are on the web.'), findsOneWidget);
     });
   });
 }

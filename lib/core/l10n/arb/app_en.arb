@@ -1546,6 +1546,10 @@
   "@reportsOutOfBalance": {
     "description": "Debits differ from credits."
   },
+  "reportsOnTheWeb": "Other dates, and downloads as CSV, Excel or PDF, are on the web.",
+  "@reportsOnTheWeb": {
+    "description": "Footer of the reports screen: the app shows today's books only."
+  },
   "reportsDebitsCredits": "Debits {debit} · credits {credit}",
   "@reportsDebitsCredits": {
     "description": "Trial balance totals.",

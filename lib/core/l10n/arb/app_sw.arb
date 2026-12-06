@@ -280,6 +280,7 @@
   "reportsTrialBalance": "Mizani ya majaribio",
   "reportsBalanced": "Imelingana",
   "reportsOutOfBalance": "Haijalingana",
+  "reportsOnTheWeb": "Tarehe nyingine, na kupakua kama CSV, Excel au PDF, viko kwenye tovuti.",
   "reportsDebitsCredits": "Deni {debit} · mikopo {credit}",
   "settingsTitle": "Mipangilio",
   "settingsSecurity": "Usalama",

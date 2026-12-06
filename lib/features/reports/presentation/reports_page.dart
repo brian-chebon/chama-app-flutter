@@ -12,7 +12,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The group's books for officials (the platform's SPEC §19): the loan portfolio with PAR30, income since 1 January,
-/// the balance sheet and the trial balance, as of today. CSV downloads and other dates are on the web.
+/// the balance sheet and the trial balance, as of today. Other dates and the CSV, Excel and PDF downloads are on the web,
+/// and the footer says so; an `export_ready` inbox message opens here.
 class ReportsPage extends StatelessWidget {
   const new({super.key});
 
@@ -106,6 +107,10 @@ class _ReportsState extends State<_Reports> {
           ),
           title: Text(reports.balanced ? l10n.reportsBalanced : l10n.reportsOutOfBalance),
           subtitle: Text(l10n.reportsDebitsCredits(format(reports.totalDebit), format(reports.totalCredit))),
+        ),
+        ListTile(
+          leading: const Icon(Icons.open_in_browser),
+          title: Text(l10n.reportsOnTheWeb, style: theme.textTheme.bodySmall),
         ),
       ],
     );
