@@ -351,5 +351,16 @@
   "documentsKindBylaws": "Sheria ndogo",
   "documentsKindOther": "Nyingine",
   "documentsUploadOnWeb": "Viongozi hupakia nyaraka mpya na matoleo mapya kwenye wavuti.",
-  "documentsDetails": "{kind} · toleo {version} · {size}"
+  "documentsDetails": "{kind} · toleo {version} · {size}",
+  "askTitle": "Uliza kumbukumbu",
+  "askIntro": "Uliza kuhusu katiba ya kikundi, sheria ndogo au kumbukumbu za mikutano za mwaka uliopita. Jibu linazinukuu ili uweze kulihakiki. Ni wewe tu unayeona maswali yako.",
+  "askQuestionLabel": "Swali lako",
+  "askHint": "Kwa mfano: ninaweza kukopa kiasi gani?",
+  "askSend": "Tuma swali",
+  "askCheckQuotes": "Majibu yanatoka kwenye kumbukumbu pekee, na yanaweza kukosea: hakiki manukuu.",
+  "askLooking": "Inatafuta kwenye kumbukumbu…",
+  "askStillWorking": "Bado inashughulikiwa. Angalia tena baada ya dakika moja.",
+  "askCheckAgain": "Angalia tena",
+  "askFromRecords": "Kutoka kwenye kumbukumbu",
+  "askLeftOut": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili."
 }

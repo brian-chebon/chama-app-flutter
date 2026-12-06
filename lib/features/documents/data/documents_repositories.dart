@@ -87,6 +87,11 @@ final class FakeDocumentsRepository extends FakeRepository implements DocumentsR
     ),
   ];
 
+  /// Each demo document's title and text, for the demo's answers to questions (FakeAskRepository).
+  static Iterable<(String, String)> get demoTexts => [
+    for (final (d, text) in _documents) ('${d.title} (version ${d.version})', text),
+  ];
+
   @override
   Future<Result<List<GroupDocument>>> list(String groupId) => respond(() => Ok([for (final (d, _) in _documents) d]));
 

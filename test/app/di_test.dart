@@ -7,6 +7,8 @@ import 'package:chama_ledger/core/realtime/pusher_realtime.dart';
 import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/storage/response_cache.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
+import 'package:chama_ledger/features/ask/data/ask_repositories.dart';
+import 'package:chama_ledger/features/ask/domain/ask.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/fake_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/in_memory_session_store.dart';
@@ -48,6 +50,7 @@ void main() {
     expect(getIt<Realtime>(), isA<NoRealtime>());
     expect(getIt<MinutesSummaries>(), isA<FakeMinutesSummaries>());
     expect(getIt<DocumentsRepository>(), isA<FakeDocumentsRepository>());
+    expect(getIt<AskRepository>(), isA<FakeAskRepository>());
     expect(getIt<SessionStore>(), isA<InMemorySessionStore>());
     // Registered for every flavor so the auth feature can always listen; nothing fires it in the demo.
     expect(getIt.isRegistered<SessionExpiry>(), isTrue);
@@ -71,6 +74,7 @@ void main() {
     expect(getIt<Realtime>(), isA<PusherRealtime>());
     expect(getIt<MinutesSummaries>(), isA<ApiMinutesSummaries>());
     expect(getIt<DocumentsRepository>(), isA<ApiDocumentsRepository>());
+    expect(getIt<AskRepository>(), isA<ApiAskRepository>());
     expect(getIt<Dio>().options.baseUrl, 'http://10.0.2.2/api/v1/');
     expect(getIt.isRegistered<SessionExpiry>(), isTrue);
   });

@@ -155,7 +155,7 @@ class _GroupHomeState extends State<_GroupHome> {
   static const double _maxContentWidth = 640;
 }
 
-enum _MenuItem { pay, loans, merryGoRound, meetings, fines, documents, reports, recordCash, settings }
+enum _MenuItem { pay, loans, merryGoRound, meetings, fines, documents, ask, reports, recordCash, settings }
 
 /// The group's screens, and settings (SPEC §3.12).
 class _HomeMenu extends StatelessWidget {
@@ -180,6 +180,8 @@ class _HomeMenu extends StatelessWidget {
             unawaited(context.push(Routes.fines));
           case _MenuItem.documents:
             unawaited(context.push(Routes.documents));
+          case _MenuItem.ask:
+            unawaited(context.push(Routes.ask));
           case _MenuItem.reports:
             unawaited(context.push(Routes.reports));
           case _MenuItem.recordCash:
@@ -195,6 +197,7 @@ class _HomeMenu extends StatelessWidget {
         PopupMenuItem(value: _MenuItem.meetings, child: Text(l10n.meetingsTitle)),
         PopupMenuItem(value: _MenuItem.fines, child: Text(l10n.finesTitle)),
         PopupMenuItem(value: _MenuItem.documents, child: Text(l10n.documentsTitle)),
+        PopupMenuItem(value: _MenuItem.ask, child: Text(l10n.askTitle)),
         if (context.read<GroupsCubit>().state case GroupsLoaded(:final selected) when selected.role.isOfficial)
           PopupMenuItem(value: _MenuItem.reports, child: Text(l10n.reportsTitle)),
         if (context.read<GroupsCubit>().state case GroupsLoaded(:final selected)

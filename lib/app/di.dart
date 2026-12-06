@@ -14,6 +14,8 @@ import 'package:chama_ledger/core/storage/drift_read_model_sink.dart';
 import 'package:chama_ledger/core/storage/response_cache.dart';
 import 'package:chama_ledger/core/sync/dio_sync_transport.dart';
 import 'package:chama_ledger/core/sync/sync_engines.dart';
+import 'package:chama_ledger/features/ask/data/ask_repositories.dart';
+import 'package:chama_ledger/features/ask/domain/ask.dart';
 import 'package:chama_ledger/features/auth/data/api_auth_repository.dart';
 import 'package:chama_ledger/features/auth/data/app_lock_fakes.dart';
 import 'package:chama_ledger/features/auth/data/cache_clearing_session_store.dart';
@@ -109,6 +111,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<InboxRepository>(() => FakeInboxRepository(demo))
       ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo))
       ..registerLazySingleton<DocumentsRepository>(FakeDocumentsRepository.new)
+      ..registerLazySingleton<AskRepository>(FakeAskRepository.new)
       ..registerLazySingleton<AccountRepository>(FakeAccountRepository.new)
       ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new)
       // The demo has no platform to listen to: its screens poll their fakes as before.
@@ -162,6 +165,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<InboxRepository>(() => ApiInboxRepository(getIt<Dio>()))
       ..registerLazySingleton<ReportsRepository>(() => ApiReportsRepository(getIt<Dio>()))
       ..registerLazySingleton<DocumentsRepository>(() => ApiDocumentsRepository(getIt<Dio>()))
+      ..registerLazySingleton<AskRepository>(() => ApiAskRepository(getIt<Dio>()))
       ..registerLazySingleton<AccountRepository>(() => ApiAccountRepository(getIt<Dio>()))
       ..registerLazySingleton<InvitesRepository>(() => ApiInvitesRepository(getIt<Dio>()))
       ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))

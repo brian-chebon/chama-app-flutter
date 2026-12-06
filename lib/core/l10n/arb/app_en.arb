@@ -1899,5 +1899,49 @@
         "example": "12 KB"
       }
     }
+  },
+  "askTitle": "Ask the records",
+  "@askTitle": {
+    "description": "Title of the Ask screen and its menu item."
+  },
+  "askIntro": "Ask about the group's constitution, by-laws or the last year's minutes. The answer quotes them, so you can check it. Only you see your questions.",
+  "@askIntro": {
+    "description": "At the top of the Ask screen."
+  },
+  "askQuestionLabel": "Your question",
+  "@askQuestionLabel": {
+    "description": "Label of the question field."
+  },
+  "askHint": "For example: how much can I borrow?",
+  "@askHint": {
+    "description": "Hint in the empty question field."
+  },
+  "askSend": "Send question",
+  "@askSend": {
+    "description": "Button that sends the question."
+  },
+  "askCheckQuotes": "Answers come from the records only, and can be wrong: check the quotes.",
+  "@askCheckQuotes": {
+    "description": "Under the send button."
+  },
+  "askLooking": "Looking through the records…",
+  "@askLooking": {
+    "description": "While an answer is being made."
+  },
+  "askStillWorking": "Still working on it. Check again in a minute.",
+  "@askStillWorking": {
+    "description": "When the app stopped checking for an answer."
+  },
+  "askCheckAgain": "Check again",
+  "@askCheckAgain": {
+    "description": "Button to check for the answer again."
+  },
+  "askFromRecords": "From the records",
+  "@askFromRecords": {
+    "description": "Above the quoted passages."
+  },
+  "askLeftOut": "Some older records were too long to include in this answer.",
+  "@askLeftOut": {
+    "description": "When some records did not fit."
   }
 }

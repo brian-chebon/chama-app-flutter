@@ -76,6 +76,10 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
    - a manual "sync now" button.
 9. **Ask:** a question about the group's constitution or minutes. The answer comes from the server, with cited
    passages; show the sources.
+   - **Built (2026-12-06):** "Ask the records" from the home menu, for every member (the platform's `POST ask` and
+     `GET ai-requests[/{id}]`). The answer is made in the background: the screen checks every 3 s for up to 3 minutes,
+     and the live `AiAnswerReady` on the person's own channel ends the wait at once. Each answer shows the passages it
+     quotes with the record they came from. One question at a time; only the asker sees their questions.
    - **Documents (built 2026-12-06):** the group's constitution, by-laws and other papers from the home menu, for every
      member (the platform's `GET documents`): the current version of each, constitution first. Text and Markdown open
      in the app; a PDF goes to the share sheet. Officials upload on the web.
