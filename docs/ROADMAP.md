@@ -193,7 +193,8 @@ matching API pieces first.
     every 4 s for up to 3 minutes, ended early by `MinutesSummaryReady` on their own channel, then "Check again". It
     shows the summary, decisions, action items (owner, due) and amounts in English or Kiswahili, says when the notes
     changed since, and copies the text for the minutes, which are still edited and published on the web. The demo's
-    last meeting has draft minutes for officials and a fake summary. Still to do: voice notes and the Ask screen.
+    last meeting has draft minutes for officials and a fake summary. The Ask screen with sources is built too (see
+    Ask the records above). Still to do: voice notes, which wait for the platform's transcriber (§21).
 - [ ] Accessibility pass: a TalkBack walk-through, text scale 200% and contrast. Brian reviews the Kiswahili copy.
   - 2026-12-05: `test/app/screens_accessibility_test.dart` opens every screen in the home menu (and settings, close
     account, join) on a 360 dp phone at 100% and 200% text, light and dark, checking tap targets, labels, contrast and
