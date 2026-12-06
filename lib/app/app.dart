@@ -11,6 +11,7 @@ import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/lock_screen.dart';
 import 'package:chama_ledger/features/settings/domain/display.dart';
 import 'package:chama_ledger/features/settings/presentation/display_cubit.dart';
+import 'package:chama_ledger/features/settings/presentation/platform_language.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +40,11 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
   late final DisplayCubit _display = DisplayCubit(getIt());
   late final StreamListenable _authChanges = StreamListenable(_auth.stream);
   late final StreamSubscription<AuthState> _lockFollowsAuth;
+  late final List<StreamSubscription<Object>> _languageFollows;
+  late final PlatformLanguage _platformLanguage = PlatformLanguage(
+    getIt(),
+    phoneLanguage: () => WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+  );
   late final StreamSubscription<void> _sessionExpiry;
 
   // Made once: building a router on every rebuild would throw away the navigation stack.
@@ -60,6 +66,11 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     // A 401 from the API client signs the person out (SPEC §5). The bloc ignores repeats once signed out, so several
     // requests refused together sign out once.
     _sessionExpiry = getIt<SessionExpiry>().stream.listen((_) => _auth.add(const AuthSessionExpired()));
+    // The platform's saved language follows the app's: on sign-in, and whenever it is changed in settings.
+    _languageFollows = [
+      _auth.stream.listen((_) => _followLanguage()),
+      _display.stream.listen((_) => _followLanguage()),
+    ];
     _auth.add(const AuthStarted());
     unawaited(_display.load());
   }
@@ -77,6 +88,17 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
         unawaited(_lock.start(returning: false));
       case (AuthSignedIn(), AuthSignedOut()):
         unawaited(_lock.reset());
+      case _:
+        break;
+    }
+  }
+
+  void _followLanguage() {
+    switch (_auth.state) {
+      case AuthSignedIn(:final session):
+        unawaited(_platformLanguage.follow(session.user, _display.state));
+      case AuthSignedOut():
+        _platformLanguage.forget();
       case _:
         break;
     }
@@ -101,6 +123,9 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_lockFollowsAuth.cancel());
     unawaited(_sessionExpiry.cancel());
+    for (final subscription in _languageFollows) {
+      unawaited(subscription.cancel());
+    }
     _router.dispose();
     _authChanges.dispose();
     unawaited(_lock.close());

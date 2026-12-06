@@ -6,7 +6,7 @@ import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/settings/domain/account.dart';
 import 'package:dio/dio.dart';
 
-/// [AccountRepository] over `me/notification-preferences` and `devices`.
+/// [AccountRepository] over `me/notification-preferences`, `me/locale`, `devices` and `DELETE me`.
 final class ApiAccountRepository implements AccountRepository {
   new(this._dio);
 
@@ -48,6 +48,11 @@ final class ApiAccountRepository implements AccountRepository {
   @override
   Future<Result<void>> signOut(SignedInDevice device) => guard(() async {
     await _dio.delete<Object?>('devices/${device.id}');
+  });
+
+  @override
+  Future<Result<void>> saveLanguage(String languageCode) => guard(() async {
+    await _dio.put<Object?>('me/locale', data: {'locale': languageCode});
   });
 
   @override
@@ -96,6 +101,10 @@ final class FakeAccountRepository extends FakeRepository implements AccountRepos
     _devices.removeWhere((d) => d.id == device.id);
     return const Ok(null);
   });
+
+  /// The demo has no platform to tell.
+  @override
+  Future<Result<void>> saveLanguage(String languageCode) => respond(() => const Ok(null));
 
   /// The demo's sign-in code confirms; nothing is really closed, so signing in again brings the demo back.
   @override

@@ -151,6 +151,9 @@ matching API pieces first.
     (on the web), and sign out.
   - 2026-12-05: language (the phone's, English or Kiswahili) and theme (the phone's, light or dark), applied at once
     and kept between launches in secure storage (`DisplayCubit`). The download itself stays on the web.
+  - 2026-12-06: the platform learns the language too (`PUT me/locale`, `PlatformLanguage`): on sign-in and on each
+    change, when the account's saved language differs from the app's (the one picked, or the phone's), so texts,
+    emails and the platform's refusals arrive in it. Sent once; a failure tries again on the next sign-in or change.
   - 2026-12-05: close account (`/settings/close-account`): what it means, then a sign-in code texted to the person's
     phone confirms `DELETE me`; the platform anonymises a member, or says why not (a loan owed, an office held), and
     the app signs out. Members who joined by phone have no web password, so this is their only way to do it.

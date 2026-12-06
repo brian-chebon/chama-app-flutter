@@ -83,7 +83,8 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
 11. **Join by link:** `https://<platform-domain>/join/<code>` opens the app through Android App Links. The platform
     serves `/.well-known/assetlinks.json` with the Play signing certificate fingerprint. iOS Universal Links come later.
 12. **Settings:**
-    - language and theme;
+    - language and theme; the language is saved on the platform account too (`PUT me/locale`), so texts, emails and
+      the platform's messages use it;
     - biometrics, with a lock after 5 minutes in the background;
     - notification preferences;
     - devices and sign out;

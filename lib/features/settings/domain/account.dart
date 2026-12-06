@@ -37,6 +37,10 @@ abstract interface class AccountRepository {
   /// Signs [device] out: its token stops working at once.
   Future<Result<void>> signOut(SignedInDevice device);
 
+  /// Saves `en` or `sw` as the person's language on the platform (`PUT me/locale`), so texts, emails and the
+  /// platform's messages to the app use it.
+  Future<Result<void>> saveLanguage(String languageCode);
+
   /// Closes the account (platform `DELETE me`), confirmed with a sign-in [code] just texted to the person's phone. The
   /// platform anonymises a member and refuses while they owe on a loan or hold an office, saying why.
   Future<Result<void>> closeAccount(String code);

@@ -12,3 +12,5 @@ test here. When the platform changes them, copy them again and update the commit
 (`GET` and `POST meetings/{id}/minutes/summary`, platform ADR 0014) from the platform's 2026-12-06 AI slice. That slice
 also rewrote the platform's other examples, whose ids moved (its audit log takes an id per official
 request); the copies here keep the older ids.
+
+`me.locale.json` is the documented answer of `PUT me/locale` (the app's language saved on the account), from the same day.
