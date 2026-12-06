@@ -11,6 +11,7 @@ import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_page.dart';
+import 'package:chama_ledger/features/documents/presentation/documents_page.dart';
 import 'package:chama_ledger/features/fines/presentation/fines_page.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
@@ -75,6 +76,7 @@ abstract final class Routes {
 
   /// The group's books, for officials (the platform's SPEC §19).
   static const reports = '/reports';
+  static const documents = '/documents';
 
   /// Messages from every group (SPEC §3.10).
   static const inbox = '/inbox';
@@ -137,6 +139,7 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
             GoRoute(path: Routes.fines, builder: (context, state) => const FinesPage()),
             GoRoute(path: Routes.inbox, builder: (context, state) => const InboxPage()),
             GoRoute(path: Routes.reports, builder: (context, state) => const ReportsPage()),
+            GoRoute(path: Routes.documents, builder: (context, state) => const DocumentsPage()),
             GoRoute(path: Routes.settings, builder: (context, state) => const SettingsPage()),
             GoRoute(
               path: Routes.closeAccount,

@@ -76,6 +76,9 @@ referenced from `CLAUDE.md` and `ROADMAP.md`.
    - a manual "sync now" button.
 9. **Ask:** a question about the group's constitution or minutes. The answer comes from the server, with cited
    passages; show the sources.
+   - **Documents (built 2026-12-06):** the group's constitution, by-laws and other papers from the home menu, for every
+     member (the platform's `GET documents`): the current version of each, constitution first. Text and Markdown open
+     in the app; a PDF goes to the share sheet. Officials upload on the web.
 10. **Notifications:**
     - push for payment confirmed, contribution reminder, loan due and approval needed;
     - tapping a notification deep-links to the right screen;

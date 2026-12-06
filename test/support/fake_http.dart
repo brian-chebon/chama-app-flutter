@@ -23,6 +23,17 @@ final class FakeHttpAdapter implements HttpClientAdapter {
   /// Queues a platform fixture from test/fixtures/api/ as the body.
   void replyFixture(int status, String name) => reply(status, fixture(name));
 
+  /// Queues a file download: [bytes] as they are, with their content type.
+  void replyBytes(int status, List<int> bytes, {String contentType = 'application/octet-stream'}) => _answers.add(
+    (_) => ResponseBody.fromBytes(
+      bytes,
+      status,
+      headers: {
+        Headers.contentTypeHeader: [contentType],
+      },
+    ),
+  );
+
   /// Queues a failure on the way (no connection, a timeout).
   void fail(DioExceptionType type) =>
       _answers.add((options) => throw DioException(requestOptions: options, type: type));

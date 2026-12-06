@@ -14,3 +14,5 @@ also rewrote the platform's other examples, whose ids moved (its audit log takes
 request); the copies here keep the older ids.
 
 `me.locale.json` is the documented answer of `PUT me/locale` (the app's language saved on the account), from the same day.
+
+`documents.index.json` is the documented answer of `GET groups/{g}/documents` (the current version of each document), from 2026-12-06.

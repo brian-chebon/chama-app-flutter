@@ -160,6 +160,9 @@ matching API pieces first.
 - [x] Reports for officials (added 2026-12-05, on the platform's SPEC §19): the loan portfolio with PAR30, income
   since 1 January, the balance sheet and whether the trial balance balances, from the menu on home. CSV downloads and
   other dates stay on the web.
+- [x] Documents (added 2026-12-06, on the platform's SPEC §9): the constitution, by-laws and other papers from the
+  home menu, for every member. Text and Markdown open in the app, PDFs go to the share sheet (printing); uploads and
+  older versions stay on the web.
 - [ ] FCM push, local notifications, deep-link routing and device registration (§7, §3.10).
   - 2026-12-05: the in-app inbox (`/inbox`, the bell on home with the unread count) on the platform's
     `me/notifications`: opening a message marks it read, switches to its group and goes to its `path`, which is the

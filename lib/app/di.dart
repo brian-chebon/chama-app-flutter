@@ -24,6 +24,8 @@ import 'package:chama_ledger/features/auth/data/secure_app_lock_settings.dart';
 import 'package:chama_ledger/features/auth/data/secure_session_store.dart';
 import 'package:chama_ledger/features/auth/domain/app_lock.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
+import 'package:chama_ledger/features/documents/data/documents_repositories.dart';
+import 'package:chama_ledger/features/documents/domain/documents.dart';
 import 'package:chama_ledger/features/fines/data/fines_repositories.dart';
 import 'package:chama_ledger/features/fines/domain/fines.dart';
 import 'package:chama_ledger/features/groups/data/api_groups_repository.dart';
@@ -82,6 +84,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
     ..registerLazySingleton<DeviceAuthenticator>(LocalAuthDeviceAuthenticator.new)
     // Real in every flavor: the demo's statements make real PDFs too.
     ..registerLazySingleton<StatementSharer>(PdfStatementSharer.new)
+    ..registerLazySingleton<DocumentSharer>(PrintingDocumentSharer.new)
     // For every flavor, so the auth feature always listens. Only the real API client fires it; in the demo it stays
     // quiet.
     ..registerLazySingleton<SessionExpiry>(SessionExpiry.new, dispose: (expiry) => expiry.close());
@@ -105,6 +108,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<FinesRepository>(() => FakeFinesRepository(demo))
       ..registerLazySingleton<InboxRepository>(() => FakeInboxRepository(demo))
       ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo))
+      ..registerLazySingleton<DocumentsRepository>(FakeDocumentsRepository.new)
       ..registerLazySingleton<AccountRepository>(FakeAccountRepository.new)
       ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new)
       // The demo has no platform to listen to: its screens poll their fakes as before.
@@ -157,6 +161,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<FinesRepository>(() => ApiFinesRepository(getIt<Dio>()))
       ..registerLazySingleton<InboxRepository>(() => ApiInboxRepository(getIt<Dio>()))
       ..registerLazySingleton<ReportsRepository>(() => ApiReportsRepository(getIt<Dio>()))
+      ..registerLazySingleton<DocumentsRepository>(() => ApiDocumentsRepository(getIt<Dio>()))
       ..registerLazySingleton<AccountRepository>(() => ApiAccountRepository(getIt<Dio>()))
       ..registerLazySingleton<InvitesRepository>(() => ApiInvitesRepository(getIt<Dio>()))
       ..registerFactoryParam<OutboxStore, String, void>((groupId, _) => DriftOutboxStore(getIt<AppDatabase>(), groupId))

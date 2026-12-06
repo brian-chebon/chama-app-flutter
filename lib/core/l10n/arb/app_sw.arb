@@ -344,5 +344,12 @@
   "meetingAiDue": "kufikia {date}",
   "meetingAiCheck": "AI inaweza kukosea: katibu hupitia kumbukumbu kabla hazijachapishwa.",
   "meetingAiCopy": "Nakili kwa kumbukumbu",
-  "meetingAiCopied": "Imenakiliwa. Ibandike kwenye rasimu ya kumbukumbu kwenye tovuti, kisha uirekebishe na kuihifadhi."
+  "meetingAiCopied": "Imenakiliwa. Ibandike kwenye rasimu ya kumbukumbu kwenye tovuti, kisha uirekebishe na kuihifadhi.",
+  "documentsTitle": "Nyaraka",
+  "documentsEmpty": "Bado hakuna nyaraka. Viongozi huzipakia kwenye wavuti.",
+  "documentsKindConstitution": "Katiba",
+  "documentsKindBylaws": "Sheria ndogo",
+  "documentsKindOther": "Nyingine",
+  "documentsUploadOnWeb": "Viongozi hupakia nyaraka mpya na matoleo mapya kwenye wavuti.",
+  "documentsDetails": "{kind} · toleo {version} · {size}"
 }

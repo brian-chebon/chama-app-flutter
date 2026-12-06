@@ -1859,5 +1859,45 @@
   "meetingAiCopied": "Copied. Paste it into the draft minutes on the web, then edit and save.",
   "@meetingAiCopied": {
     "description": "After copying the summary."
+  },
+  "documentsTitle": "Documents",
+  "@documentsTitle": {
+    "description": "Title of the group documents screen and its menu item."
+  },
+  "documentsEmpty": "No documents yet. Officials upload them on the web.",
+  "@documentsEmpty": {
+    "description": "Shown when the group has no documents."
+  },
+  "documentsKindConstitution": "Constitution",
+  "@documentsKindConstitution": {
+    "description": "A document kind."
+  },
+  "documentsKindBylaws": "By-laws",
+  "@documentsKindBylaws": {
+    "description": "A document kind."
+  },
+  "documentsKindOther": "Other",
+  "@documentsKindOther": {
+    "description": "A document kind."
+  },
+  "documentsUploadOnWeb": "Officials upload new documents and versions on the web.",
+  "@documentsUploadOnWeb": {
+    "description": "Under the list, for officials."
+  },
+  "documentsDetails": "{kind} · version {version} · {size}",
+  "@documentsDetails": {
+    "description": "Under a document's title: its kind, version and file size.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "version": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String",
+        "example": "12 KB"
+      }
+    }
   }
 }
