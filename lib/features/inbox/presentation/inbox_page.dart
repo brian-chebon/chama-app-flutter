@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
+import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/inbox/domain/inbox.dart';
@@ -111,30 +113,35 @@ class _InboxBellState extends State<InboxBell> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return FutureBuilder(
-      future: _inbox,
-      builder: (context, snapshot) {
-        final unread = switch (snapshot.data) {
-          Ok(:final value) => value.unread,
-          _ => 0,
-        };
-        return IconButton(
-          tooltip: unread > 0 ? l10n.inboxUnread(unread) : l10n.inboxTitle,
-          icon: Badge(
-            isLabelVisible: unread > 0,
-            label: Text('$unread'),
-            child: const Icon(Icons.notifications_outlined),
-          ),
-          onPressed: () async {
-            await context.push('/inbox');
-            if (mounted) {
-              setState(() {
-                _inbox = getIt<InboxRepository>().messages();
-              });
-            }
-          },
-        );
-      },
+    // A new message on the person's own channel (SPEC §15) fetches the count again.
+    return LiveRefresh(
+      mineEvents: const {RealtimeEvent.inboxMessage},
+      onEvent: () => setState(() => _inbox = getIt<InboxRepository>().messages()),
+      child: FutureBuilder(
+        future: _inbox,
+        builder: (context, snapshot) {
+          final unread = switch (snapshot.data) {
+            Ok(:final value) => value.unread,
+            _ => 0,
+          };
+          return IconButton(
+            tooltip: unread > 0 ? l10n.inboxUnread(unread) : l10n.inboxTitle,
+            icon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            onPressed: () async {
+              await context.push('/inbox');
+              if (mounted) {
+                setState(() {
+                  _inbox = getIt<InboxRepository>().messages();
+                });
+              }
+            },
+          );
+        },
+      ),
     );
   }
 }

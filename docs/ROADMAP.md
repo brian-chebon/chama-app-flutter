@@ -112,8 +112,11 @@ matching API pieces first.
     way, so trying again can't ring the phone twice, and renewed for a different payment or after a refusal. The
     screen polls `GET payments/{id}` every 3 s; after 2 minutes it stops and offers "check status", and "stop waiting"
     says the prompt can't be taken back. Contract tests read the platform's documented examples. The demo's M-Pesa
-    answers after 4 s and refuses over KES 70,000. Still to do: Reverb's `PaymentConfirmed` (once the platform
-    broadcasts it), and paying loans and fines, which the platform's prompt doesn't take yet.
+    answers after 4 s and refuses over KES 70,000. Still to do: paying loans and fines, which the platform's prompt
+    doesn't take yet.
+  - 2026-12-06: Reverb confirmation. A `PaymentConfirmed` or `PaymentFailed` for the payment on screen ends the poll's
+    wait at once (or checks once more after the screen stopped asking); the answer still comes from
+    `GET payments/{id}`, and polling stays as the fallback.
 - [ ] Loans (§3.5):
   - products, eligibility, apply and guarantors;
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
@@ -133,7 +136,11 @@ matching API pieces first.
     next, the past meetings with this person's attendance, the agenda, the totals and the published minutes. An
     official marks attendance at an open meeting with one tap per member; each mark goes through the outbox as
     `attendance.marked`, so it works with no signal, and shows as waiting until it is sent. Closing the meeting and
-    writing the minutes stay on the web. The live meeting board is still to do (it needs Reverb).
+    writing the minutes stay on the web.
+  - 2026-12-06: live over Reverb (§5): the meeting screen fetches again on `MeetingUpdated` (another official's
+    mark, the meeting closing, minutes published), keeping this person's marks still on their way, and shows "Live"
+    while connected. Home refreshes on `ContributionRecorded` and the person's own `PaymentConfirmed`; the inbox
+    bell on a new message. Still to do: the contributions board (collected today) on the phone.
 - [x] Fines: `/fines` (in the home menu) on the platform's `fines` and `fine-rules`: what this person still owes,
   part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Paying,
   charging and waiving stay on the web, with the officials. (2026-12-05)

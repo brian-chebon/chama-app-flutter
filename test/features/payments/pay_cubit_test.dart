@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:collection';
 
 import 'package:chama_ledger/core/errors/failure.dart';
 import 'package:chama_ledger/core/money/money.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/payments/domain/payments.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_cubit.dart';
@@ -175,5 +177,83 @@ void main() {
     await pay.pay(scheduleId: 's1', amount: amount);
 
     expect(payments.keys, ['key-1', 'key-2']);
+  });
+
+  group('live updates', () {
+    late StreamController<RealtimeEvent> live;
+
+    setUp(() => live = StreamController<RealtimeEvent>());
+
+    /// A cubit whose poll never wakes by itself: only a live event can end the wait.
+    PayCubit liveCubit({Duration giveUpAfter = const Duration(minutes: 2), bool waitForever = true}) {
+      final cubit = PayCubit(
+        payments,
+        'g1',
+        wait: (d) async {
+          if (waitForever) {
+            await Completer<void>().future;
+          }
+          now = now.add(d);
+        },
+        now: () => now,
+        giveUpAfter: giveUpAfter,
+        newKey: () => 'key-${++keys}',
+        live: live.stream,
+      );
+      addTearDown(cubit.close);
+      return cubit;
+    }
+
+    RealtimeEvent event(String name, String paymentId) =>
+        RealtimeEvent('private-user.7', name, {'payment_id': paymentId, 'status': 'paid'});
+
+    test('PaymentConfirmed for this payment ends the wait at once, and the answer still comes from the API', () async {
+      payments.sends.add(Ok(pending));
+      payments.checks.add(Ok(pending.copyWith(status: PaymentStatus.paid, receipt: 'TDA1B2C3D4')));
+      final pay = liveCubit();
+      unawaited(pay.pay(scheduleId: 's1', amount: amount));
+      await pumpEventQueue();
+      expect(pay.state, isA<PayWaiting>());
+      expect(payments.checked, 0);
+
+      live.add(event('PaymentConfirmed', 'p1'));
+      await pumpEventQueue();
+
+      expect(payments.checked, 1);
+      expect(pay.state, isA<PayPaid>());
+      expect((pay.state as PayPaid).payment.receipt, 'TDA1B2C3D4');
+    });
+
+    test('an event for another payment changes nothing', () async {
+      payments.sends.add(Ok(pending));
+      final pay = liveCubit();
+      unawaited(pay.pay(scheduleId: 's1', amount: amount));
+      await pumpEventQueue();
+
+      live
+        ..add(event('PaymentConfirmed', 'p-other'))
+        ..add(const RealtimeEvent('private-user.7', 'MeetingUpdated', {'payment_id': 'p1'}));
+      await pumpEventQueue();
+
+      expect(payments.checked, 0);
+      expect(pay.state, isA<PayWaiting>());
+    });
+
+    test('after the cubit stopped asking, a live event checks once more', () async {
+      payments.sends.add(Ok(pending));
+      final pay = liveCubit(giveUpAfter: const Duration(seconds: 6), waitForever: false);
+      await pay.pay(scheduleId: 's1', amount: amount);
+      expect((pay.state as PayWaiting).slow, isTrue);
+      final checkedBefore = payments.checked;
+
+      payments.checks.add(
+        Ok(pending.copyWith(status: PaymentStatus.failed, resultDescription: 'Request cancelled by user')),
+      );
+      live.add(event('PaymentFailed', 'p1'));
+      await pumpEventQueue();
+
+      expect(payments.checked, checkedBefore + 1);
+      expect(pay.state, isA<PayFailed>());
+    });
   });
 }

@@ -6,6 +6,7 @@ import 'package:chama_ledger/app/not_found_page.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
+import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/sign_in_bloc.dart';
@@ -160,6 +161,7 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
                       selected.group.id,
                       state.pathParameters['id']!,
                       official: selected.role.isOfficial,
+                      live: appRealtime.group(selected.group.id),
                     );
                     unawaited(cubit.load());
                     return cubit;

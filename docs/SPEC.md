@@ -132,9 +132,16 @@ with `otel_logging_dart`.
   - `application/problem+json` maps to typed failures (`failureFromDio`), and repositories return a `Result`
     through `guard()`.
   - Debug builds log method, path, status and time only: no headers, query strings or bodies (§10).
-- **Real-time:**
-  - After sign-in, connect to Reverb and subscribe to `private-group.{id}` and `private-user.{id}`.
-  - Reconnect with backoff, and disconnect while the app is in the background.
+- **Real-time (built 2026-12-06, `lib/core/realtime/`; platform ADR 0013):**
+  - The app asks the platform where to connect (`GET realtime`: Reverb's public key, host, port and the person's own
+    channel); nothing about Reverb is built into the app. Turned off there, the app polls as before.
+  - A Pusher protocol 7 client over `web_socket_channel`. It connects only while a screen listens, signs each join
+    with `POST broadcasting/auth`, and joins `private-group.{id}` and `private-user.{id}`.
+  - Reconnects with backoff (1 s doubling to 30 s) and joins the same channels again; pings after the server's
+    activity timeout and counts a missing pong as a drop. Closes in the background and on sign-out, which also forgets
+    the person's channel.
+  - Events are signals (ids and counts, never balances): a screen that hears one fetches again through the API, so
+    what it shows always passed the platform's policies. `LiveRefresh` gathers a burst into one fetch.
 
 ## 6. Native code (documented in `docs/native.md`)
 

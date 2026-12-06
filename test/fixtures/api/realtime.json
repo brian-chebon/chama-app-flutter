@@ -1,0 +1,12 @@
+{
+    "data": {
+        "enabled": true,
+        "broadcaster": "reverb",
+        "key": "chama-reverb-key",
+        "host": "chama.example",
+        "port": 443,
+        "scheme": "https",
+        "auth_endpoint": "https://chama.example/api/v1/broadcasting/auth",
+        "user_channel": "private-user.7"
+    }
+}

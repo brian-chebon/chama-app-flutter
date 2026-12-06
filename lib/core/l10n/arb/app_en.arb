@@ -1786,5 +1786,9 @@
   "closeAccountDone": "Your account is closed.",
   "@closeAccountDone": {
     "description": "After closing."
+  },
+  "liveUpdates": "Live",
+  "@liveUpdates": {
+    "description": "Shown on a screen while it updates by itself over the live connection (the meeting board)."
   }
 }

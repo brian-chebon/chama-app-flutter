@@ -53,11 +53,14 @@ dependencies:
   material_ui: ^1.1.0
   pdf: ^3.13.1
   printing: ^5.15.1
+  # Live updates over Reverb (Pusher protocol): the Dart team's WebSocket client, on Android, iOS and the web.
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   bloc_test: ^10.0.1
   build_runner: ^2.17.1
   drift_dev: ^2.35.3
+  fake_async: ^1.3.3
   flutter_test:
     sdk: flutter
   freezed: ^4.0.3

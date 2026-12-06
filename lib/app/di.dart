@@ -5,6 +5,9 @@ import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/api_client.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
+import 'package:chama_ledger/core/realtime/pusher_realtime.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
+import 'package:chama_ledger/core/realtime/realtime_api.dart';
 import 'package:chama_ledger/core/storage/app_database.dart';
 import 'package:chama_ledger/core/storage/drift_outbox_store.dart';
 import 'package:chama_ledger/core/storage/drift_read_model_sink.dart';
@@ -100,7 +103,9 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<InboxRepository>(() => FakeInboxRepository(demo))
       ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo))
       ..registerLazySingleton<AccountRepository>(FakeAccountRepository.new)
-      ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new);
+      ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new)
+      // The demo has no platform to listen to: its screens poll their fakes as before.
+      ..registerLazySingleton<Realtime>(NoRealtime.new);
   } else {
     // FlavorConfig refuses to start dev or prod without one, so it is always set here.
     final origin = config.apiBaseUrl!;
@@ -112,7 +117,11 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<ResponseCache>(() => DriftResponseCache(getIt.call<AppDatabase>))
       // Clearing the session wipes the cached answers too, so the next person never sees them.
       ..registerLazySingleton<SessionStore>(
-        () => CacheClearingSessionStore(SecureSessionStore(), getIt.call<ResponseCache>),
+        () => CacheClearingSessionStore(
+          SecureSessionStore(),
+          getIt.call<ResponseCache>,
+          onCleared: () => getIt<Realtime>().forget(),
+        ),
       )
       ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new)
       ..registerLazySingleton<DisplaySettingsStore>(SecureDisplaySettingsStore.new)
@@ -125,6 +134,11 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
           onUnauthenticated: getIt<SessionExpiry>().notify,
         ),
         dispose: (dio) => dio.close(),
+      )
+      // Live updates over Reverb (platform SPEC §15), opened only while a screen listens.
+      ..registerLazySingleton<Realtime>(
+        () => PusherRealtime(ApiRealtimeGateway(getIt<Dio>())),
+        dispose: (realtime) => (realtime as PusherRealtime).dispose(),
       )
       ..registerLazySingleton<AppDatabase>(AppDatabase.onDevice, dispose: (db) => db.close())
       ..registerLazySingleton<AuthRepository>(

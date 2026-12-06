@@ -8,6 +8,7 @@ import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/offline_banner.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
+import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
@@ -89,58 +90,65 @@ class _GroupHomeState extends State<_GroupHome> {
     final l10n = context.l10n;
     final home = context.read<HomeCubit>();
 
-    return BlocConsumer<HomeCubit, HomeState>(
-      listenWhen: (previous, current) => current is HomeLoaded && current.refreshFailure != null,
-      listener: (context, state) {
-        if (state case HomeLoaded(refreshFailure: final failure?)) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(l10n.homeRefreshFailed(failure.localizedMessage(l10n)))));
-        }
-      },
-      builder: (context, state) => switch (state) {
-        HomeLoading() => const LoadingView(),
-        HomeFailed(:final failure) => ErrorView(
-          failure: failure,
-          onRetry: () => unawaited(home.load(widget.membership)),
-        ),
-        HomeLoaded(:final summary, :final recent) => RefreshIndicator(
-          onRefresh: home.refresh,
-          child: LayoutBuilder(
-            // One readable column on a tablet or the web demo.
-            builder: (context, constraints) => ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.symmetric(
-                horizontal: max(16, (constraints.maxWidth - _maxContentWidth) / 2),
-                vertical: 16,
+    // Money counted for anyone in the group, or this person's own M-Pesa prompt, moves the numbers (SPEC §15).
+    return LiveRefresh(
+      groupId: widget.membership.group.id,
+      groupEvents: const {'ContributionRecorded'},
+      mineEvents: const {'PaymentConfirmed'},
+      onEvent: () => unawaited(home.refresh()),
+      child: BlocConsumer<HomeCubit, HomeState>(
+        listenWhen: (previous, current) => current is HomeLoaded && current.refreshFailure != null,
+        listener: (context, state) {
+          if (state case HomeLoaded(refreshFailure: final failure?)) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.homeRefreshFailed(failure.localizedMessage(l10n)))));
+          }
+        },
+        builder: (context, state) => switch (state) {
+          HomeLoading() => const LoadingView(),
+          HomeFailed(:final failure) => ErrorView(
+            failure: failure,
+            onRetry: () => unawaited(home.load(widget.membership)),
+          ),
+          HomeLoaded(:final summary, :final recent) => RefreshIndicator(
+            onRefresh: home.refresh,
+            child: LayoutBuilder(
+              // One readable column on a tablet or the web demo.
+              builder: (context, constraints) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: max(16, (constraints.maxWidth - _maxContentWidth) / 2),
+                  vertical: 16,
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Text(
+                      l10n.homeYourRole(summary.membership.role.label(l10n), summary.group.name),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  BalancesCard(balances: summary.balances),
+                  if (summary.contributions.isNotEmpty)
+                    ContributionsCard(
+                      contributions: summary.contributions,
+                      onPay: (scheduleId) => unawaited(context.push(Routes.pay(scheduleId))),
+                    ),
+                  if (summary.approvalsWaiting case final waiting? when waiting.total > 0)
+                    ApprovalsCard(waiting: waiting, onOpenLoans: () => unawaited(context.push(Routes.loans))),
+                  if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
+                  RecentActivityCard(
+                    lines: recent,
+                    days: home.recentDays,
+                    onSeeStatement: () => unawaited(context.push(Routes.statement)),
+                  ),
+                ],
               ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    l10n.homeYourRole(summary.membership.role.label(l10n), summary.group.name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                BalancesCard(balances: summary.balances),
-                if (summary.contributions.isNotEmpty)
-                  ContributionsCard(
-                    contributions: summary.contributions,
-                    onPay: (scheduleId) => unawaited(context.push(Routes.pay(scheduleId))),
-                  ),
-                if (summary.approvalsWaiting case final waiting? when waiting.total > 0)
-                  ApprovalsCard(waiting: waiting, onOpenLoans: () => unawaited(context.push(Routes.loans))),
-                if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
-                RecentActivityCard(
-                  lines: recent,
-                  days: home.recentDays,
-                  onSeeStatement: () => unawaited(context.push(Routes.statement)),
-                ),
-              ],
             ),
           ),
-        ),
-      },
+        },
+      ),
     );
   }
 

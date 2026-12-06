@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/errors/failure.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
+import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/meetings/data/meetings_repositories.dart';
@@ -58,6 +62,30 @@ void main() {
       expect((held.state as MeetingReady).members, isEmpty);
       await member.mark('demo-m-02', AttendanceStatus.present);
       expect((member.state as MeetingReady).marks, isEmpty);
+    });
+
+    test('fetches the meeting again on a live MeetingUpdated for it, keeping marks still on their way', () async {
+      final live = StreamController<RealtimeEvent>();
+      final counting = _CountingMeetings(repository);
+      final cubit = MeetingCubit(counting, group, 'demo-meeting-next', official: true, live: live.stream);
+      addTearDown(cubit.close);
+      await cubit.load();
+      await cubit.mark('demo-m-02', AttendanceStatus.late);
+      final fetched = counting.meetingCalls;
+
+      live
+        ..add(const RealtimeEvent('private-group.g', 'MeetingUpdated', {'meeting_id': 'demo-meeting-1'}))
+        ..add(const RealtimeEvent('private-group.g', 'ContributionRecorded', {'meeting_id': 'demo-meeting-next'}));
+      await pumpEventQueue();
+      expect(counting.meetingCalls, fetched);
+
+      live.add(const RealtimeEvent('private-group.g', 'MeetingUpdated', {'meeting_id': 'demo-meeting-next'}));
+      await pumpEventQueue();
+
+      expect(counting.meetingCalls, fetched + 1);
+      final ready = cubit.state as MeetingReady;
+      expect(ready.marks['demo-m-02'], AttendanceStatus.late);
+      expect(ready.members, hasLength(5));
     });
 
     test('puts a mark back and says why when it could not be queued', () async {
@@ -135,4 +163,32 @@ void main() {
       expect(find.text('Maazimio'), findsOneWidget);
     });
   });
+}
+
+/// Counts `meeting` calls, passing everything to [_inner].
+final class _CountingMeetings implements MeetingsRepository {
+  new(this._inner);
+
+  final MeetingsRepository _inner;
+  int meetingCalls = 0;
+
+  @override
+  Future<Result<List<Meeting>>> meetings(String groupId) => _inner.meetings(groupId);
+
+  @override
+  Future<Result<Meeting>> meeting(String groupId, String meetingId) {
+    meetingCalls++;
+    return _inner.meeting(groupId, meetingId);
+  }
+
+  @override
+  Future<Result<List<MeetingMember>>> members(String groupId) => _inner.members(groupId);
+
+  @override
+  Future<Result<void>> mark(
+    String groupId, {
+    required String meetingId,
+    required String memberId,
+    required AttendanceStatus status,
+  }) => _inner.mark(groupId, meetingId: meetingId, memberId: memberId, status: status);
 }

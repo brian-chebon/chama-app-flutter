@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/money/money.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
@@ -31,7 +32,7 @@ class PayPage extends StatelessWidget {
       body: switch (groups) {
         GroupsLoaded(:final selected) => BlocProvider(
           key: ValueKey(selected.group.id),
-          create: (context) => PayCubit(getIt<PaymentsRepository>(), selected.group.id),
+          create: (context) => PayCubit(getIt<PaymentsRepository>(), selected.group.id, live: getIt<Realtime>().mine()),
           child: _Pay(groupId: selected.group.id, scheduleId: scheduleId),
         ),
         _ => const LoadingView(),

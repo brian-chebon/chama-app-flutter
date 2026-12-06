@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:chama_ledger/core/errors/failure.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/meetings/domain/meetings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,13 +27,57 @@ sealed class MeetingState with _$MeetingState {
 }
 
 /// One meeting: its details for everyone, and for an official the attendance list to mark (app SPEC §3, item 7).
+///
+/// Live (platform SPEC §15): a `MeetingUpdated` for this meeting on the group's channel (another official's mark, the
+/// meeting closing, minutes published) fetches the meeting again, keeping this person's own marks still on their way.
 class MeetingCubit extends Cubit<MeetingState> {
-  new(this._repository, this.groupId, this.meetingId, {required this.official}) : super(const MeetingState.loading());
+  new(
+    this._repository,
+    this.groupId,
+    this.meetingId, {
+    required this.official,
+    Stream<RealtimeEvent> live = const Stream.empty(),
+  }) : super(const MeetingState.loading()) {
+    _live = live
+        .where((event) => event.name == 'MeetingUpdated' && event.string('meeting_id') == meetingId)
+        .listen((_) => unawaited(refresh()));
+  }
 
   final MeetingsRepository _repository;
   final String groupId;
   final String meetingId;
   final bool official;
+  late final StreamSubscription<RealtimeEvent> _live;
+
+  @override
+  Future<void> close() async {
+    await _live.cancel();
+    await super.close();
+  }
+
+  /// Fetches the meeting again without clearing the screen. A failure keeps what is shown: the next event or visit
+  /// will try again.
+  Future<void> refresh() async {
+    if (state is! MeetingReady) {
+      return;
+    }
+    final result = await _repository.meeting(groupId, meetingId);
+    if (isClosed) {
+      return;
+    }
+    if ((result, state) case (Ok(value: final meeting), final MeetingReady now)) {
+      emit(
+        now.copyWith(
+          meeting: meeting,
+          members: meeting.isOpen ? now.members : const [],
+          marks: {
+            for (final mark in meeting.attendance) mark.memberId: mark.status,
+            for (final id in now.queued) id: ?now.marks[id],
+          },
+        ),
+      );
+    }
+  }
 
   Future<void> load() async {
     emit(const MeetingState.loading());

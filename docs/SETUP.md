@@ -32,10 +32,12 @@ JDK 17 or 21 with `flutter config --jdk-dir <path>`.
 - **Files:**
   - `env/demo.json` is committed. It needs no backend, and the demo ignores any keys it is given.
   - `env/dev.json` and `env/prod.json` are gitignored. Start with `cp env/dev.example.json env/dev.json`.
-- **Keys:** `API_BASE_URL`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, `REVERB_APP_KEY`, `PLAY_STORE_URL`.
+- **Keys:** `API_BASE_URL`, `PLAY_STORE_URL`.
   - Read today: `API_BASE_URL`, the platform's origin with no path (`http://10.0.2.2`; the app adds `/api/v1`). `dev`
-    and `prod` stop at launch without it, and `prod` requires https (`lib/app/flavor.dart`). The other keys are read
-    when their features land.
+    and `prod` stop at launch without it, and `prod` requires https (`lib/app/flavor.dart`). `PLAY_STORE_URL` is read
+    when its feature lands.
+  - No Reverb keys: the app asks the platform for them after sign-in (`GET realtime`), so a new key or host needs no
+    new build.
 - **Firebase:** `flutterfire configure` runs per flavor. The generated options and service files stay out of git (see
   `.gitignore`), and CI writes them from secrets.
 
@@ -45,7 +47,8 @@ JDK 17 or 21 with `flutter config --jdk-dir <path>`.
 - **Which URL to use:**
   - The Android emulator reaches this machine at `http://10.0.2.2`.
   - A real phone needs the platform's cloudflared tunnel URL.
-  - Reverb uses the same host on its port, or through the tunnel.
+  - Live updates: the platform's `REVERB_PUBLIC_HOST` and `REVERB_PUBLIC_PORT` must be reachable from the phone
+    (`10.0.2.2` and `8080` for the emulator; the tunnel's host and 443 for a real phone).
 - **Test OTP autofill:** send an SMS to the emulator from its extended controls (Phone → SMS). The message must contain
   the code.
 

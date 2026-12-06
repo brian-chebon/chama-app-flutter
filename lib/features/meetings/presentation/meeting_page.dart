@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
+import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/meetings/domain/meetings.dart';
 import 'package:chama_ledger/features/meetings/presentation/meeting_cubit.dart';
@@ -21,7 +22,8 @@ class MeetingPage extends StatelessWidget {
     final state = context.watch<MeetingCubit>().state;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.meetingsTitle)),
+      // "Live" while marks and the meeting's status arrive by themselves (MeetingCubit listens).
+      appBar: AppBar(title: Text(l10n.meetingsTitle), actions: const [LiveChip()]),
       body: switch (state) {
         MeetingLoading() => const LoadingView(),
         MeetingFailed(:final failure) => ErrorView(failure: failure, onRetry: context.read<MeetingCubit>().load),

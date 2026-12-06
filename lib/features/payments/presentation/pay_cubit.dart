@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:chama_ledger/core/errors/failure.dart';
 import 'package:chama_ledger/core/money/money.dart';
+import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/payments/domain/payments.dart';
 import 'package:chama_sync/chama_sync.dart';
@@ -29,8 +32,9 @@ sealed class PayState with _$PayState {
 /// - One idempotency key per payment the person starts. A send that fails on the way (no signal, a timeout) keeps
 ///   the key, so pressing "send" again gets the first prompt back from the platform instead of ringing the phone
 ///   twice. A different schedule or amount is a different payment, with a new key.
-/// - While the prompt is open the cubit asks the platform every [pollEvery]. Real-time confirmation over Reverb comes
-///   with the platform's broadcasting (app SPEC §5); polling stays as its fallback.
+/// - While the prompt is open the cubit asks the platform every [pollEvery]. A live `PaymentConfirmed` or
+///   `PaymentFailed` for this payment (from [Realtime.mine]) makes it ask at once; it still trusts only the answer
+///   to `GET payments/{id}`, and polling stays as the fallback when the event never comes.
 /// - After [giveUpAfter] it stops asking and the screen offers "check status": the person may have walked away from
 ///   the phone, and the money may still arrive later.
 class PayCubit extends Cubit<PayState> {
@@ -42,10 +46,13 @@ class PayCubit extends Cubit<PayState> {
     Future<void> Function(Duration)? wait,
     DateTime Function()? now,
     String Function()? newKey,
+    Stream<RealtimeEvent> live = const Stream.empty(),
   }) : _wait = wait ?? Future<void>.delayed,
        _now = now ?? DateTime.now,
        _newKey = newKey ?? Ulid.generate,
-       super(const PayState.form());
+       super(const PayState.form()) {
+    _live = live.listen(_onLive);
+  }
 
   final PaymentsRepository _repository;
   final String groupId;
@@ -60,6 +67,11 @@ class PayCubit extends Cubit<PayState> {
 
   /// Bumped whenever the screen stops watching a payment, so a poll already on its way is ignored.
   int _watch = 0;
+
+  late final StreamSubscription<RealtimeEvent> _live;
+
+  /// Completed by a live event for the payment being polled, to end the poll's wait early.
+  Completer<void>? _nudge;
 
   Future<void> pay({required String scheduleId, required Money amount, String? phone}) async {
     if (state case PayForm(sending: true)) {
@@ -132,6 +144,25 @@ class PayCubit extends Cubit<PayState> {
     emit(const PayState.form());
   }
 
+  @override
+  Future<void> close() async {
+    await _live.cancel();
+    await super.close();
+  }
+
+  void _onLive(RealtimeEvent event) {
+    if (event.name != 'PaymentConfirmed' && event.name != 'PaymentFailed') {
+      return;
+    }
+    if (state case PayWaiting(:final payment, :final slow) when payment.id == event.string('payment_id')) {
+      if (slow) {
+        unawaited(checkStatus());
+      } else if (_nudge case final nudge? when !nudge.isCompleted) {
+        nudge.complete();
+      }
+    }
+  }
+
   void _show(Payment payment) => emit(switch (payment.status) {
     PaymentStatus.pending => PayState.waiting(payment: payment),
     PaymentStatus.paid => PayState.paid(payment),
@@ -144,7 +175,9 @@ class PayCubit extends Cubit<PayState> {
     bool watching() => !isClosed && watch == _watch && state is PayWaiting;
 
     while (watching()) {
-      await _wait(pollEvery);
+      final nudge = _nudge = Completer<void>();
+      await Future.any([_wait(pollEvery), nudge.future]);
+      _nudge = null;
       if (!watching()) {
         return;
       }

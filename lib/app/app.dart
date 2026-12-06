@@ -5,6 +5,7 @@ import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/app/theme.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
+import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
 import 'package:chama_ledger/features/auth/presentation/auth_bloc.dart';
 import 'package:chama_ledger/features/auth/presentation/lock_screen.dart';
@@ -86,8 +87,10 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         _lock.backgrounded();
+        appRealtime.pause();
       case AppLifecycleState.resumed:
         _lock.resumed();
+        appRealtime.resume();
       case AppLifecycleState.inactive || AppLifecycleState.detached:
         break;
     }

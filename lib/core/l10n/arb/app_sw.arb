@@ -327,5 +327,6 @@
   "closeAccountCodeLabel": "Nambari",
   "closeAccountConfirm": "Funga akaunti yangu",
   "closeAccountSendAgain": "Tuma nambari tena",
-  "closeAccountDone": "Akaunti yako imefungwa."
+  "closeAccountDone": "Akaunti yako imefungwa.",
+  "liveUpdates": "Moja kwa moja"
 }
