@@ -24,6 +24,9 @@ enum LoanStatus {
   String toJson() => this == LoanStatus.writtenOff ? 'written_off' : name;
 
   bool get isCancellable => this == draft || this == submitted || this == approved;
+
+  /// Paid out and not yet closed: the borrower can still repay (platform SPEC §10, a prompt for a loan).
+  bool get isRepayable => this == active || this == defaulted;
 }
 
 enum GuaranteeStatus { pending, accepted, declined }

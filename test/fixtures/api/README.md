@@ -20,3 +20,7 @@ request); the copies here keep the older ids.
 `ask.store.json`, `ai-requests.show.json` and `ai-requests.index.json` are the documented answers of `POST groups/{g}/ask` and `GET groups/{g}/ai-requests[/{id}]` (a question to the records, answered by the platform's fake driver with one quote), from 2026-12-06.
 
 `monthly-notes.index.json` is the documented answer of `GET groups/{g}/monthly-notes` (the member's notes on past months, written by the platform's fake driver from the figures in `facts`), from 2026-12-06.
+
+`payments.stk.json` and `payments.show.json` are from the platform's 2026-12-07 slice that lets a prompt pay a fine or
+a loan: both carry `for` (`type`, `id`, `name`), and `schedule` is null for a fine or a loan. Their ids moved with
+that slice's other examples.

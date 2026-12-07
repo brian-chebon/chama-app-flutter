@@ -27,11 +27,11 @@ sealed class PayState with _$PayState {
   const factory failed(Payment payment) = PayFailed;
 }
 
-/// Paying a contribution by M-Pesa Express (app SPEC §3, item 3).
+/// Paying by M-Pesa Express (app SPEC §3, item 3): a contribution, a fine or a loan repayment.
 ///
 /// - One idempotency key per payment the person starts. A send that fails on the way (no signal, a timeout) keeps
 ///   the key, so pressing "send" again gets the first prompt back from the platform instead of ringing the phone
-///   twice. A different schedule or amount is a different payment, with a new key.
+///   twice. A different target or amount is a different payment, with a new key.
 /// - While the prompt is open the cubit asks the platform every [pollEvery]. A live `PaymentConfirmed` or
 ///   `PaymentFailed` for this payment (from [Realtime.mine]) makes it ask at once; it still trusts only the answer
 ///   to `GET payments/{id}`, and polling stays as the fallback when the event never comes.
@@ -63,7 +63,7 @@ class PayCubit extends Cubit<PayState> {
   final String Function() _newKey;
 
   /// The key for the payment being sent, and what it was for.
-  ({String key, String scheduleId, Money amount, String? phone})? _pending;
+  ({String key, PaymentTarget target, Money amount, String? phone})? _pending;
 
   /// Bumped whenever the screen stops watching a payment, so a poll already on its way is ignored.
   int _watch = 0;
@@ -73,21 +73,21 @@ class PayCubit extends Cubit<PayState> {
   /// Completed by a live event for the payment being polled, to end the poll's wait early.
   Completer<void>? _nudge;
 
-  Future<void> pay({required String scheduleId, required Money amount, String? phone}) async {
+  Future<void> pay({required PaymentTarget target, required Money amount, String? phone}) async {
     if (state case PayForm(sending: true)) {
       return;
     }
 
     final pending = switch (_pending) {
-      final p? when p.scheduleId == scheduleId && p.amount == amount && p.phone == phone => p,
-      _ => (key: _newKey(), scheduleId: scheduleId, amount: amount, phone: phone),
+      final p? when p.target == target && p.amount == amount && p.phone == phone => p,
+      _ => (key: _newKey(), target: target, amount: amount, phone: phone),
     };
     _pending = pending;
     emit(const PayState.form(sending: true));
 
     final result = await _repository.requestStk(
       groupId,
-      scheduleId: scheduleId,
+      target: target,
       amount: amount,
       idempotencyKey: pending.key,
       phone: phone,

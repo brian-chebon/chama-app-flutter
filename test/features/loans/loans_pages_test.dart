@@ -84,4 +84,31 @@ void main() {
     expect(find.text('Schedule'), findsOneWidget);
     expect(tester.widget<Icon>(find.byIcon(Icons.check_circle)).semanticLabel, 'Paid');
   });
+
+  testWidgets('offers the borrower M-Pesa on their own loan only', (tester) async {
+    final groups = await treasurerIn(tester);
+    final me = (groups.state as GroupsLoaded).selected;
+    final loans = await tester.runAsync(() => getIt<LoansRepository>().loans(me.group.id));
+    final all = switch (loans!) {
+      Ok(:final value) => value,
+      _ => throw StateError('no loans'),
+    };
+
+    Future<void> open(Loan loan) async {
+      await tester.pumpApp(
+        BlocProvider.value(
+          value: groups,
+          child: LoanPage(key: ValueKey(loan.id), loanId: loan.id),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open(all.firstWhere((l) => l.memberId == me.id && l.status == LoanStatus.active));
+    await tester.scrollUntilVisible(find.text('Pay by M-Pesa'), 200);
+    expect(find.text('Pay by M-Pesa'), findsOneWidget);
+
+    await open(all.firstWhere((l) => l.memberId != me.id));
+    expect(find.text('Pay by M-Pesa'), findsNothing);
+  });
 }

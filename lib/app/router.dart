@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/app/not_found_page.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/widgets/live_refresh.dart';
@@ -35,6 +36,7 @@ import 'package:chama_ledger/features/meetings/presentation/meetings_page.dart';
 import 'package:chama_ledger/features/meetings/presentation/minutes_summary_cubit.dart';
 import 'package:chama_ledger/features/merry_go_round/presentation/merry_go_round_page.dart';
 import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
+import 'package:chama_ledger/features/payments/domain/payments.dart';
 import 'package:chama_ledger/features/payments/presentation/pay_page.dart';
 import 'package:chama_ledger/features/reports/presentation/reports_page.dart';
 import 'package:chama_ledger/features/settings/presentation/close_account_cubit.dart';
@@ -100,6 +102,18 @@ abstract final class Routes {
   /// Paying by M-Pesa (app SPEC §3, item 3), for [scheduleId] when given.
   static String pay([String? scheduleId]) =>
       Uri(path: '/pay', queryParameters: scheduleId == null ? null : {'schedule': scheduleId}).toString();
+
+  /// Paying one of the person's fines by M-Pesa: [owed] and [title] are shown as the fines screen had them.
+  static String payFine(String fineId, {required Money owed, required String title}) => Uri(
+    path: '/pay/fine/${Uri.encodeComponent(fineId)}',
+    queryParameters: {'owed': '${owed.minor}', 'title': title},
+  ).toString();
+
+  /// A repayment on the person's loan by M-Pesa, up to [owed].
+  static String payLoan(String loanId, {required Money owed, required String title}) => Uri(
+    path: '/pay/loan/${Uri.encodeComponent(loanId)}',
+    queryParameters: {'owed': '${owed.minor}', 'title': title},
+  ).toString();
 }
 
 /// The app's router. [initialLocation] lets tests start on any path, as a deep link would.
@@ -230,6 +244,22 @@ GoRouter createRouter({required AuthBloc auth, required Listenable refresh, Stri
               path: '/pay',
               builder: (context, state) => PayPage(scheduleId: state.uri.queryParameters['schedule']),
             ),
+            GoRoute(
+              path: '/pay/fine/:id',
+              builder: (context, state) => PayDuePage(
+                target: PaymentTarget.fine(state.pathParameters['id']!),
+                owed: _owed(state),
+                title: state.uri.queryParameters['title'] ?? '',
+              ),
+            ),
+            GoRoute(
+              path: '/pay/loan/:id',
+              builder: (context, state) => PayDuePage(
+                target: PaymentTarget.loan(state.pathParameters['id']!),
+                owed: _owed(state),
+                title: state.uri.queryParameters['title'] ?? '',
+              ),
+            ),
             // Before /loans/:id, so "apply" isn't read as a loan ID.
             GoRoute(path: Routes.applyLoan, builder: (context, state) => const ApplyLoanPage()),
             GoRoute(
@@ -296,3 +326,7 @@ class StreamListenable extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// What the fines or loan screen said was owed, from the link; a link with nothing usable owes nothing, so the
+/// payment form refuses every amount instead of guessing one.
+Money _owed(GoRouterState state) => Money.ofMinor(int.tryParse(state.uri.queryParameters['owed'] ?? '') ?? 0);

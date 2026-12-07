@@ -1,4 +1,6 @@
+import 'package:chama_ledger/app/app.dart';
 import 'package:chama_ledger/app/di.dart';
+import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/fines/data/fines_repositories.dart';
@@ -9,6 +11,7 @@ import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/demo_app.dart';
 import '../../helpers/pump_app.dart';
@@ -71,6 +74,21 @@ void main() {
 
       // The last language pumped is Kiswahili.
       expect(find.text('Sheria za kikundi'), findsOneWidget);
+    });
+
+    testWidgets("offers M-Pesa for each of the person's unpaid fines, and opens it with what is owed", (tester) async {
+      await tester.pumpWidget(const ChamaApp(locale: Locale('en'), initialLocation: Routes.fines));
+      await tester.pumpAndSettle();
+
+      // Two of the demo's three fines are unpaid; the paid one has no button.
+      expect(find.text('Pay by M-Pesa'), findsNWidgets(2));
+
+      await tester.tap(find.text('Pay by M-Pesa').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Late savings for 12/2026'), findsOneWidget);
+      expect(find.text('Still owed: KES 100.00'), findsOneWidget);
+      expect(find.text('Send the M-Pesa prompt'), findsOneWidget);
     });
 
     testWidgets('adds up what is still owed', (tester) async {

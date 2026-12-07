@@ -32,7 +32,7 @@ void main() {
     final payment = ok(
       await payments.requestStk(
         group,
-        scheduleId: '01je6q4m2z0000000000000018',
+        target: const PaymentTarget.contribution('01je6q4m2z0000000000000018'),
         amount: const Money.ofMinor(100000),
         idempotencyKey: '01JE6Q4M2Z0000000000000950',
       ),
@@ -46,7 +46,8 @@ void main() {
     expect(request.data, {'schedule_id': '01je6q4m2z0000000000000018', 'amount_minor': 100000});
     expect(payment.status, PaymentStatus.pending);
     expect(payment.amount, const Money.ofMinor(100000));
-    expect(payment.scheduleName, 'Monthly savings');
+    expect(payment.target, const PaymentTarget.contribution('01je6q4m2z0000000000000018'));
+    expect(payment.targetName, 'Monthly savings');
     expect(payment.receipt, isNull);
   });
 
@@ -55,13 +56,55 @@ void main() {
 
     await payments.requestStk(
       group,
-      scheduleId: 's',
+      target: const PaymentTarget.contribution('s'),
       amount: const Money.ofMinor(50000),
       idempotencyKey: 'key-12345678',
       phone: '0712 345 678',
     );
 
     expect((http.requests.single.data as Map<String, Object?>)['phone'], '0712 345 678');
+  });
+
+  test('names a fine or a loan instead of a schedule', () async {
+    http
+      ..replyFixture(202, 'payments.stk')
+      ..replyFixture(202, 'payments.stk');
+
+    await payments.requestStk(
+      group,
+      target: const PaymentTarget.fine('01je6q4m2z00000000000000f1'),
+      amount: const Money.ofMinor(20000),
+      idempotencyKey: 'key-12345678',
+    );
+    await payments.requestStk(
+      group,
+      target: const PaymentTarget.loan('01je6q4m2z00000000000000l1'),
+      amount: const Money.ofMinor(50000),
+      idempotencyKey: 'key-87654321',
+    );
+
+    expect(http.requests.map((r) => r.data), [
+      {'fine_id': '01je6q4m2z00000000000000f1', 'amount_minor': 20000},
+      {'loan_id': '01je6q4m2z00000000000000l1', 'amount_minor': 50000},
+    ]);
+  });
+
+  test('reads what a payment is for', () {
+    final payment = ApiPaymentsRepository.paymentFromJson({
+      'id': 'p1',
+      'status': 'pending',
+      'amount': {'minor': 20000, 'currency': 'KES', 'formatted': 'KES 200.00'},
+      'paid_amount': null,
+      'for': {'type': 'fine', 'id': 'f1', 'name': 'Fine: Late to the meeting'},
+      'schedule': null,
+      'phone': '+2547XXXXXXXX',
+      'mpesa_receipt': null,
+      'result': null,
+      'requested_at': '2026-04-10T06:00:00+00:00',
+    });
+
+    expect(payment.target, const PaymentTarget.fine('f1'));
+    expect(payment.targetName, 'Fine: Late to the meeting');
   });
 
   test("reads a paid payment with its receipt and Safaricom's words", () async {
@@ -87,7 +130,7 @@ void main() {
 
     final result = await payments.requestStk(
       group,
-      scheduleId: 's',
+      target: const PaymentTarget.contribution('s'),
       amount: const Money.ofMinor(100),
       idempotencyKey: 'key-12345678',
     );

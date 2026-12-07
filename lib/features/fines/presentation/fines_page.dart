@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chama_ledger/app/di.dart';
+import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/result.dart';
@@ -10,10 +11,11 @@ import 'package:chama_ledger/core/widgets/loading_view.dart';
 import 'package:chama_ledger/features/fines/domain/fines.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Fines: what this person owes and has paid, and the group's rules (app SPEC §3). Officials see everyone's; paying,
-/// charging and waiving are done on the web.
+/// Fines: what this person owes and has paid, and the group's rules (app SPEC §3). Officials see everyone's. A person
+/// pays their own unpaid fines by M-Pesa from here; charging and waiving are done on the web.
 class FinesPage extends StatelessWidget {
   const new({super.key});
 
@@ -24,7 +26,11 @@ class FinesPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.finesTitle)),
       body: switch (groups) {
-        GroupsLoaded(:final selected) => _Fines(key: ValueKey(selected.group.id), groupId: selected.group.id),
+        GroupsLoaded(:final selected) => _Fines(
+          key: ValueKey(selected.group.id),
+          groupId: selected.group.id,
+          memberId: selected.id,
+        ),
         _ => const LoadingView(),
       },
     );
@@ -32,9 +38,12 @@ class FinesPage extends StatelessWidget {
 }
 
 class _Fines extends StatefulWidget {
-  const new({required this.groupId, super.key});
+  const new({required this.groupId, required this.memberId, super.key});
 
   final String groupId;
+
+  /// The signed-in person's membership: only their own fines get a "Pay by M-Pesa" button.
+  final String memberId;
 
   @override
   State<_Fines> createState() => _FinesState();
@@ -85,7 +94,7 @@ class _FinesState extends State<_Fines> {
           trailing: Text(format(owed), style: theme.textTheme.titleMedium),
         ),
         if (fines.isEmpty) ListTile(title: Text(l10n.finesNone)),
-        for (final fine in fines)
+        for (final fine in fines) ...[
           AdaptiveListTile(
             title: Text(fine.reason),
             subtitle: Text(
@@ -114,6 +123,19 @@ class _FinesState extends State<_Fines> {
               ],
             ),
           ),
+          if (fine.memberId == widget.memberId && fine.status == FineStatus.outstanding && fine.remaining.isPositive)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.phone_android),
+                  label: Text(l10n.payByMpesa),
+                  onPressed: () => unawaited(_pay(context, fine)),
+                ),
+              ),
+            ),
+        ],
         const Divider(),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -128,6 +150,14 @@ class _FinesState extends State<_Fines> {
           ),
       ],
     );
+  }
+
+  /// Opens the M-Pesa payment for [fine], and reloads when the person comes back: a paid fine moves to paid.
+  Future<void> _pay(BuildContext context, Fine fine) async {
+    await context.push(Routes.payFine(fine.id, owed: fine.remaining, title: fine.reason));
+    if (mounted) {
+      await _reload();
+    }
   }
 
   static String _terms(FineRule rule, AppLocalizations l10n, String Function(Money) format) {

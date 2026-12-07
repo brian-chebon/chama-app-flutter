@@ -1072,6 +1072,40 @@
   "@payAmountInvalid": {
     "description": "Shown under the amount when it isn't a whole number of shillings within M-Pesa's limit."
   },
+  "payByMpesa": "Pay by M-Pesa",
+  "@payByMpesa": {
+    "description": "Button on an unpaid fine, and on the person's own loan, that opens the M-Pesa payment for it."
+  },
+  "payDueOwed": "Still owed: {amount}",
+  "@payDueOwed": {
+    "description": "Under the fine or loan being paid: what is left to pay on it.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 200.00"
+      }
+    }
+  },
+  "payDueAmountInvalid": "Enter whole shillings, up to {owed}.",
+  "@payDueAmountInvalid": {
+    "description": "Shown under the amount for a fine or loan when it isn't whole shillings or is more than is owed.",
+    "placeholders": {
+      "owed": {
+        "type": "String",
+        "example": "KES 200.00"
+      }
+    }
+  },
+  "payLoanTitle": "Repayment on your {product} loan",
+  "@payLoanTitle": {
+    "description": "Heading of the payment screen for a loan repayment.",
+    "placeholders": {
+      "product": {
+        "type": "String",
+        "example": "Emergency"
+      }
+    }
+  },
   "payPhone": "Phone to prompt (optional)",
   "@payPhone": {
     "description": "Label of the phone field: another Kenyan number may get the M-Pesa prompt."

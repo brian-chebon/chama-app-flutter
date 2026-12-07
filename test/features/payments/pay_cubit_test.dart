@@ -14,17 +14,19 @@ final class ScriptedPayments implements PaymentsRepository {
   final sends = Queue<Result<Payment>>();
   final checks = Queue<Result<Payment>>();
   final keys = <String>[];
+  final targets = <PaymentTarget>[];
   int checked = 0;
 
   @override
   Future<Result<Payment>> requestStk(
     String groupId, {
-    required String scheduleId,
+    required PaymentTarget target,
     required Money amount,
     required String idempotencyKey,
     String? phone,
   }) async {
     keys.add(idempotencyKey);
+    targets.add(target);
     return sends.removeFirst();
   }
 
@@ -39,8 +41,8 @@ final pending = Payment(
   id: 'p1',
   status: PaymentStatus.pending,
   amount: const Money.ofMinor(100000),
-  scheduleId: 's1',
-  scheduleName: 'Monthly savings',
+  target: const PaymentTarget.contribution('s1'),
+  targetName: 'Monthly savings',
   phone: '+2547XXXXXXXX',
   requestedAt: DateTime.utc(2026, 12, 5, 6),
 );
@@ -79,7 +81,7 @@ void main() {
     final sub = pay.stream.listen(states.add);
     addTearDown(sub.cancel);
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
     // The cubit's stream delivers on a later microtask.
     await Future<void>.delayed(Duration.zero);
 
@@ -96,7 +98,7 @@ void main() {
     );
     final pay = cubit();
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
 
     expect((pay.state as PayFailed).payment.resultDescription, 'Request cancelled by user');
   });
@@ -105,7 +107,7 @@ void main() {
     payments.sends.add(Ok(pending));
     final pay = cubit();
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
 
     expect(pay.state, isA<PayWaiting>().having((s) => s.slow, 'slow', isTrue));
     // One check every 3 s for 2 minutes.
@@ -121,10 +123,10 @@ void main() {
     payments.checks.add(Ok(pending.copyWith(status: PaymentStatus.paid)));
     final pay = cubit();
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
     expect(pay.state, isA<PayForm>().having((s) => s.error, 'error', isA<NetworkFailure>()));
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
     expect(payments.keys, ['key-1', 'key-1']);
     expect(pay.state, isA<PayPaid>());
   });
@@ -138,11 +140,24 @@ void main() {
     payments.checks.add(Ok(pending.copyWith(status: PaymentStatus.paid)));
     final pay = cubit();
 
-    await pay.pay(scheduleId: 's1', amount: amount);
-    await pay.pay(scheduleId: 's1', amount: const Money.ofMinor(50000));
-    await pay.pay(scheduleId: 's1', amount: const Money.ofMinor(50000));
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: const Money.ofMinor(50000));
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: const Money.ofMinor(50000));
 
     expect(payments.keys, ['key-1', 'key-2', 'key-3']);
+  });
+
+  test('makes a new key for a fine after a lost send for a contribution, and keeps it for the same fine', () async {
+    payments.sends.addAll([const Err(NetworkFailure()), const Err(NetworkFailure()), Ok(pending)]);
+    payments.checks.add(Ok(pending.copyWith(status: PaymentStatus.paid)));
+    final pay = cubit();
+
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
+    await pay.pay(target: const PaymentTarget.fine('f1'), amount: amount);
+    await pay.pay(target: const PaymentTarget.fine('f1'), amount: amount);
+
+    expect(payments.keys, ['key-1', 'key-2', 'key-2']);
+    expect(payments.targets.last, const PaymentTarget.fine('f1'));
   });
 
   test('stops asking when the person stops waiting', () async {
@@ -161,7 +176,7 @@ void main() {
     );
     addTearDown(pay.close);
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
 
     expect(pay.state, const PayState.form());
     expect(payments.checked, 1);
@@ -172,9 +187,9 @@ void main() {
     payments.checks.add(Ok(pending.copyWith(id: 'p2', status: PaymentStatus.paid)));
     final pay = cubit();
 
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
     pay.startOver();
-    await pay.pay(scheduleId: 's1', amount: amount);
+    await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
 
     expect(payments.keys, ['key-1', 'key-2']);
   });
@@ -211,7 +226,7 @@ void main() {
       payments.sends.add(Ok(pending));
       payments.checks.add(Ok(pending.copyWith(status: PaymentStatus.paid, receipt: 'TDA1B2C3D4')));
       final pay = liveCubit();
-      unawaited(pay.pay(scheduleId: 's1', amount: amount));
+      unawaited(pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount));
       await pumpEventQueue();
       expect(pay.state, isA<PayWaiting>());
       expect(payments.checked, 0);
@@ -227,7 +242,7 @@ void main() {
     test('an event for another payment changes nothing', () async {
       payments.sends.add(Ok(pending));
       final pay = liveCubit();
-      unawaited(pay.pay(scheduleId: 's1', amount: amount));
+      unawaited(pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount));
       await pumpEventQueue();
 
       live
@@ -242,7 +257,7 @@ void main() {
     test('after the cubit stopped asking, a live event checks once more', () async {
       payments.sends.add(Ok(pending));
       final pay = liveCubit(giveUpAfter: const Duration(seconds: 6), waitForever: false);
-      await pay.pay(scheduleId: 's1', amount: amount);
+      await pay.pay(target: const PaymentTarget.contribution('s1'), amount: amount);
       expect((pay.state as PayWaiting).slow, isTrue);
       final checkedBefore = payments.checked;
 

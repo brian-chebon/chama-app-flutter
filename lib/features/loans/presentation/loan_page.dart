@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chama_ledger/app/di.dart';
+import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
@@ -11,6 +12,7 @@ import 'package:chama_ledger/features/loans/domain/loans.dart';
 import 'package:chama_ledger/features/loans/presentation/loan_labels.dart';
 import 'package:chama_ledger/features/loans/presentation/loans_cubits.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One loan: its terms, guarantors, the decision, the schedule and the repayments, with the next steps this person
@@ -177,6 +179,12 @@ class _LoanBody extends StatelessWidget {
             ],
           ),
         ],
+        if (mine && loan.status.isRepayable && (loan.outstanding?.isPositive ?? false))
+          FilledButton.icon(
+            icon: const Icon(Icons.phone_android),
+            label: Text(l10n.payByMpesa),
+            onPressed: busy ? null : () => unawaited(_pay(context, cubit)),
+          ),
         if (mine && loan.status == LoanStatus.draft)
           FilledButton(onPressed: busy ? null : () => unawaited(cubit.submit()), child: Text(l10n.loanSubmit)),
         if (official && loan.status == LoanStatus.submitted && loan.approval == null)
@@ -206,6 +214,14 @@ class _LoanBody extends StatelessWidget {
           TextButton(onPressed: busy ? null : () => unawaited(cubit.cancel()), child: Text(l10n.loanWithdraw)),
       ],
     );
+  }
+
+  /// Opens the M-Pesa repayment, up to what is still owed, and reloads the loan when the person comes back.
+  Future<void> _pay(BuildContext context, LoanCubit cubit) async {
+    await context.push(
+      Routes.payLoan(loan.id, owed: loan.outstanding!, title: context.l10n.payLoanTitle(loan.productName)),
+    );
+    await cubit.load();
   }
 
   Future<void> _recommend(BuildContext context, LoanCubit cubit) async {

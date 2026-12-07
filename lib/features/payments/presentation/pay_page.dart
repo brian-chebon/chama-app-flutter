@@ -172,7 +172,138 @@ class _PayState extends State<_Pay> {
               : () {
                   if (_validAmount() case final amount?) {
                     final phone = _phone.text.trim();
-                    unawaited(cubit.pay(scheduleId: _scheduleId!, amount: amount, phone: phone.isEmpty ? null : phone));
+                    unawaited(
+                      cubit.pay(
+                        target: PaymentTarget.contribution(_scheduleId!),
+                        amount: amount,
+                        phone: phone.isEmpty ? null : phone,
+                      ),
+                    );
+                  }
+                },
+        ),
+        if (form.error case final error?)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(error.localizedMessage(l10n), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Paying one of the person's fines or a repayment on their loan by M-Pesa (platform SPEC §10): the amount starts at
+/// what is owed, in whole shillings, and can be less. [title] says what it is, as the screen that opened it showed it.
+class PayDuePage extends StatelessWidget {
+  const new({required this.target, required this.owed, required this.title, super.key});
+
+  final PaymentTarget target;
+  final Money owed;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = context.watch<GroupsCubit>().state;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.payTitle)),
+      body: switch (groups) {
+        GroupsLoaded(:final selected) => BlocProvider(
+          key: ValueKey('${selected.group.id}/${target.id}'),
+          create: (context) => PayCubit(getIt<PaymentsRepository>(), selected.group.id, live: getIt<Realtime>().mine()),
+          child: BlocBuilder<PayCubit, PayState>(
+            builder: (context, state) => switch (state) {
+              final PayForm form => _DueForm(target: target, owed: owed, title: title, form: form),
+              final PayWaiting waiting => _Waiting(state: waiting),
+              PayPaid(:final payment) => _Paid(payment: payment),
+              PayFailed(:final payment) => _Failed(payment: payment),
+            },
+          ),
+        ),
+        _ => const LoadingView(),
+      },
+    );
+  }
+}
+
+class _DueForm extends StatefulWidget {
+  const new({required this.target, required this.owed, required this.title, required this.form});
+
+  final PaymentTarget target;
+  final Money owed;
+  final String title;
+  final PayForm form;
+
+  @override
+  State<_DueForm> createState() => _DueFormState();
+}
+
+class _DueFormState extends State<_DueForm> {
+  /// The most one prompt can pay: what is owed, but never past M-Pesa's limit.
+  late final Money _cap = widget.owed <= _PayState._max ? widget.owed : _PayState._max;
+
+  // M-Pesa takes whole shillings: suggest the most it can take, rounded down.
+  late final _amount = TextEditingController(text: Money.ofMinor(_cap.minor - _cap.minor % 100).toDecimalString());
+  final _phone = TextEditingController();
+  String? _amountError;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Money? _validAmount() {
+    final amount = _PayState._tryParse(_amount.text.trim());
+    final valid = amount != null && amount.minor % 100 == 0 && amount.isPositive && amount <= _cap;
+    setState(
+      () =>
+          _amountError = valid ? null : context.l10n.payDueAmountInvalid(_cap.format(locale: context.l10n.localeName)),
+    );
+    return valid ? amount : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<PayCubit>();
+    final form = widget.form;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+        Text(l10n.payDueOwed(widget.owed.format(locale: l10n.localeName))),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _amount,
+          enabled: !form.sending,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: l10n.payAmount, errorText: _amountError),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _phone,
+          enabled: !form.sending,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(labelText: l10n.payPhone, helperText: l10n.payPhoneHelp),
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          icon: form.sending
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.phone_android),
+          label: Text(l10n.paySend),
+          onPressed: form.sending
+              ? null
+              : () {
+                  if (_validAmount() case final amount?) {
+                    final phone = _phone.text.trim();
+                    unawaited(cubit.pay(target: widget.target, amount: amount, phone: phone.isEmpty ? null : phone));
                   }
                 },
         ),
@@ -205,7 +336,7 @@ class _Waiting extends StatelessWidget {
       icon: Icons.phone_android,
       title: l10n.payWaitingTitle,
       lines: [
-        l10n.payWaitingBody(payment.amount.format(locale: l10n.localeName), payment.scheduleName),
+        l10n.payWaitingBody(payment.amount.format(locale: l10n.localeName), payment.targetName),
         if (state.slow) l10n.paySlow,
       ],
       actions: [
@@ -237,7 +368,7 @@ class _Paid extends StatelessWidget {
       color: Theme.of(context).colorScheme.primary,
       title: l10n.payPaidTitle,
       lines: [
-        l10n.payPaidBody((payment.paidAmount ?? payment.amount).format(locale: l10n.localeName), payment.scheduleName),
+        l10n.payPaidBody((payment.paidAmount ?? payment.amount).format(locale: l10n.localeName), payment.targetName),
         switch (payment.receipt) {
           final receipt? => l10n.payReceipt(receipt),
           null => l10n.payReceiptLater,

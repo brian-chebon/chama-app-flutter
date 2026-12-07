@@ -1,5 +1,6 @@
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
 import 'package:chama_ledger/features/payments/data/payments_repositories.dart';
@@ -17,10 +18,10 @@ void main() {
   tearDown(getIt.reset);
 
   /// The demo's M-Pesa, answering after [answerAfter].
-  Future<void> phoneAnswersAfter(Duration answerAfter) async {
+  Future<void> phoneAnswersAfter(Duration answerAfter, {Map<String, String> names = const {}}) async {
     await getIt.unregister<PaymentsRepository>();
     getIt.registerSingleton<PaymentsRepository>(
-      FakePaymentsRepository(getIt<DemoData>(), answerAfter: answerAfter, latency: Duration.zero),
+      FakePaymentsRepository(getIt<DemoData>(), answerAfter: answerAfter, names: names, latency: Duration.zero),
     );
   }
 
@@ -72,6 +73,56 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('KES 100.00 towards ${second.scheduleName}.'), findsOneWidget);
+  });
+
+  Future<void> openDue(WidgetTester tester, PaymentTarget target, Money owed, String title) async {
+    final groups = GroupsCubit(getIt<GroupsRepository>());
+    await tester.runAsync(groups.load);
+    await tester.pumpApp(
+      BlocProvider.value(
+        value: groups,
+        child: PayDuePage(target: target, owed: owed, title: title),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  String amountField(WidgetTester tester) =>
+      tester.widget<TextField>(find.widgetWithText(TextField, 'Amount (KES)')).controller!.text;
+
+  testWidgets('pays part of a fine, never more than is owed on it', (tester) async {
+    await phoneAnswersAfter(Duration.zero, names: {'demo-fine-2': 'Fine: Absent from the monthly meeting'});
+    await openDue(
+      tester,
+      const PaymentTarget.fine('demo-fine-2'),
+      const Money.ofMinor(15000),
+      'Absent from the monthly meeting',
+    );
+
+    expect(find.text('Absent from the monthly meeting'), findsOneWidget);
+    expect(find.text('Still owed: KES 150.00'), findsOneWidget);
+    expect(Money.parse(amountField(tester)), const Money.ofMinor(15000));
+
+    await send(tester, '200');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter whole shillings, up to KES 150.00.'), findsOneWidget);
+
+    await send(tester, '100');
+    await tester.pumpAndSettle();
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('KES 100.00 towards Fine: Absent from the monthly meeting.'), findsOneWidget);
+  });
+
+  testWidgets("suggests whole shillings, and caps a loan repayment at M-Pesa's limit", (tester) async {
+    await phoneAnswersAfter(Duration.zero);
+    await openDue(tester, const PaymentTarget.loan('l1'), const Money.ofMinor(30000050), 'Repayment on your loan');
+
+    expect(find.text('Still owed: KES 300,000.50'), findsOneWidget);
+    expect(Money.parse(amountField(tester)), const Money.ofMinor(25000000));
+
+    await send(tester, '250001');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter whole shillings, up to KES 250,000.00.'), findsOneWidget);
   });
 
   testWidgets('shows how M-Pesa refused, and starts again', (tester) async {

@@ -116,11 +116,16 @@ matching API pieces first.
     way, so trying again can't ring the phone twice, and renewed for a different payment or after a refusal. The
     screen polls `GET payments/{id}` every 3 s; after 2 minutes it stops and offers "check status", and "stop waiting"
     says the prompt can't be taken back. Contract tests read the platform's documented examples. The demo's M-Pesa
-    answers after 4 s and refuses over KES 70,000. Still to do: paying loans and fines, which the platform's prompt
-    doesn't take yet.
+    answers after 4 s and refuses over KES 70,000. Paying loans and fines came on 2026-12-07 (below).
   - 2026-12-06: Reverb confirmation. A `PaymentConfirmed` or `PaymentFailed` for the payment on screen ends the poll's
     wait at once (or checks once more after the screen stopped asking); the answer still comes from
     `GET payments/{id}`, and polling stays as the fallback.
+  - 2026-12-07: fines and loans. The platform's prompt now takes `fine_id` or `loan_id` instead of `schedule_id`
+    (chama-platform-laravel, 2026-12-07), and a payment says what it pays in `for`. "Pay by M-Pesa" under each of
+    the person's own unpaid fines and on their own active or defaulted loan opens `/pay/fine/{id}` or
+    `/pay/loan/{id}`: the amount starts at what is owed (whole shillings, at most KES 250,000) and can be less; the
+    waiting, paid and failed screens are the contribution's. Coming back reloads the fines or the loan. Left: the
+    merry-go-round, whose payouts the officials make and which members pay as a contribution already.
 - [ ] Loans (§3.5):
   - products, eligibility, apply and guarantors;
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
@@ -146,8 +151,9 @@ matching API pieces first.
     while connected. Home refreshes on `ContributionRecorded` and the person's own `PaymentConfirmed`; the inbox
     bell on a new message. Still to do: the contributions board (collected today) on the phone.
 - [x] Fines: `/fines` (in the home menu) on the platform's `fines` and `fine-rules`: what this person still owes,
-  part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Paying,
-  charging and waiving stay on the web, with the officials. (2026-12-05)
+  part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Charging and
+  waiving stay on the web, with the officials. (2026-12-05) A person pays their own unpaid fines by M-Pesa from
+  here (2026-12-07).
 - [x] Settings (§3.12).
   - 2026-12-05: `/settings` from the home menu, which no longer holds the lock switch and sign out: the app lock,
     which messages come by app notification, SMS or email (the platform's `me/notification-preferences`; the inbox is
