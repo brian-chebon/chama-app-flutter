@@ -1999,5 +1999,61 @@
   "monthlyNoteFiguresWin": "Written by AI from these figures, which come from the group's books. If they disagree, the figures are right.",
   "@monthlyNoteFiguresWin": {
     "description": "Under the figures of the monthly note."
+  },
+  "widgetUpdated": "Updated {time}",
+  "@widgetUpdated": {
+    "description": "Bottom line of the home-screen widget: when the app last wrote it.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Dec 3 09:30"
+      }
+    }
+  },
+  "widgetLocked": "Open the app to see your numbers.",
+  "@widgetLocked": {
+    "description": "Home-screen widget line in place of the balance while the app lock is on."
+  },
+  "widgetSavings": "Savings {amount}",
+  "@widgetSavings": {
+    "description": "Home-screen widget line: the person's savings in the group.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 12,000.00"
+      }
+    }
+  },
+  "widgetBehind": "Behind by {amount}",
+  "@widgetBehind": {
+    "description": "Home-screen widget line when the person owes contributions.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 2,000.00"
+      }
+    }
+  },
+  "widgetNextDue": "{schedule}: {amount} by {date}",
+  "@widgetNextDue": {
+    "description": "Home-screen widget line: the next contribution due.",
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "example": "Monthly savings"
+      },
+      "amount": {
+        "type": "String",
+        "example": "KES 1,000.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "Jan 5"
+      }
+    }
+  },
+  "widgetNothingDue": "Nothing due",
+  "@widgetNothingDue": {
+    "description": "Home-screen widget line when no contribution is due."
   }
 }

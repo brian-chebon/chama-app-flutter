@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widget's own words and colours; everything else it shows comes from the app, translated there. -->
+<resources>
+    <string name="widget_open_app">Open the app to see your savings.</string>
+    <string name="widget_description">Your savings and the next contribution due.</string>
+    <color name="chama_widget_background">#FFF4FAF9</color>
+    <color name="chama_widget_text">#FF161D1D</color>
+    <color name="chama_widget_muted">#FF3F4948</color>
+</resources>

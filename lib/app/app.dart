@@ -4,6 +4,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/app/theme.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/native/home_screen_widget.dart';
 import 'package:chama_ledger/core/network/session_expiry.dart';
 import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/features/auth/presentation/app_lock_cubit.dart';
@@ -46,6 +47,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     phoneLanguage: () => WidgetsBinding.instance.platformDispatcher.locale.languageCode,
   );
   late final StreamSubscription<void> _sessionExpiry;
+  late final StreamSubscription<AppLockState> _widgetFollowsLock;
 
   // Made once: building a router on every rebuild would throw away the navigation stack.
   late final GoRouter _router = createRouter(
@@ -66,6 +68,19 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     // A 401 from the API client signs the person out (SPEC §5). The bloc ignores repeats once signed out, so several
     // requests refused together sign out once.
     _sessionExpiry = getIt<SessionExpiry>().stream.listen((_) => _auth.add(const AuthSessionExpired()));
+    // Turning the lock on blanks the home-screen widget at once; home then writes it again without the money.
+    var lockWasOn = false;
+    _widgetFollowsLock = _lock.stream.listen((state) {
+      final on = switch (state) {
+        AppLockUnlocked(:final enabled) => enabled,
+        AppLockLocked() => true,
+        AppLockChecking() => lockWasOn,
+      };
+      if (on && !lockWasOn) {
+        unawaited(getIt<HomeScreenWidget>().clear());
+      }
+      lockWasOn = on;
+    });
     // The platform's saved language follows the app's: on sign-in, and whenever it is changed in settings.
     _languageFollows = [
       _auth.stream.listen((_) => _followLanguage()),
@@ -123,6 +138,7 @@ class _ChamaAppState extends State<ChamaApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_lockFollowsAuth.cancel());
     unawaited(_sessionExpiry.cancel());
+    unawaited(_widgetFollowsLock.cancel());
     for (final subscription in _languageFollows) {
       unawaited(subscription.cancel());
     }

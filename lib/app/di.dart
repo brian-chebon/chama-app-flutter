@@ -1,6 +1,7 @@
 import 'package:chama_ledger/app/flavor.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/local_clock.dart';
+import 'package:chama_ledger/core/native/home_screen_widget.dart';
 import 'package:chama_ledger/core/native/sms_code_reader.dart';
 import 'package:chama_ledger/core/network/api_client.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
@@ -91,7 +92,11 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
     ..registerLazySingleton<DocumentSharer>(PrintingDocumentSharer.new)
     // For every flavor, so the auth feature always listens. Only the real API client fires it; in the demo it stays
     // quiet.
-    ..registerLazySingleton<SessionExpiry>(SessionExpiry.new, dispose: (expiry) => expiry.close());
+    ..registerLazySingleton<SessionExpiry>(SessionExpiry.new, dispose: (expiry) => expiry.close())
+    // The home-screen widget (SPEC §3.13): Android only for now; iOS needs its WidgetKit extension first.
+    ..registerLazySingleton<HomeScreenWidget>(
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android ? NativeHomeScreenWidget.new : NoHomeScreenWidget.new,
+    );
 
   if (config.usesFakeData) {
     final demo = DemoData.seeded(today: today ?? DateTime.now());
@@ -133,7 +138,10 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
         () => CacheClearingSessionStore(
           SecureSessionStore(),
           getIt.call<ResponseCache>,
-          onCleared: () => getIt<Realtime>().forget(),
+          onCleared: () async {
+            await getIt<Realtime>().forget();
+            await getIt<HomeScreenWidget>().clear();
+          },
         ),
       )
       ..registerLazySingleton<AppLockSettings>(SecureAppLockSettings.new)

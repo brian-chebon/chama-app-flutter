@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chama_widget_background">#FF0E1514</color>
+    <color name="chama_widget_text">#FFDDE4E3</color>
+    <color name="chama_widget_muted">#FFBEC9C7</color>
+</resources>

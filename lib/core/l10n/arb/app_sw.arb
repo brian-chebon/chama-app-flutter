@@ -370,5 +370,11 @@
   "askLeftOut": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili.",
   "monthlyNoteTitle": "Mwezi wangu: {month}",
   "monthlyNoteFigures": "Takwimu",
-  "monthlyNoteFiguresWin": "Umeandikwa na AI kutoka kwa takwimu hizi, ambazo zinatoka kwenye vitabu vya kikundi. Zikitofautiana, takwimu ndizo sahihi."
+  "monthlyNoteFiguresWin": "Umeandikwa na AI kutoka kwa takwimu hizi, ambazo zinatoka kwenye vitabu vya kikundi. Zikitofautiana, takwimu ndizo sahihi.",
+  "widgetUpdated": "Imesasishwa {time}",
+  "widgetLocked": "Fungua programu kuona takwimu zako.",
+  "widgetSavings": "Akiba {amount}",
+  "widgetBehind": "Umechelewa {amount}",
+  "widgetNextDue": "{schedule}: {amount} kufikia {date}",
+  "widgetNothingDue": "Hakuna kinachodaiwa"
 }

@@ -65,3 +65,25 @@ invite waiting for an answer, for people who lost the text.
 Check on a phone: `adb shell pm get-app-links io.github.brianchebon.chama_ledger` shows `verified` for the host once the
 file is right; `adb shell am start -a android.intent.action.VIEW -d https://<host>/join/<id>` opens the screen.
 
+
+## Home-screen widget (home_widget)
+
+`ChamaWidgetProvider.kt` draws four lines on the Android home screen: the group's name, the person's savings, the next
+contribution due (or what they are behind by), and when it was written (SPEC §3.13). The app writes the lines, already
+in the person's language and with the money formatted, through home_widget's storage every time home shows new numbers,
+then asks Android to redraw the provider (`lib/core/native/home_screen_widget.dart`). The Kotlin side only reads the
+four strings (`title`, `balance`, `due`, `updated`), so there is no second copy of the formatting or the Kiswahili.
+
+- **Privacy:** with the app lock on, the widget names the group and shows "Open the app to see your numbers." instead
+  of any money. Turning the lock on blanks the widget at once; signing out (clearing the session) blanks it too, so the
+  next person on the phone never sees the last one's numbers.
+- **No polling:** `updatePeriodMillis` is 0. The widget is as fresh as the last time home loaded, which the bottom line
+  says.
+- **Tap:** opens the app through `HomeWidgetLaunchIntent`, behind the app lock when it is on.
+- **Colours:** `res/values/widget.xml` and `values-night/` hold the theme's surface and text colours for light and dark;
+  `values-sw/` translates the two strings Android itself shows (the widget picker's description and the empty state).
+- **iOS:** not yet. It needs a WidgetKit extension target in Xcode with an App Group shared with the app, which can't
+  be added without Xcode; until then `NoHomeScreenWidget` makes every call a no-op there and on the web.
+
+Check on a phone: long-press the home screen, add "Chama Demo" (or the flavor's name) from the widgets list, then open
+the app once; the widget shows the demo member's savings and next contribution.

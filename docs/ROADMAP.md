@@ -192,6 +192,11 @@ matching API pieces first.
     (`otpFrom`) and the code step signs in with it. No SMS permission. Still to try on a phone or emulator with a real
     text (`docs/native.md`, Testing).
 - [ ] Home-screen widget in Kotlin and Swift via home_widget (§3.13, §6).
+  - 2026-12-07: Android. `ChamaWidgetProvider` (RemoteViews) draws the group, savings, and the next contribution due or
+    what the person is behind by, from lines the app writes in its own language after each home load. The money is
+    hidden while the app lock is on, and the widget is blanked when the lock is turned on and on sign-out. Light and
+    dark colours, a Kiswahili description, and tests for the lines, the platform calls and the home screen
+    (docs/native.md). Still to do: the iOS WidgetKit extension, which needs Xcode.
 - [ ] App Links join flow (the platform serves `assetlinks.json`) (§3.11).
   - 2026-12-05: `/join/:invite` shows the invite from `GET me` and joins (`POST invites/{id}/accept`, then opens the
     group) or turns it down after a confirm; a link to someone else's or an answered invite says so. Home lists invites

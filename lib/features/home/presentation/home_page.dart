@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/app/router.dart';
 import 'package:chama_ledger/core/errors/failure_message.dart';
 import 'package:chama_ledger/core/l10n/l10n.dart';
+import 'package:chama_ledger/core/local_clock.dart';
+import 'package:chama_ledger/core/native/home_screen_widget.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/offline_banner.dart';
 import 'package:chama_ledger/core/result.dart';
@@ -11,6 +14,7 @@ import 'package:chama_ledger/core/widgets/empty_view.dart';
 import 'package:chama_ledger/core/widgets/error_view.dart';
 import 'package:chama_ledger/core/widgets/live_refresh.dart';
 import 'package:chama_ledger/core/widgets/loading_view.dart';
+import 'package:chama_ledger/features/auth/domain/app_lock.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
 import 'package:chama_ledger/features/groups/presentation/group_switcher.dart';
 import 'package:chama_ledger/features/groups/presentation/groups_cubit.dart';
@@ -111,60 +115,78 @@ class _GroupHomeState extends State<_GroupHome> {
       groupEvents: const {'ContributionRecorded'},
       mineEvents: const {'PaymentConfirmed'},
       onEvent: () => unawaited(home.refresh()),
-      child: BlocConsumer<HomeCubit, HomeState>(
-        listenWhen: (previous, current) => current is HomeLoaded && current.refreshFailure != null,
+      child: BlocListener<HomeCubit, HomeState>(
+        // New numbers go to the home-screen widget too (SPEC §3.13).
+        listenWhen: (previous, current) =>
+            current is HomeLoaded && (previous is! HomeLoaded || previous.summary != current.summary),
         listener: (context, state) {
-          if (state case HomeLoaded(refreshFailure: final failure?)) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l10n.homeRefreshFailed(failure.localizedMessage(l10n)))));
+          if (state case HomeLoaded(:final summary)) {
+            unawaited(_showOnWidget(l10n, summary));
           }
         },
-        builder: (context, state) => switch (state) {
-          HomeLoading() => const LoadingView(),
-          HomeFailed(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(home.load(widget.membership)),
-          ),
-          HomeLoaded(:final summary, :final recent) => RefreshIndicator(
-            onRefresh: home.refresh,
-            child: LayoutBuilder(
-              // One readable column on a tablet or the web demo.
-              builder: (context, constraints) => ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: max(16, (constraints.maxWidth - _maxContentWidth) / 2),
-                  vertical: 16,
+        child: BlocConsumer<HomeCubit, HomeState>(
+          listenWhen: (previous, current) => current is HomeLoaded && current.refreshFailure != null,
+          listener: (context, state) {
+            if (state case HomeLoaded(refreshFailure: final failure?)) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.homeRefreshFailed(failure.localizedMessage(l10n)))));
+            }
+          },
+          builder: (context, state) => switch (state) {
+            HomeLoading() => const LoadingView(),
+            HomeFailed(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(home.load(widget.membership)),
+            ),
+            HomeLoaded(:final summary, :final recent) => RefreshIndicator(
+              onRefresh: home.refresh,
+              child: LayoutBuilder(
+                // One readable column on a tablet or the web demo.
+                builder: (context, constraints) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: max(16, (constraints.maxWidth - _maxContentWidth) / 2),
+                    vertical: 16,
+                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Text(
+                        l10n.homeYourRole(summary.membership.role.label(l10n), summary.group.name),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    BalancesCard(balances: summary.balances),
+                    if (_notes case final notes?) MonthlyNoteCard(notes: notes),
+                    if (summary.contributions.isNotEmpty)
+                      ContributionsCard(
+                        contributions: summary.contributions,
+                        onPay: (scheduleId) => unawaited(context.push(Routes.pay(scheduleId))),
+                      ),
+                    if (summary.approvalsWaiting case final waiting? when waiting.total > 0)
+                      ApprovalsCard(waiting: waiting, onOpenLoans: () => unawaited(context.push(Routes.loans))),
+                    if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
+                    RecentActivityCard(
+                      lines: recent,
+                      days: home.recentDays,
+                      onSeeStatement: () => unawaited(context.push(Routes.statement)),
+                    ),
+                  ],
                 ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      l10n.homeYourRole(summary.membership.role.label(l10n), summary.group.name),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  BalancesCard(balances: summary.balances),
-                  if (_notes case final notes?) MonthlyNoteCard(notes: notes),
-                  if (summary.contributions.isNotEmpty)
-                    ContributionsCard(
-                      contributions: summary.contributions,
-                      onPay: (scheduleId) => unawaited(context.push(Routes.pay(scheduleId))),
-                    ),
-                  if (summary.approvalsWaiting case final waiting? when waiting.total > 0)
-                    ApprovalsCard(waiting: waiting, onOpenLoans: () => unawaited(context.push(Routes.loans))),
-                  if (summary.totals case final totals?) GroupTotalsCard(totals: totals),
-                  RecentActivityCard(
-                    lines: recent,
-                    days: home.recentDays,
-                    onSeeStatement: () => unawaited(context.push(Routes.statement)),
-                  ),
-                ],
               ),
             ),
-          ),
-        },
+          },
+        ),
       ),
+    );
+  }
+
+  /// The widget hides the money while the app lock is on, as the app does.
+  static Future<void> _showOnWidget(AppLocalizations l10n, GroupSummary summary) async {
+    final hideAmounts = await getIt<AppLockSettings>().isEnabled();
+    await getIt<HomeScreenWidget>().show(
+      HomeWidgetLines.fromSummary(summary, l10n, hideAmounts: hideAmounts, now: getIt<LocalClock>().now()),
     );
   }
 
