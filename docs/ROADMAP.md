@@ -97,7 +97,11 @@ matching API pieces first.
     go out as soon as there is a signal, and every group syncs when the connection comes back (`SyncEngines`).
     `SyncEngine.syncNow()` skips the backoff for those two cases. The demo fakes the platform, rejecting cash over
     KES 100,000 to show a rejection.
-- [ ] Bloc and widget tests for all of the above. First golden baselines.
+- [x] Bloc and widget tests for all of the above. First golden baselines.
+  - 2026-12-07: `test/goldens/`: home, loans, fines, pay, meetings and settings with the demo's data on a 360 × 640 dp
+    phone, light and dark (12 images, 184 KB). A change to how a screen looks fails `flutter test` until the images are
+    made again on purpose (`flutter test --update-goldens --tags golden`) and reviewed in the pull request. The
+    comparator lets 0.5% of pixels differ, for anti-aliasing between the CI runner and a laptop on the same Flutter.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
   - 2026-12-05: the Mermaid architecture diagram and how to run the demo are in. Screenshots and the web demo link

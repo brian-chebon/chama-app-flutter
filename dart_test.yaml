@@ -1,0 +1,5 @@
+# Test tags (https://pub.dev/packages/test#tagging-tests).
+tags:
+  # Screens compared with the images in test/goldens/images. Make them again on purpose with
+  # `flutter test --update-goldens --tags golden`.
+  golden:
