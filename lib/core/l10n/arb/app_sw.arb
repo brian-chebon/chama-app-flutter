@@ -376,5 +376,8 @@
   "widgetSavings": "Akiba {amount}",
   "widgetBehind": "Umechelewa {amount}",
   "widgetNextDue": "{schedule}: {amount} kufikia {date}",
-  "widgetNothingDue": "Hakuna kinachodaiwa"
+  "widgetNothingDue": "Hakuna kinachodaiwa",
+  "meetingLiveTitle": "Ubao wa moja kwa moja",
+  "meetingLiveMarked": "Wanachama {marked} kati ya {members} wamewekwa alama",
+  "meetingLiveCollected": "{amount} zimehesabiwa leo kutoka malipo {payments}"
 }

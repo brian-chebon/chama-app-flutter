@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/errors/failure.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/realtime/realtime.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
@@ -88,6 +89,23 @@ void main() {
       expect(ready.members, hasLength(5));
     });
 
+    test('fetches again on a ContributionRecorded for the meeting day while the live board shows', () async {
+      final live = StreamController<RealtimeEvent>();
+      final counting = _CountingMeetings(repository)..live = _board;
+      final cubit = MeetingCubit(counting, group, 'demo-meeting-next', official: false, live: live.stream);
+      addTearDown(cubit.close);
+      await cubit.load();
+      final fetched = counting.meetingCalls;
+
+      live.add(const RealtimeEvent('private-group.g', 'ContributionRecorded', {'received_on': '2026-12-02'}));
+      await pumpEventQueue();
+      expect(counting.meetingCalls, fetched);
+
+      live.add(const RealtimeEvent('private-group.g', 'ContributionRecorded', {'received_on': '2026-12-03'}));
+      await pumpEventQueue();
+      expect(counting.meetingCalls, fetched + 1);
+    });
+
     test('puts a mark back and says why when it could not be queued', () async {
       final cubit = MeetingCubit(repository, group, 'demo-meeting-next', official: true);
       addTearDown(cubit.close);
@@ -142,6 +160,42 @@ void main() {
       expect(find.byIcon(Icons.cloud_upload_outlined), findsOneWidget);
     });
 
+    testWidgets('shows the live board on the meeting day, in Kiswahili too', (tester) async {
+      for (final language in languages) {
+        final cubits = await groups(tester);
+        final me = (cubits.state as GroupsLoaded).selected;
+        final repository = _CountingMeetings(getIt<MeetingsRepository>())..live = _board;
+        final cubit = MeetingCubit(repository, me.group.id, 'demo-meeting-next', official: false);
+        addTearDown(cubit.close);
+        await tester.runAsync(cubit.load);
+
+        await tester.pumpApp(
+          BlocProvider.value(value: cubit, child: const MeetingPage()),
+          language: language,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text('Ubao wa moja kwa moja'), findsOneWidget);
+
+      final cubits = await groups(tester);
+      final me = (cubits.state as GroupsLoaded).selected;
+      final cubit = MeetingCubit(
+        _CountingMeetings(getIt<MeetingsRepository>())..live = _board,
+        me.group.id,
+        'demo-meeting-next',
+        official: false,
+      );
+      addTearDown(cubit.close);
+      await tester.runAsync(cubit.load);
+      await tester.pumpApp(BlocProvider.value(value: cubit, child: const MeetingPage()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Live board'), findsOneWidget);
+      expect(find.text('0 of 5 members marked'), findsOneWidget);
+      expect(find.text('KES 1,500.00 counted today from 2 payments'), findsOneWidget);
+    });
+
     testWidgets('a held meeting shows the totals and the published minutes, in Kiswahili too', (tester) async {
       for (final language in languages) {
         final cubits = await groups(tester);
@@ -165,12 +219,15 @@ void main() {
   });
 }
 
-/// Counts `meeting` calls, passing everything to [_inner].
+const _board = LiveBoard(day: '2026-12-03', members: 5, collected: Money.ofMinor(150000), payments: 2);
+
+/// Counts `meeting` calls, passing everything to [_inner]; with [live] set, the meeting has that live board.
 final class _CountingMeetings implements MeetingsRepository {
   new(this._inner);
 
   final MeetingsRepository _inner;
   int meetingCalls = 0;
+  LiveBoard? live;
 
   @override
   Future<Result<List<Meeting>>> meetings(String groupId) => _inner.meetings(groupId);
@@ -178,7 +235,18 @@ final class _CountingMeetings implements MeetingsRepository {
   @override
   Future<Result<Meeting>> meeting(String groupId, String meetingId) {
     meetingCalls++;
-    return _inner.meeting(groupId, meetingId);
+    final board = live;
+    if (board == null) {
+      return _inner.meeting(groupId, meetingId);
+    }
+    return _inner
+        .meeting(groupId, meetingId)
+        .then(
+          (result) => switch (result) {
+            Ok(:final value) => Ok(value.copyWith(live: board)),
+            Err() => result,
+          },
+        );
   }
 
   @override

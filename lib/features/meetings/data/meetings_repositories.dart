@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/demo/fake_repository.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/network/problem.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/core/sync/sync_engines.dart';
@@ -66,6 +67,7 @@ final class ApiMeetingsRepository implements MeetingsRepository {
   static Meeting meetingFromJson(Map<String, dynamic> json) {
     final counts = json['counts'] as Map<String, dynamic>;
     final minutes = json['minutes'] as Map<String, dynamic>?;
+    final live = json['live'] as Map<String, dynamic>?;
     return Meeting(
       id: json['id'] as String,
       title: json['title'] as String,
@@ -75,6 +77,14 @@ final class ApiMeetingsRepository implements MeetingsRepository {
       status: MeetingStatus.fromJson(json['status'] as String),
       counts: {for (final s in AttendanceStatus.values) s: (counts[s.name] as int?) ?? 0},
       myAttendance: AttendanceStatus.fromJson(json['my_attendance'] as String?),
+      live: live == null
+          ? null
+          : LiveBoard(
+              day: live['day'] as String,
+              members: live['members'] as int,
+              collected: Money.fromJson(live['collected']),
+              payments: live['payments'] as int,
+            ),
       attendance: [
         for (final row in ((json['attendance'] as List<Object?>?) ?? const []).cast<Map<String, dynamic>>())
           if (AttendanceStatus.fromJson(row['status'] as String?) case final status?)

@@ -1,3 +1,4 @@
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/core/sync/sync_engines.dart';
 import 'package:chama_ledger/features/meetings/data/meetings_repositories.dart';
@@ -49,6 +50,31 @@ void main() {
     expect(meeting.attendance, isEmpty);
     expect(meeting.minutes?.status, 'published');
     expect(meeting.minutes?.resolutions, ['Raise the monthly contribution to KES 1,500 from June.']);
+  });
+
+  test('reads the live board on the meeting day, and none on other days', () async {
+    http.replyFixture(200, 'meetings.show');
+    expect(ok(await meetings.meeting(group, 'm')).live, isNull);
+
+    final today = fixture('meetings.show');
+    (today['data'] as Map<String, dynamic>).addAll({
+      'status': 'scheduled',
+      'live': {
+        'day': '2026-04-05',
+        'members': 14,
+        'collected': {'minor': 1250000, 'currency': 'KES', 'formatted': 'KES 12,500.00'},
+        'payments': 9,
+      },
+    });
+    http.reply(200, today);
+
+    final meeting = ok(await meetings.meeting(group, 'm'));
+
+    expect(
+      meeting.live,
+      const LiveBoard(day: '2026-04-05', members: 14, collected: Money.ofMinor(1250000), payments: 9),
+    );
+    expect(meeting.marked, 4);
   });
 
   test("lists meetings, and reads an official's view with every mark", () async {

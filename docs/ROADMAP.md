@@ -150,6 +150,9 @@ matching API pieces first.
     mark, the meeting closing, minutes published), keeping this person's marks still on their way, and shows "Live"
     while connected. Home refreshes on `ContributionRecorded` and the person's own `PaymentConfirmed`; the inbox
     bell on a new message. Still to do: the contributions board (collected today) on the phone.
+  - 2026-12-07: the live board on the phone: on the meeting day, while it is open, the meeting screen shows how many
+    of the members are marked and the money counted that day, from the platform's `live` on the meeting, and fetches
+    again when a contribution is recorded for that day.
 - [x] Fines: `/fines` (in the home menu) on the platform's `fines` and `fine-rules`: what this person still owes,
   part payments, paid and waived fines, and the group's rules in plain words. Officials see everyone's. Charging and
   waiving stay on the web, with the officials. (2026-12-05) A person pays their own unpaid fines by M-Pesa from

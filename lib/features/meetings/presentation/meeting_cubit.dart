@@ -30,6 +30,7 @@ sealed class MeetingState with _$MeetingState {
 ///
 /// Live (platform SPEC §15): a `MeetingUpdated` for this meeting on the group's channel (another official's mark, the
 /// meeting closing, minutes published) fetches the meeting again, keeping this person's own marks still on their way.
+/// So does a `ContributionRecorded` for the meeting day while the live board shows, which moves its total.
 class MeetingCubit extends Cubit<MeetingState> {
   new(
     this._repository,
@@ -39,7 +40,13 @@ class MeetingCubit extends Cubit<MeetingState> {
     Stream<RealtimeEvent> live = const Stream.empty(),
   }) : super(const MeetingState.loading()) {
     _live = live
-        .where((event) => event.name == 'MeetingUpdated' && event.string('meeting_id') == meetingId)
+        .where(
+          (event) => switch (event.name) {
+            'MeetingUpdated' => event.string('meeting_id') == meetingId,
+            'ContributionRecorded' => _liveDay != null && event.string('received_on') == _liveDay,
+            _ => false,
+          },
+        )
         .listen((_) => unawaited(refresh()));
   }
 
@@ -48,6 +55,11 @@ class MeetingCubit extends Cubit<MeetingState> {
   final String meetingId;
   final bool official;
   late final StreamSubscription<RealtimeEvent> _live;
+
+  String? get _liveDay => switch (state) {
+    MeetingReady(:final meeting) => meeting.live?.day,
+    _ => null,
+  };
 
   @override
   Future<void> close() async {

@@ -67,6 +67,7 @@ class _Details extends StatelessWidget {
             if (meeting.myAttendance case final mine?) Chip(label: Text(l10n.meetingYou(mine.label(l10n)))),
           ],
         ),
+        if (meeting.live case final live?) _LiveBoardCard(live: live, marked: meeting.marked),
         if (meeting.status == MeetingStatus.held)
           Text(
             l10n.meetingCounts(
@@ -161,4 +162,33 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(top: 20, bottom: 6),
     child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
   );
+}
+
+/// The live board (platform SPEC §9): marks and the day's money, rising as officials mark and the treasurer records.
+class _LiveBoardCard extends StatelessWidget {
+  const new({required this.live, required this.marked});
+
+  final LiveBoard live;
+  final int marked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.meetingLiveTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(l10n.meetingLiveMarked(marked, live.members)),
+            Text(l10n.meetingLiveCollected(live.collected.format(locale: l10n.localeName), live.payments)),
+          ],
+        ),
+      ),
+    );
+  }
 }

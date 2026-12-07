@@ -2055,5 +2055,37 @@
   "widgetNothingDue": "Nothing due",
   "@widgetNothingDue": {
     "description": "Home-screen widget line when no contribution is due."
+  },
+  "meetingLiveTitle": "Live board",
+  "@meetingLiveTitle": {
+    "description": "Heading of the meeting-day board that updates by itself."
+  },
+  "meetingLiveMarked": "{marked} of {members} members marked",
+  "@meetingLiveMarked": {
+    "description": "How many members officials have marked so far at the meeting.",
+    "placeholders": {
+      "marked": {
+        "type": "int",
+        "example": "9"
+      },
+      "members": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "meetingLiveCollected": "{amount} counted today from {payments} payments",
+  "@meetingLiveCollected": {
+    "description": "The contributions recorded on the meeting day, and how many there were.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "KES 12,500.00"
+      },
+      "payments": {
+        "type": "int",
+        "example": "9"
+      }
+    }
   }
 }
