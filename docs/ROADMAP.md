@@ -4,6 +4,12 @@ Work top to bottom. Each phase ends with something installable and green CI. Tic
 references (§) point to `docs/SPEC.md`. "Platform" means the sibling repo `chama-platform-laravel`, which must ship the
 matching API pieces first.
 
+> **Scope for v1.0 (decided 2026-12-08).** This is a portfolio project, so v1.0 is the demo: every screen works on the
+> built-in data, in the browser (GitHub Pages, deployed from `main` by `.github/workflows/release.yml`) and on Android
+> (the APK attached to each GitHub release). Items still unticked below are **parked**: each is built only if a job
+> being applied for asks for it. That includes the Google Play release, which needs a $25 account and 12 testers for
+> 14 days, and whose rules for loan apps in Kenya may ask for a licence.
+
 ## Phase 0: setup
 
 - [x] Tools from `docs/SETUP.md` §1. `flutter doctor -v` is clean for Android and web, and an Android emulator (API 35+)
@@ -86,7 +92,7 @@ matching API pieces first.
     (`cached_responses`, schema 3) and show it when there is no signal; any other failure is still shown, since the
     saved answer may no longer hold. Clearing the session (sign-out or expiry) wipes the cache, so the next person on
     the phone never sees it. Pull-to-refresh was already on home.
-- [ ] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
+- [x] `packages/chama_sync` v0 (§4): outbox, push/pull, backoff and tests. Treasurer offline cash recording (§3.8),
   which needs the platform's sync endpoints.
   - 2026-12-01: the package is done (34 tests, analyzer clean). The drift store, the dio transport and the treasurer
     screen come with the app shell.
@@ -103,13 +109,19 @@ matching API pieces first.
     made again on purpose (`flutter test --update-goldens --tags golden`) and reviewed in the pull request. The
     comparator lets 0.5% of pixels differ, for anti-aliasing between the CI runner and a laptop on the same Flutter.
 - [ ] Web build of the demo flavor on Firebase Hosting, linked from the README.
+  - 2026-12-08: GitHub Pages instead (no Firebase project needed): `release.yml` builds the demo with the repo's base
+    href and deploys it on every push to `main`. It goes live once Pages is switched on (*Settings → Pages → Source:
+    GitHub Actions*) and `main` is updated; then tick this.
 - [ ] README v1: screenshots, web demo link, a Mermaid architecture diagram, and how to run the demo flavor.
   - 2026-12-05: the Mermaid architecture diagram and how to run the demo are in. Screenshots and the web demo link
     wait for the Firebase Hosting deploy.
+  - 2026-12-08: screenshots with real text, made from the demo by `tool/screenshots/readme_screenshots_test.dart`, and
+    the web demo and APK links. The demo's home now shows the same loan, fines and monthly note figures as the other
+    screens (`test/core/demo/demo_screens_agree_test.dart`).
 
 ## Phase 2: money and real-time
 
-- [ ] M-Pesa pay flow (§3.3): STK with the Idempotency-Key, Reverb confirmation, polling fallback and timeouts.
+- [x] M-Pesa pay flow (§3.3): STK with the Idempotency-Key, Reverb confirmation, polling fallback and timeouts.
   - 2026-12-05: `/pay` (in the home menu, and a "Pay" button beside each contribution on home): choose the
     contribution, the amount (whole shillings, suggested from the arrears) and optionally another phone, then
     `POST payments/stk` with a ULID `Idempotency-Key` (platform 02944ec). The key is kept when a send is lost on the
@@ -126,7 +138,7 @@ matching API pieces first.
     `/pay/loan/{id}`: the amount starts at what is owed (whole shillings, at most KES 250,000) and can be less; the
     waiting, paid and failed screens are the contribution's. Coming back reloads the fines or the loan. Left: the
     merry-go-round, whose payouts the officials make and which members pay as a contribution already.
-- [ ] Loans (§3.5):
+- [x] Loans (§3.5):
   - products, eligibility, apply and guarantors;
   - the schedule, matching **`test/fixtures/loan-test-vectors.json`** copied from the platform;
     - 2026-12-01: `lib/core/loans/loan_schedule.dart` reproduces all 13 vectors; `lib/core/money` is in place.
@@ -137,7 +149,7 @@ matching API pieces first.
     guarantors, decision, schedule and repayments, with the next steps by role. Contract tests read the platform's
     documented examples, and the quote's schedule is checked against the app's own loan maths. Paying out and
     recording repayments stay on the web, with the treasurer.
-- [ ] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
+- [x] Merry-go-round (§3.6). Meetings and attendance, plus the live meeting board (§3.7).
   - 2026-12-04: the merry-go-round screen (`/merry-go-round`, in the home menu) on `GET groups/{g}/merry-go-round`:
     each running cycle's order and calendar, who has been paid, and this person's turn picked out. Read only; officials
     run it on the web.
@@ -235,3 +247,5 @@ matching API pieces first.
 - [ ] Logs via otel_logging_dart through the platform's telemetry endpoint.
 - [ ] Final README: Google Play link, web demo, GIFs, architecture, ADRs and performance numbers.
 - [ ] Tag `v1.0.0` and write the CHANGELOG.
+  - 2026-12-08: `CHANGELOG.md` is written. A `v*` tag makes the GitHub release with the demo APK and that version's
+    changelog section (`release.yml`).
