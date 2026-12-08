@@ -33,7 +33,7 @@ dependencies:
     path: packages/chama_sync
   connectivity_plus: ^7.3.2
   # The Cupertino Icons font, for the CupertinoIcons class.
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   dio: ^5.11.1
   drift: ^2.35.4
   drift_flutter: ^0.3.1
