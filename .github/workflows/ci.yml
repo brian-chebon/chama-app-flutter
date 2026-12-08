@@ -60,7 +60,11 @@ jobs:
         working-directory: packages/chama_sync
         run: dart test
 
+      # The demo's meetings are at 2 pm in Nairobi and the app prints times in the phone's own timezone, so the golden
+      # images are made in Africa/Nairobi. The runner's UTC would draw 11:00 AM and fail them.
       - name: Test the app
+        env:
+          TZ: Africa/Nairobi
         run: flutter test --coverage
 
       - name: Coverage summary

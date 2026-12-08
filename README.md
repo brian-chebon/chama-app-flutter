@@ -108,7 +108,7 @@ To run against a local [chama-platform-laravel](https://github.com/brian-chebon/
 | What | Command |
 |---|---|
 | Tests | `flutter test`, and `dart test` in `packages/chama_sync` |
-| Golden images, after a deliberate change | `flutter test --update-goldens --tags golden` |
+| Golden images, after a deliberate change | `TZ=Africa/Nairobi flutter test --update-goldens --tags golden` |
 | README screenshots | `flutter test --update-goldens tool/screenshots/readme_screenshots_test.dart` |
 
 ## Stack

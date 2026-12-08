@@ -13,10 +13,11 @@ import '../helpers/pump_app.dart';
 // Golden baselines (SPEC §11): the main screens with the demo's data on a 360 × 640 dp phone, light and dark. A
 // change to how a screen looks fails here until the images are made again on purpose:
 //
-//   flutter test --update-goldens --tags golden
+//   TZ=Africa/Nairobi flutter test --update-goldens --tags golden
 //
-// and the new images are reviewed in the pull request like any other change. Text is drawn in the test font (boxes),
-// so the images show layout, colour and spacing rather than words.
+// and the new images are reviewed in the pull request like any other change. Run them in Nairobi time, as CI does:
+// the meetings screen prints times in the phone's timezone. Text is drawn in the test font (boxes), so the images show
+// layout, colour and spacing rather than words.
 
 void main() {
   final screens = {
