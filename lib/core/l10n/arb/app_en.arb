@@ -1668,6 +1668,14 @@
   "@notifyMeetingScheduled": {
     "description": "A kind of message."
   },
+  "notifyGuaranteeCalled": "Loans I guarantee",
+  "@notifyGuaranteeCalled": {
+    "description": "A kind of message: a loan this person guarantees is being written off, or their savings were taken for it."
+  },
+  "notifyMonthlyNote": "My monthly note",
+  "@notifyMonthlyNote": {
+    "description": "A kind of message: the member's note on last month is ready."
+  },
   "channelPush": "App notifications",
   "@channelPush": {
     "description": "A channel."

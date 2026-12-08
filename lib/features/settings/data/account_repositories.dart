@@ -76,6 +76,8 @@ final class FakeAccountRepository extends FakeRepository implements AccountRepos
     'approval_needed': {'push': true},
     'fine_charged': {'push': true, 'sms': false},
     'meeting_scheduled': {'push': true, 'sms': true},
+    'guarantee_called': {'push': true, 'sms': true},
+    'monthly_note': {'push': true},
   };
   final _devices = [
     const SignedInDevice(id: 2, name: 'This phone', platform: 'android', current: true, pushEnabled: true),

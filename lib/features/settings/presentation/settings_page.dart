@@ -220,6 +220,8 @@ class _SettingsPageState extends State<SettingsPage> {
     'approval_needed' => l10n.notifyApprovalNeeded,
     'fine_charged' => l10n.notifyFineCharged,
     'meeting_scheduled' => l10n.notifyMeetingScheduled,
+    'guarantee_called' => l10n.notifyGuaranteeCalled,
+    'monthly_note' => l10n.notifyMonthlyNote,
     _ => kind,
   };
 

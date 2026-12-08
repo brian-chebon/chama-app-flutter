@@ -35,6 +35,7 @@ void main() {
       expect(http.requests.single.path, 'me/notification-preferences');
       expect(choices['approval_needed'], {'push': true, 'mail': true});
       expect(choices['fine_charged'], {'push': true});
+      expect(choices['guarantee_called'], {'push': true, 'sms': true});
     });
 
     test('saves one choice and takes back what the platform holds', () async {
@@ -130,6 +131,10 @@ void main() {
       final read = await tester.runAsync(() => getIt<AccountRepository>().notificationChoices());
       final saved = (read! as Ok<NotificationChoices>).value;
       expect(saved['fine_charged'], {'push': true, 'sms': true});
+      // Every kind has a name, never the platform's key.
+      expect(find.text('Loans I guarantee'), findsOneWidget);
+      expect(find.text('My monthly note'), findsOneWidget);
+      expect(find.textContaining('_'), findsNothing);
     });
 
     testWidgets('signs another phone out, never this one', (tester) async {

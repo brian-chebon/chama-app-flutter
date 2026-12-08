@@ -302,6 +302,8 @@
   "notifyApprovalNeeded": "Idhini zinazokusubiri",
   "notifyFineCharged": "Faini",
   "notifyMeetingScheduled": "Mikutano",
+  "notifyGuaranteeCalled": "Mikopo ninayoidhamini",
+  "notifyMonthlyNote": "Ujumbe wangu wa mwezi",
   "channelPush": "Arifa za programu",
   "channelSms": "SMS",
   "channelMail": "Barua pepe",
