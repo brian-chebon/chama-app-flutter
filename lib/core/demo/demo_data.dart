@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:chama_ledger/core/loans/loan_schedule.dart';
 import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/features/auth/domain/auth.dart';
 import 'package:chama_ledger/features/groups/domain/groups.dart';
@@ -12,7 +13,8 @@ import 'package:chama_ledger/features/statement/domain/statement.dart';
 /// - Like the platform's demo people she has no phone number, and her email is at example.com.
 /// - A year of history ends on `today`, so the demo always looks current. Every balance, arrears figure and statement
 ///   line is computed from the same contributions, so the screens always agree with each other.
-/// - Loans and fines stay at zero until those features seed them through the real loan maths (Phase 2).
+/// - In each group she is repaying one loan and owes two fines. Their fakes build them from [myLoanPrincipal] and
+///   [myFinesOwed], so home's loan and fines balances match the Loans and Fines screens.
 final class DemoData {
   /// Builds the year of history up to [today]. The same day always gives the same data.
   factory seeded({required DateTime today}) {
@@ -91,6 +93,25 @@ final class DemoData {
 
   /// The one-time code the demo accepts. The demo's sign-in screen says so.
   static const otp = '123456';
+
+  /// The demo person's loan in each group (FakeLoansRepository): KES 20,000 on the Development product, 1% a month on
+  /// the reducing balance over 12 months, paid out two months before [today], with the first installment paid.
+  static const myLoanPrincipal = Money.ofMinor(2000000);
+
+  /// That loan's schedule, from the app's own loan maths.
+  static final LoanSchedule myLoanSchedule = calculateLoanSchedule(
+    principal: myLoanPrincipal,
+    rateBp: 100,
+    termMonths: 12,
+    method: InterestMethod.reducing,
+  );
+
+  /// What is still owed on it: every installment after the first.
+  static Money get myLoanOwed => myLoanSchedule.rows.skip(1).fold(Money.zero, (sum, row) => sum + row.payment);
+
+  /// What the demo person still owes in fines (FakeFinesRepository): KES 100 for late savings this month and KES 150
+  /// left on last month's missed meeting.
+  static const myFinesOwed = Money.ofMinor(25000);
 
   static const _timezone = 'Africa/Nairobi';
   static const _Account _savings = (code: '2000', name: 'Member savings');
@@ -234,8 +255,8 @@ final class _GroupBuilder {
       membership: membership,
       balances: MemberBalances(
         savings: _paidInto(DemoData._savings.code),
-        loans: Money.zero,
-        fines: Money.zero,
+        loans: DemoData.myLoanOwed,
+        fines: DemoData.myFinesOwed,
         merryGoRound: _paidInto(DemoData._merryGoRound.code),
       ),
       contributions: contributions,
@@ -264,7 +285,8 @@ final class _GroupBuilder {
       cashAtHand: held - mpesa,
       mpesa: mpesa,
       savings: groupSavings,
-      loansOutstanding: Money.zero,
+      // Only the demo person's loan is paid out; the others wait for a decision.
+      loansOutstanding: DemoData.myLoanOwed,
       welfareFund: Money.zero,
       unallocatedReceipts: unallocated,
     );

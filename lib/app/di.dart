@@ -119,7 +119,7 @@ void configureDependencies(FlavorConfig config, {DateTime? today}) {
       ..registerLazySingleton<ReportsRepository>(() => FakeReportsRepository(demo))
       ..registerLazySingleton<DocumentsRepository>(FakeDocumentsRepository.new)
       ..registerLazySingleton<AskRepository>(FakeAskRepository.new)
-      ..registerLazySingleton<MonthlyNotesRepository>(FakeMonthlyNotesRepository.new)
+      ..registerLazySingleton<MonthlyNotesRepository>(() => FakeMonthlyNotesRepository(demo))
       ..registerLazySingleton<AccountRepository>(FakeAccountRepository.new)
       ..registerLazySingleton<InvitesRepository>(FakeInvitesRepository.new)
       // The demo has no platform to listen to: its screens poll their fakes as before.

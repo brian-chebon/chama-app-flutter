@@ -210,7 +210,7 @@ final class FakeLoansRepository extends FakeRepository implements LoansRepositor
 
     // Mine, paid out two months ago, the first installment paid.
     final disbursed = DateTime(today.year, today.month - 2, today.day);
-    const principal = Money.ofMinor(2000000);
+    const principal = DemoData.myLoanPrincipal;
     final schedule = _schedule(development, principal);
     final mine = _draft(development, me, principal, purpose: 'Stock for the shop').copyWith(
       status: LoanStatus.active,

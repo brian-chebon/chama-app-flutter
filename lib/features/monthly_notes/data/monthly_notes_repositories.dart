@@ -1,4 +1,6 @@
+import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/demo/fake_repository.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/network/problem.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
@@ -32,32 +34,64 @@ MonthlyNote monthlyNoteFromJson(Map<String, dynamic> json) => MonthlyNote(
   facts: [for (final fact in (json['facts'] as List<Object?>?) ?? const []) fact as String],
 );
 
-/// The demo's note on last month, made from the demo's own figures (DemoData) without AI.
+/// The demo's note on last month, worded without AI from the demo's own figures (DemoData), so it agrees with home,
+/// the statement and the loan: the first account's month on the statement, the arrears on home, and the next loan
+/// installment.
 final class FakeMonthlyNotesRepository extends FakeRepository implements MonthlyNotesRepository {
-  new({DateTime Function()? now, super.latency}) : _now = now ?? DateTime.now;
+  new(this._demo, {super.latency});
 
-  final DateTime Function() _now;
+  final DemoData _demo;
 
   @override
   Future<Result<List<MonthlyNote>>> mine(String groupId) => respond(() {
-    final today = _now();
-    final last = DateTime(today.year, today.month - 1);
-    final month = '${last.year}-${last.month.toString().padLeft(2, '0')}';
-    final name = DateFormat.yMMMM('en').format(last);
-    final facts = [
-      'Savings: KES 12,000.00 at the start of $name, KES 1,000.00 paid in, KES 0.00 taken out, KES 13,000.00 at the end.',
-      'Monthly savings: up to date at the end of $name.',
-      'Next loan instalment: KES 1,750.00, due on 5 ${DateFormat.yMMMM('en').format(DateTime(today.year, today.month))}.',
-    ];
+    final membership = _demo.memberships.where((m) => m.group.id == groupId).firstOrNull;
+    final summary = _demo.summary(groupId);
+    if (membership == null || summary == null) {
+      return const Ok([]);
+    }
+
+    final today = _demo.today;
+    final first = DateTime(today.year, today.month - 1);
+    final statement = _demo.statement(
+      groupId: groupId,
+      memberId: membership.id,
+      from: first,
+      to: DateTime(today.year, today.month, 0),
+    );
+    final account = statement?.accounts.firstOrNull;
+    if (account == null) {
+      return const Ok([]);
+    }
+
+    String format(Money amount) => amount.format(locale: 'en');
+    final month = '${first.year}-${first.month.toString().padLeft(2, '0')}';
+    final name = DateFormat.yMMMM('en').format(first);
+    final paidIn = account.closing - account.opening;
+    final behind = summary.contributions.fold(Money.zero, (sum, c) => sum + c.arrears);
+    // The second installment of the loan FakeLoansRepository pays out two months before today, with its dates.
+    final installment = DemoData.myLoanSchedule.rows[1].payment;
+    final disbursed = DateTime(today.year, today.month - 2, today.day);
+    final dueOn = DateFormat.MMMMd('en').format(DateTime(disbursed.year, disbursed.month + 2, disbursed.day));
+
+    final accountFact =
+        '${account.name}: ${format(account.opening)} at the start of $name, ${format(paidIn)} paid in, '
+        '${format(Money.zero)} taken out, ${format(account.closing)} at the end.';
+
     return Ok([
       MonthlyNote(
         id: 'demo-note-$month',
         month: month,
         ready: true,
         note:
-            'Demo note, made without AI. You saved KES 1,000.00 in $name, so your savings are KES 13,000.00 and you '
-            'are up to date. Your next loan instalment is KES 1,750.00, due on the 5th.',
-        facts: facts,
+            'Demo note, made without AI. You paid ${format(paidIn)} into ${account.name.toLowerCase()} in $name, '
+            'so you had ${format(account.closing)} there at the end of the month. '
+            '${behind.isPositive ? 'You are ${format(behind)} behind on contributions. ' : 'You are up to date. '}'
+            'Your next loan installment is ${format(installment)}, due on $dueOn.',
+        facts: [
+          accountFact,
+          if (behind.isPositive) 'Contributions: ${format(behind)} behind.' else 'Contributions: up to date.',
+          'Next loan installment: ${format(installment)}, due on $dueOn.',
+        ],
       ),
     ]);
   });

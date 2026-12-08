@@ -3,6 +3,7 @@ import 'package:chama_ledger/app/di.dart';
 import 'package:chama_ledger/core/errors/failure.dart';
 import 'package:chama_ledger/core/network/network_status.dart';
 import 'package:chama_ledger/core/network/offline_banner.dart';
+import 'package:chama_ledger/core/widgets/labelled_value.dart';
 import 'package:chama_ledger/features/statement/data/fake_statement_repository.dart';
 import 'package:chama_ledger/features/statement/domain/statement.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,10 @@ void main() {
 
     expect(find.text('Treasurer in Umoja Women Group'), findsOneWidget);
     expect(find.text('KES 10,500.00'), findsOneWidget);
-    expect(find.text('KES 500.00 in arrears'), findsOneWidget);
+    // The demo's loan and fines, as the Loans and Fines screens show them.
+    expect(find.text('KES 19,546.72'), findsOneWidget);
+    expect(find.text('Fines owed'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('KES 500.00 in arrears'), 200);
     expect(find.text('Next: KES 1,000.00 due Sat, Dec 5'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Loans to approve'), 200);
@@ -46,7 +50,10 @@ void main() {
     await tester.scrollUntilVisible(find.text('Receipts to match'), 200);
     expect(find.text('Group totals'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
-    expect(find.text('KES 250.00'), findsOneWidget);
+    expect(
+      find.descendant(of: find.widgetWithText(LabelledValue, 'Receipts to match'), matching: find.text('KES 250.00')),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(find.text('Recent activity'), 200);
     expect(find.text('Merry-go-round contribution'), findsWidgets);
@@ -57,7 +64,9 @@ void main() {
     await openApp(tester);
 
     expect(find.bySemanticsLabel('My savings\nKES 10,500.00'), findsOneWidget);
-    expect(find.bySemanticsLabel('Loan balance\nKES 0.00'), findsOneWidget);
+    expect(find.bySemanticsLabel('Loan balance\nKES 19,546.72'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fines owed\nKES 250.00'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Contributions'), 200);
     expect(tester.getSemantics(find.text('Contributions')), matchesSemantics(label: 'Contributions', isHeader: true));
     await tester.scrollUntilVisible(find.text('Recent activity'), 200);
     expect(find.bySemanticsLabel('Contribution\nKES 1,000.00\nNov 4 · Member savings'), findsOneWidget);
@@ -69,7 +78,7 @@ void main() {
     await switchTo(tester, 'Bidii Welfare');
 
     expect(find.text('Member in Bidii Welfare'), findsOneWidget);
-    expect(find.text('KES 600.00 in arrears'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('KES 600.00 in arrears'), 200);
     await tester.scrollUntilVisible(find.text('Recent activity'), 200);
     expect(find.text('Group totals'), findsNothing);
     expect(find.textContaining('wait for you'), findsNothing);

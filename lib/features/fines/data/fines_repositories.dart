@@ -56,7 +56,8 @@ final class ApiFinesRepository implements FinesRepository {
   );
 }
 
-/// The demo's fines: two missed meetings (one paid) and a late contribution, under the demo group's rules.
+/// The demo's fines: two missed meetings (one paid) and a late contribution, under the demo group's rules. What is
+/// left on them is [DemoData.myFinesOwed], which home shows.
 final class FakeFinesRepository extends FakeRepository implements FinesRepository {
   new(this._demo, {super.latency});
 

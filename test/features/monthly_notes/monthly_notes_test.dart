@@ -1,4 +1,6 @@
+import 'package:chama_ledger/core/demo/demo_data.dart';
 import 'package:chama_ledger/core/errors/failure.dart';
+import 'package:chama_ledger/core/money/money.dart';
 import 'package:chama_ledger/core/result.dart';
 import 'package:chama_ledger/features/monthly_notes/data/monthly_notes_repositories.dart';
 import 'package:chama_ledger/features/monthly_notes/domain/monthly_notes.dart';
@@ -87,15 +89,34 @@ void main() {
       expect(find.byType(Card), findsNothing);
     });
 
-    test('the demo has a note on last month, made from its figures', () async {
+    test('the demo has a note on last month, made from the figures home and the statement show', () async {
+      final demo = DemoData.seeded(today: DateTime(2026, 12, 3));
+      final umoja = demo.memberships.first;
       final notes = ((await FakeMonthlyNotesRepository(
-        now: () => DateTime(2026, 12, 6),
+        demo,
         latency: Duration.zero,
-      ).mine('g1')) as Ok<List<MonthlyNote>>).value;
+      ).mine(umoja.group.id)) as Ok<List<MonthlyNote>>).value;
+      final november = demo
+          .statement(groupId: umoja.group.id, memberId: umoja.id, from: DateTime(2026, 11), to: DateTime(2026, 11, 30))!
+          .accounts
+          .first;
+      final behind = demo.summary(umoja.group.id)!.contributions.fold(Money.zero, (sum, c) => sum + c.arrears);
 
       expect(notes.single.month, '2026-11');
       expect(notes.single.note, contains('November 2026'));
+      expect(notes.single.note, contains('you had ${november.closing.format(locale: 'en')} there'));
+      expect(notes.single.note, contains('You are ${behind.format(locale: 'en')} behind'));
+      expect(notes.single.note, contains('${DemoData.myLoanSchedule.rows[1].payment.format(locale: 'en')}, due on'));
+      expect(notes.single.facts.first, startsWith('Member savings: '));
       expect(notes.single.facts.first, contains('at the start of November 2026'));
+    });
+
+    test('the demo has no note for a group the person is not in', () async {
+      final demo = DemoData.seeded(today: DateTime(2026, 12, 3));
+
+      final notes = await FakeMonthlyNotesRepository(demo, latency: Duration.zero).mine('another-group');
+
+      expect((notes as Ok<List<MonthlyNote>>).value, isEmpty);
     });
   });
 }
