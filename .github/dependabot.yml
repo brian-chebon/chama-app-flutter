@@ -1,12 +1,12 @@
 version: 2
 updates:
-  # Minor and patch updates arrive as one grouped PR per ecosystem each week; majors get their own PRs.
+  # Minor and patch updates arrive as one grouped PR per ecosystem each month; majors get their own PRs.
   - package-ecosystem: "pub"
     directories:
       - "/"
       - "/packages/chama_sync"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 5
     open-pull-requests-limit: 5
@@ -21,7 +21,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 5
     groups:
