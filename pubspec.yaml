@@ -52,7 +52,7 @@ dependencies:
   json_annotation: ^4.12.0
   local_auth: ^3.0.4
   material_ui: ^1.14.0
-  pdf: ^3.13.1
+  pdf: ^3.14.0
   printing: ^5.15.1
   # Live updates over Reverb (Pusher protocol): the Dart team's WebSocket client, on Android, iOS and the web.
   web_socket_channel: ^3.0.3
